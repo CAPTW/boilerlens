@@ -1,10 +1,10 @@
 cff-version: 1.2.0
 message: "If you use this companion repository, ab4 physics snapshot, or R2 reproduction scripts, please cite this repository and the associated manuscript. Journal publication metadata and a DOI are not recorded here."
-title: "PUB-053 JMSE Release Package: Closed-Loop Tube-Leak Early Warning in a Four-State Marine Auxiliary Steam Boiler"
+title: "BoilerLens: Research Companion for Early Tube-Leak Warning in Closed-Loop Boilers"
 type: software
 license: MIT
-repository-code: "https://github.com/CAPTW/pub053-jmse-boiler-leak-warning"
-url: "https://github.com/CAPTW/pub053-jmse-boiler-leak-warning"
+repository-code: "https://github.com/CAPTW/boilerlens"
+url: "https://captw.github.io/boilerlens/"
 authors:
   - family-names: "Kim"
     given-names: "Gyeomwon"
@@ -20,7 +20,7 @@ keywords:
   - boiler_pdm_sim
 preferred-citation:
   type: unpublished
-  title: "Closed-Loop Tube-Leak Early Warning in a Four-State Marine Auxiliary Steam Boiler: Demand-Versus-Flow Residuals, Functional Lead Times, and Component Attribution"
+  title: "Feedwater-Demand Residuals for Early Tube-Leak Warning in a Closed-Loop Auxiliary-Boiler Simulation"
   authors:
     - family-names: "Kim"
       given-names: "Gyeomwon"

@@ -19,8 +19,8 @@ The [data guide](data/README.md) describes the missing inputs and their expected
 Clone the repository:
 
 ```bash
-git clone https://github.com/CAPTW/pub053-jmse-boiler-leak-warning.git
-cd pub053-jmse-boiler-leak-warning
+git clone https://github.com/CAPTW/boilerlens.git
+cd boilerlens
 ```
 
 Create and activate a virtual environment.

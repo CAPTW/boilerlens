@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 488" fill="none" role="img" aria-labelledby="system-title system-desc">
+  <title id="system-title">A conceptual view of the closed loop</title>
+  <desc id="system-desc">A controller adjusts feedwater supply to a boiler. Level and flow observations feed back to the feedwater controller. The feedwater command can reveal added control effort as a tube leak develops. This is an illustrative diagram, not a simulation trace or an engineering drawing.</desc>
+  <style>@media(max-width:400px){text{font-size:13px}.controller-title{font-size:23px}.diagram-fine-label{display:none}}</style>
+  <defs>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0V32" stroke="#172e38" stroke-opacity=".055" stroke-width=".7"/></pattern>
+    <marker id="arrow-teal" viewBox="0 0 8 8" refX="6.3" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="m1 1 5 3-5 3" stroke="#226e63" stroke-width="1.3" fill="none"/></marker>
+    <marker id="arrow-ink" viewBox="0 0 8 8" refX="6.3" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="m1 1 5 3-5 3" stroke="#4c6269" stroke-width="1.3" fill="none"/></marker>
+    <marker id="arrow-orange" viewBox="0 0 8 8" refX="6.3" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="m1 1 5 3-5 3" stroke="#ba5c3c" stroke-width="1.3" fill="none"/></marker>
+  </defs>
+  <rect x="17" y="22" width="526" height="432" fill="url(#grid)"/>
+  <g stroke="#b4bfb5" stroke-width="1"><path d="M16 39V23h16m495 0h16v16M16 438v16h16m495 0h16v-16"/></g>
+
+  <path d="M399 188h95v220H34V100h19" stroke="#8f9f98" stroke-width="1.3" stroke-dasharray="4 5" marker-end="url(#arrow-ink)"/>
+  <circle cx="399" cy="188" r="4" fill="#f6f4ee" stroke="#536b70" stroke-width="1.4"/>
+  <rect x="371" y="396" width="101" height="24" rx="2" fill="#f6f4ee"/>
+  <text x="421" y="412" text-anchor="middle" font-family="Arial,sans-serif" font-size="12" fill="#63736f">FEEDBACK</text>
+
+  <rect x="53" y="67" width="138" height="67" rx="3" fill="#f6f4ee" stroke="#799c8e" stroke-width="1.5"/>
+  <rect x="53" y="67" width="4" height="67" fill="#226e63"/>
+  <text x="73" y="91" font-family="Arial,sans-serif" font-size="11" letter-spacing="1.5" fill="#63766c">FEEDWATER</text>
+  <text class="controller-title" x="73" y="114" font-family="Georgia,serif" font-size="21" fill="#172e38">Controller</text>
+  <path d="M122 134v91" stroke="#226e63" stroke-width="2" marker-end="url(#arrow-teal)"/>
+  <circle cx="122" cy="166" r="4" fill="#226e63"/>
+  <path d="M126 166h33" stroke="#226e63" stroke-width="1"/>
+  <text x="161" y="170" font-family="Arial,sans-serif" font-size="12" fill="#226e63">u<tspan baseline-shift="sub" font-size="9">fw</tspan></text>
+  <rect x="64" y="183" width="116" height="24" rx="2" fill="#e6eee4"/>
+  <text x="122" y="199" text-anchor="middle" font-family="Arial,sans-serif" font-size="11" letter-spacing="1" fill="#226e63">COMMAND</text>
+
+  <path d="M305 127V56h155" stroke="#4c6269" stroke-width="2" marker-end="url(#arrow-ink)"/>
+  <text x="367" y="43" font-family="Arial,sans-serif" font-size="12" letter-spacing="1.4" fill="#4c6269">STEAM</text>
+  <path d="M330 48v16m8-16v16" stroke="#4c6269" stroke-width="1.3"/>
+
+  <path d="M208 157c0-18 43-33 96-33s96 15 96 33v165c0 18-43 33-96 33s-96-15-96-33Z" fill="#fafaf4" stroke="#61796e" stroke-width="1.6"/>
+  <path d="M208 222h192v100c0 18-43 33-96 33s-96-15-96-33Z" fill="#d9e5dc"/>
+  <path d="M208 157c0 18 43 33 96 33s96-15 96-33M208 322c0 18 43 33 96 33s96-15 96-33" stroke="#a5b9a9" stroke-width="1.1"/>
+  <path d="M208 157c0-18 43-33 96-33s96 15 96 33v165c0 18-43 33-96 33s-96-15-96-33Z" stroke="#61796e" stroke-width="1.6"/>
+  <path d="M208 222h192" stroke="#226e63" stroke-width="1.4"/>
+  <path d="M215 228h177" stroke="#226e63" stroke-opacity=".22" stroke-width=".8"/>
+  <text x="304" y="207" text-anchor="middle" font-family="Arial,sans-serif" font-size="10" letter-spacing="2" fill="#6b7e71">BOILER DRUM</text>
+  <path d="M233 248v61c0 12 20 12 20 0v-61m14 0v61c0 12 20 12 20 0v-61m14 0v61c0 12 20 12 20 0v-61m14 0v61c0 12 20 12 20 0v-61m14 0v45" stroke="#789b88" stroke-width="2.5"/>
+  <path d="M236 346v20h137v-20M228 366h153" stroke="#6e8779" stroke-width="1.3"/>
+  <path d="M268 376c0-5 5-5 5-10m24 10c0-5 5-5 5-10m24 10c0-5 5-5 5-10" stroke="#ba5c3c" stroke-width="1.4" stroke-linecap="round"/>
+
+  <path d="M52 241h149" stroke="#226e63" stroke-width="2.3" marker-end="url(#arrow-teal)"/>
+  <path d="m111 230 22 22v-22l-22 22Z" fill="#f6f4ee" stroke="#226e63" stroke-width="1.5"/>
+  <path d="M122 225v5" stroke="#226e63" stroke-width="1.5"/>
+  <text x="63" y="269" font-family="Arial,sans-serif" font-size="12" letter-spacing=".6" fill="#4c6269">FEEDWATER</text>
+  <text x="65" y="287" font-family="Georgia,serif" font-style="italic" font-size="15" fill="#63766c">q<tspan baseline-shift="sub" font-size="10">f</tspan></text>
+
+  <path d="M369 289h90" stroke="#ba5c3c" stroke-width="1.7" stroke-dasharray="4 3" marker-end="url(#arrow-orange)"/>
+  <circle cx="369" cy="289" r="11" stroke="#ba5c3c" stroke-width="1" stroke-opacity=".5"/>
+  <circle cx="369" cy="289" r="4.5" fill="#ba5c3c"/>
+  <path d="M437 305c0 0-6 7-6 10a6 6 0 0 0 12 0c0-3-6-10-6-10Z" fill="#ce8867"/>
+  <text x="418" y="341" font-family="Arial,sans-serif" font-size="12" letter-spacing="1" fill="#a45138">TUBE LEAK</text>
+
+  <text x="423" y="161" font-family="Arial,sans-serif" font-size="11" fill="#526b65">Level</text>
+  <text x="423" y="178" font-family="Arial,sans-serif" font-size="11" fill="#526b65">&amp; flow</text>
+  <circle cx="304" cy="154" r="12" fill="#f6f4ee" stroke="#789b88" stroke-width="1.2"/>
+  <path d="m304 154 4-5" stroke="#226e63" stroke-width="1.6" stroke-linecap="round"/>
+  <path d="M296 156a8 8 0 0 1 16 0" stroke="#adc2b4" stroke-width="1"/>
+  <text class="diagram-fine-label" x="59" y="445" font-family="Arial,sans-serif" font-size="9" letter-spacing="1.8" fill="#7a8980">CONTROL</text>
+  <text class="diagram-fine-label" x="253" y="445" font-family="Arial,sans-serif" font-size="9" letter-spacing="1.8" fill="#7a8980">PHYSICAL PROCESS</text>
+</svg>

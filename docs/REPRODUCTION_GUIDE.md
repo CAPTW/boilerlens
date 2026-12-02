@@ -3,7 +3,7 @@
 # Reproduction guide
 
 This guide describes the analysis code in the manuscript's frozen
-[v1.0.6 release](https://github.com/CAPTW/pub053-jmse-boiler-leak-warning/releases/tag/v1.0.6-pub053-r2).
+[v1.0.6 release](https://github.com/CAPTW/boilerlens/releases/tag/v1.0.6-pub053-r2).
 Documentation maintenance on `main` does not change that release or rerun the study.
 
 Choose a path:
