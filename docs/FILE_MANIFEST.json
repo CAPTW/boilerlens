@@ -1,7 +1,7 @@
 {
   "repository": "CAPTW/boilerlens",
   "total_files_excluding_self_manifest": 287,
-  "total_bytes_excluding_self_manifest": 4697905,
+  "total_bytes_excluding_self_manifest": 4697839,
   "summary_by_top_level": {
     "(root)": {
       "files": 10,
@@ -17,7 +17,7 @@
     },
     "docs": {
       "files": 18,
-      "bytes": 189865
+      "bytes": 189799
     },
     "figures": {
       "files": 16,
@@ -293,8 +293,8 @@
     },
     {
       "path": "docs/index.html",
-      "bytes": 25173,
-      "sha256": "90f6ea57853e32399b184f6131f2d2b3ca1f8ca555f94555dcbcc5d7ff87469f",
+      "bytes": 25107,
+      "sha256": "08f29fd33931b28720e83aad35386a186308b65b99f495c9ab7b9ce9fbe95488",
       "top_dir": "docs"
     },
     {

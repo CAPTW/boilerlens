@@ -7,7 +7,7 @@ This inventory records the paths, byte sizes, and SHA-256 hashes of the files in
 | Inventory | Value |
 |---|---:|
 | Indexed files | 287 |
-| Total indexed size | 4,697,905 bytes |
+| Total indexed size | 4,697,839 bytes |
 
 Use the [JSON inventory](FILE_MANIFEST.json) for automated comparisons. A matching hash establishes file identity; it does not establish the validity of a scientific result.
 
@@ -18,7 +18,7 @@ Use the [JSON inventory](FILE_MANIFEST.json) for automated comparisons. A matchi
 | `(root)` | 10 | 20,603 |
 | `code` | 6 | 163,703 |
 | `data` | 11 | 38,584 |
-| `docs` | 18 | 189,865 |
+| `docs` | 18 | 189,799 |
 | `figures` | 16 | 2,946,696 |
 | `manuscript_verification` | 20 | 413,449 |
 | `references` | 6 | 83,011 |
@@ -103,7 +103,7 @@ Expand a directory to inspect its complete inventory. Hashes describe the curren
 | `docs/execution_logs/pytest_ab4_integration_log.txt` | 19,492 | `405dbe089fe67fff0bee041ccd11745c6bbaa291db114eccd10a2f5bfa0bc788` |
 | `docs/execution_logs/verify_citations_and_manuscript_log.json` | 980 | `028c089ba9dd233e871a4be628758ce0b4419f4cb6e9f5b51b6e0b2deced3f71` |
 | `docs/execution_logs/verify_tables_from_archived_results_log.json` | 2,363 | `d5c8e43566fb037995d6c26d1825ec21518f398747841be2a5fd144ef63a0f52` |
-| `docs/index.html` | 25,173 | `90f6ea57853e32399b184f6131f2d2b3ca1f8ca555f94555dcbcc5d7ff87469f` |
+| `docs/index.html` | 25,107 | `08f29fd33931b28720e83aad35386a186308b65b99f495c9ab7b9ce9fbe95488` |
 
 </details>
 

@@ -51,7 +51,7 @@
           <a class="button button-dark" href="#findings">Explore the findings <svg class="icon" aria-hidden="true"><use href="#icon-arrow"/></svg></a>
           <a class="text-link" href="https://github.com/CAPTW/boilerlens">View the repository <svg class="icon" aria-hidden="true"><use href="#icon-external"/></svg></a>
         </div>
-        <div class="hero-note"><span class="small-label">RESEARCH VERSION</span><a href="https://github.com/CAPTW/boilerlens/releases/tag/v1.0.6-pub053-r2">v1.0.6-pub053-r2 <span aria-hidden="true">↗</span></a></div>
+        <div class="hero-note"><span class="small-label">RESEARCH VERSION</span><a href="https://github.com/CAPTW/boilerlens/releases/tag/v1.0.6-pub053-r2">v1.0.6-pub053-r2</a></div>
       </div>
       <figure class="hero-figure">
         <div class="figure-topline"><span>01 / THE CLOSED LOOP</span><span class="figure-cross" aria-hidden="true">+</span></div>
@@ -92,7 +92,7 @@
           <div class="block-row"><div class="block-row-label"><strong>Evaluation</strong><span>8 paired blocks</span></div><div class="block-grid evaluation-grid">
             <div class="episode-pair"><span>E1</span><i></i><i></i></div><div class="episode-pair"><span>E2</span><i></i><i></i></div><div class="episode-pair"><span>E3</span><i></i><i></i></div><div class="episode-pair"><span>E4</span><i></i><i></i></div><div class="episode-pair"><span>E5</span><i></i><i></i></div><div class="episode-pair"><span>E6</span><i></i><i></i></div><div class="episode-pair"><span>E7</span><i></i><i></i></div><div class="episode-pair"><span>E8</span><i></i><i></i></div>
           </div></div>
-          <p class="design-note">R2 reanalyses stored outputs. It does not generate new boiler trajectories. <a href="https://github.com/CAPTW/boilerlens/blob/main/docs/DATA_PROVENANCE.md">Data provenance ↗</a></p>
+          <p class="design-note">R2 reanalyses stored outputs. It does not generate new boiler trajectories. <a href="https://github.com/CAPTW/boilerlens/blob/main/docs/DATA_PROVENANCE.md">Data provenance</a></p>
         </div>
       </div>
       <div class="methods" aria-label="Four methods compared">
@@ -132,7 +132,7 @@
             <p id="chart-scope" class="chart-scope" aria-live="polite">Seven observed functional events; primary level criterion: 0.75 m.</p>
           </div>
         </div>
-        <div class="endpoint-note"><span class="note-index">READING THE METRIC</span><p>The functional event requires applied feedwater command ≥0.95 and plant-truth drum level ≤0.75 m for 120 s. Strict lead ends at the <strong>start</strong> of that later-confirmed interval. It is not time to rupture or trip. Detector alarms require 600 s persistence. <a href="https://github.com/CAPTW/boilerlens/blob/main/code/_common.py">Definitions ↗</a></p></div>
+        <div class="endpoint-note"><span class="note-index">READING THE METRIC</span><p>The functional event requires applied feedwater command ≥0.95 and plant-truth drum level ≤0.75 m for 120 s. Strict lead ends at the <strong>start</strong> of that later-confirmed interval. It is not time to rupture or trip. Detector alarms require 600 s persistence. <a href="https://github.com/CAPTW/boilerlens/blob/main/code/_common.py">Definitions</a></p></div>
         <div class="finding-notes">
           <article><span>01</span><h3>Similar, not identical</h3><p>Demand-only and combined first alarms coincide in 7 of 8 leak episodes. Combined is 8 s earlier in E6.</p></article>
           <article><span>02</span><h3>The comparison has exceptions</h3><p>Separately calibrated flow-only detection alarms earlier than demand-only in E5 and E6.</p></article>
@@ -159,16 +159,16 @@
         <div class="workflow-description"><span class="pill">ARCHIVE VERIFICATION</span><h3>Check the public materials.</h3><p>Check stored tables, derive timing summaries, and assemble figure assets. Figure 4 is rendered from CSV; Figures 1–2 are recomposed and Figures 3 and 5–7 are copied from preserved assets.</p><p class="workflow-limit">This mode does not reconstruct the original time series.</p></div>
         <div class="code-block"><div class="code-heading"><span>FROM THE REPOSITORY ROOT</span><button class="copy-button" type="button" data-copy="public-commands" aria-label="Copy archive verification commands"><svg class="icon" aria-hidden="true"><use href="#icon-copy"/></svg><span>Copy</span></button></div><pre tabindex="0"><code id="public-commands">python -B code/verify_features.py --archived-tables-only --out results_reproduced
 python -B code/reproduce_analysis.py --archived-tables-only --out results_reproduced
-python -B code/make_figures_r2.py --archived-assets-only --results results_reproduced --out figures_reproduced</code></pre><div class="code-footnote">Outputs → <code>results_reproduced/</code> and <code>figures_reproduced/</code></div></div>
+python -B code/make_figures_r2.py --archived-assets-only --results results_reproduced --out figures_reproduced</code></pre><div class="code-footnote">Outputs: <code>results_reproduced/</code> and <code>figures_reproduced/</code></div></div>
       </div>
       <div class="workflow-panel" role="tabpanel" id="panel-raw" aria-labelledby="tab-raw" tabindex="0" hidden>
         <div class="workflow-description"><span class="pill">RAW-DATA RECONSTRUCTION</span><h3>Reanalyse the stored trajectories.</h3><p>Supply all 24 observation NPZ files and all 24 score-trace NPZ files at the paths in <a href="https://github.com/CAPTW/boilerlens/blob/main/data/episode_metadata.csv">episode_metadata.csv</a>. Then reconstruct features, compare analysis tables, and regenerate figures.</p><p class="workflow-limit">The original NPZ files are external inputs; they are not included in the public clone.</p></div>
         <div class="code-block"><div class="code-heading"><span>WITH ALL 48 NPZ FILES PRESENT</span><button class="copy-button" type="button" data-copy="raw-commands" aria-label="Copy raw-data reconstruction commands"><svg class="icon" aria-hidden="true"><use href="#icon-copy"/></svg><span>Copy</span></button></div><pre tabindex="0"><code id="raw-commands">python -B code/verify_features.py --out results_raw
 python -B code/reproduce_analysis.py --out results_raw
-python -B code/make_figures_r2.py --results results_raw --out figures_raw</code></pre><div class="code-footnote">Outputs → <code>results_raw/</code> and <code>figures_raw/</code></div></div>
+python -B code/make_figures_r2.py --results results_raw --out figures_raw</code></pre><div class="code-footnote">Outputs: <code>results_raw/</code> and <code>figures_raw/</code></div></div>
       </div>
       <div class="reproduction-notes"><p><strong>Read the reports.</strong> Use the pinned dependencies, including <code>iapws==1.5.5</code>. Missing raw files require the explicit archive flags. A complete 48-file set selects raw reconstruction even when those flags are present.</p><a class="text-link" href="https://github.com/CAPTW/boilerlens/blob/main/docs/REPRODUCTION_GUIDE.md">Commands, reports &amp; exit codes <svg class="icon" aria-hidden="true"><use href="#icon-external"/></svg></a></div>
-      <div class="scope-note"><h3>A source snapshot with a defined scope.</h3><p>The included simulator is a public base snapshot. The original study used a separately patched source tree and applied settings. Regenerating the original simulation requires that external study archive. <a href="https://github.com/CAPTW/boilerlens/blob/main/docs/SOURCE_PROVENANCE.md">Source provenance ↗</a></p></div>
+      <div class="scope-note"><h3>A source snapshot with a defined scope.</h3><p>The included simulator is a public base snapshot. The original study used a separately patched source tree and applied settings. Regenerating the original simulation requires that external study archive. <a href="https://github.com/CAPTW/boilerlens/blob/main/docs/SOURCE_PROVENANCE.md">Source provenance</a></p></div>
     </section>
 
     <section id="resources" class="resource-section" aria-labelledby="resources-title">
@@ -193,7 +193,7 @@ python -B code/make_figures_r2.py --results results_raw --out figures_raw</code>
     </section>
   </main>
 
-  <footer class="site-footer"><div class="container footer-inner"><a class="brand" href="#" aria-label="BoilerLens home"><img src="assets/boilerlens-mark.svg" width="30" height="30" alt=""><span>Boiler<span class="brand-light">Lens</span></span></a><p>Control. Residuals. Early warning.</p><div><a href="https://github.com/CAPTW/boilerlens">Repository ↗</a><a href="https://github.com/CAPTW/boilerlens/blob/main/docs/README.md">Documentation ↗</a><a href="#main">Back to top ↑</a></div></div></footer>
+  <footer class="site-footer"><div class="container footer-inner"><a class="brand" href="#" aria-label="BoilerLens home"><img src="assets/boilerlens-mark.svg" width="30" height="30" alt=""><span>Boiler<span class="brand-light">Lens</span></span></a><p>Control. Residuals. Early warning.</p><div><a href="https://github.com/CAPTW/boilerlens">Repository</a><a href="https://github.com/CAPTW/boilerlens/blob/main/docs/README.md">Documentation</a><a href="#main">Back to top</a></div></div></footer>
   <div class="visually-hidden" role="status" aria-live="polite" id="copy-status"></div>
 </body>
 </html>
