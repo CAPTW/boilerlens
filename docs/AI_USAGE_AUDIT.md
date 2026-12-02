@@ -57,7 +57,7 @@ of the PR text; it does not by itself establish additional model-design or code
 authorship. No further Claude contribution is inferred from it.
 
 The fuller historical chronology is retained in the
-[frozen v1.0.6 disclosure](https://github.com/CAPTW/pub053-jmse-boiler-leak-warning/blob/v1.0.6-pub053-r2/docs/AI_USAGE_AUDIT.md).
+[frozen v1.0.6 disclosure](https://github.com/CAPTW/boilerlens/blob/v1.0.6-pub053-r2/docs/AI_USAGE_AUDIT.md).
 Later edits to the explanatory pages on `main` do not change the scientific
 release or turn these historical records into new verification evidence.
 

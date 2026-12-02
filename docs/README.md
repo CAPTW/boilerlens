@@ -1,44 +1,50 @@
-# Documentation
+# BoilerLens research guide
 
-[Home](../README.md) · [Quick start](../REPRODUCIBILITY.md)
+**A guide to the study, its evidence, and its reproduction workflows.**
 
-Choose a guide by the question you need to answer.
+[Project page](https://captw.github.io/boilerlens/) · [Repository home](../README.md) · [Quick start](../REPRODUCIBILITY.md) · [Citation](../CITATION.cff)
 
-## Run the public companion
+Start with the [project page](https://captw.github.io/boilerlens/) for the research question and the preserved findings. Use the guides below to follow a result to its source or run a check with the inputs you have.
 
-| Question | Guide |
+## Understand the study
+
+| Guide | What you will find |
 |---|---|
-| Which workflow can I run with my files? | [Quick start](../REPRODUCIBILITY.md) |
-| What do the commands, reports, and exit codes mean? | [Detailed reproduction guide](REPRODUCTION_GUIDE.md) |
-| What does each analysis script do? | [Code overview](../code/README.md) |
-| What is included, and where do original files belong? | [Data guide](../data/README.md) |
+| [Data provenance](DATA_PROVENANCE.md) | The paired study design, R2 archive lineage, public materials, and external inputs |
+| [Reference results](../results/README.md) | Episode alarms, timing summaries, component comparisons, and table checks |
+| [Figures 1–7](../figures/FIGURE_MAP.md) | Manuscript graphics, source assets, and the generation mode for each figure |
+| [Scope and limitations](KNOWN_LIMITATIONS.md) | The boundaries of the simulation, public-data checks, and recorded test evidence |
 
-## Understand the research materials
+## Reproduce or verify a result
 
-| Question | Guide |
+| Guide | What you will find |
 |---|---|
-| Where did the datasets and tables come from? | [Data provenance](DATA_PROVENANCE.md) |
-| Is the public simulator the exact study-time source? | [Source provenance](SOURCE_PROVENANCE.md) |
-| What can these checks establish? | [Known limitations](KNOWN_LIMITATIONS.md) |
-| Which file corresponds to each manuscript figure? | [Figure map](../figures/FIGURE_MAP.md) |
-| What do the frozen result files contain? | [Reference results](../results/README.md) |
-| Which AI tools assisted the work? | [AI usage statement](AI_USAGE_AUDIT.md) |
+| [Quick start](../REPRODUCIBILITY.md) | Python 3.12 setup and a workflow matched to your available inputs |
+| [Detailed reproduction guide](REPRODUCTION_GUIDE.md) | Commands, output reports, numerical comparisons, dependencies, and exit codes |
+| [Analysis code](../code/README.md) | Each script's purpose, required inputs, and outputs |
+| [Data guide](../data/README.md) | Episode metadata, reconstructed inputs, and the expected locations of the 48 external NPZ files |
+| [Simulator source provenance](SOURCE_PROVENANCE.md) | The public base snapshot and the external source and settings needed to regenerate the original simulation |
 
-## Inspect manuscript evidence
+Public-only runs check preserved tables and assets. Reconstruction from stored trajectories needs all 48 NPZ files; simulation regeneration also needs the original study source, settings, and run inputs. The quick start explains how to choose between these levels.
 
-| Question | Guide |
+## Inspect the manuscript evidence
+
+| Guide | What you will find |
 |---|---|
-| Where are the manuscript tools and related artifacts? | [Manuscript artifact map](../manuscript_verification/MANUSCRIPT_ARTIFACT_MAP.md) |
-| Which checks are tied to the current document? | [Manuscript verification report](../manuscript_verification/LATEST_MANUSCRIPT_VERIFICATION_REPORT.md) |
-| What do the preserved citation-editing tests show? | [Citation editing report](../manuscript_verification/CITATION_EDITING_TEST_REPORT.md) |
-| How are current and historical records separated? | [Verification archive](../results_archived/README.md) |
-| How do the references map to in-text citations? | [Citation mapping](../references/CITATION_MAPPING_TABLE.md) |
+| [Manuscript artifact map](../manuscript_verification/MANUSCRIPT_ARTIFACT_MAP.md) | Tools, tables, figures, and related document artifacts |
+| [Current manuscript verification](../manuscript_verification/LATEST_MANUSCRIPT_VERIFICATION_REPORT.md) | Checks bound to identified manuscript files and their evidential limits |
+| [Citation editing report](../manuscript_verification/CITATION_EDITING_TEST_REPORT.md) | Preserved citation-editing tests and their scope |
+| [Citation mapping](../references/CITATION_MAPPING_TABLE.md) | Bibliography entries and their in-text citation groups |
+| [Verification archive](../results_archived/README.md) | Separate R2, current-manuscript, and prior-draft records |
+| [AI assistance and responsibility](AI_USAGE_AUDIT.md) | Recorded tool roles, author review, and limits of the available session evidence |
 
-## Identify and reuse the files
+## Identify, cite, and reuse the files
 
-- [File manifest](FILE_MANIFEST.md): current paths, sizes, and SHA-256 values.
-- [Machine-readable manifest](FILE_MANIFEST.json): the same inventory for automated checks.
-- [Citation metadata](../CITATION.cff): software and manuscript attribution.
-- [Third-party notices and reuse](../THIRD_PARTY_NOTICES.md): code, data, figure, and dependency conditions.
+| Resource | Purpose |
+|---|---|
+| [File manifest](FILE_MANIFEST.md) · [JSON inventory](FILE_MANIFEST.json) | Current paths, byte counts, and SHA-256 identities |
+| [Citation metadata](../CITATION.cff) | Separate software and manuscript attribution |
+| [MIT license](../LICENSE) · [Third-party notices](../THIRD_PARTY_NOTICES.md) | Source-code terms and separate conditions for data, figures, and dependencies |
+| [Frozen research release](https://github.com/CAPTW/boilerlens/releases/tag/v1.0.6-pub053-r2) | The manuscript's cited research version, `v1.0.6-pub053-r2` |
 
-The manuscript's frozen research version is [v1.0.6-pub053-r2](https://github.com/CAPTW/pub053-jmse-boiler-leak-warning/releases/tag/v1.0.6-pub053-r2). Documentation maintenance on the default branch does not change that tag. Existing execution logs remain records of their own runs.
+The default branch carries maintained documentation. Its updates leave the frozen research tag unchanged. Preserved execution records describe their own runs and inputs.

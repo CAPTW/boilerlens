@@ -12,7 +12,7 @@ manuscript trajectories.
 | Reference | What it identifies |
 |---|---|
 | Local development base `4fea4646723f04db41583cb682bac8b62c44bc05` | The upstream base recorded during original packaging. |
-| [v1.0.6 release](https://github.com/CAPTW/pub053-jmse-boiler-leak-warning/releases/tag/v1.0.6-pub053-r2) | The frozen companion version cited by the manuscript. |
+| [v1.0.6 release](https://github.com/CAPTW/boilerlens/releases/tag/v1.0.6-pub053-r2) | The frozen companion version cited by the manuscript. |
 | [Current file manifest](FILE_MANIFEST.json) | Paths, byte counts and SHA-256 hashes for this documentation checkout. |
 
 The upstream development history is private and is not included here. The local
@@ -46,7 +46,7 @@ a study copy that already includes it.
 
 ## Historical packaging comparison
 
-The [original v1.0.6 packaging record](https://github.com/CAPTW/pub053-jmse-boiler-leak-warning/blob/v1.0.6-pub053-r2/docs/SOURCE_PROVENANCE.md)
+The [original v1.0.6 packaging record](https://github.com/CAPTW/boilerlens/blob/v1.0.6-pub053-r2/docs/SOURCE_PROVENANCE.md)
 reported the following comparison with the author's local upstream files:
 
 | Files | Recorded relationship at initial packaging |

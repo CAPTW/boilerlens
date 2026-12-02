@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 480" fill="none" role="img" aria-labelledby="banner-title banner-desc">
+  <title id="banner-title">BoilerLens — See what control can conceal.</title>
+  <desc id="banner-desc">Research companion for feedwater-demand residuals and early tube-leak warning in a closed-loop auxiliary-boiler simulation. The boiler drawing is a conceptual illustration.</desc>
+  <defs><pattern id="banner-grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" stroke="#b9d7cc" stroke-opacity=".055" stroke-width="1"/></pattern></defs>
+  <rect width="1440" height="480" fill="#172e38"/>
+  <rect x="840" y="39" width="560" height="400" fill="url(#banner-grid)"/>
+  <path d="M68 42h1304M68 438h1304" stroke="#47616a" stroke-width="1"/>
+  <rect x="69" y="72" width="40" height="40" rx="5" stroke="#88afa0"/>
+  <rect x="81" y="81" width="16" height="23" rx="5" stroke="#d7e7db" stroke-width="1.4"/>
+  <path d="M82 93h14M89 81v-4h12M81 88h-6v11h6" stroke="#b9d7cc" stroke-width="1.4"/>
+  <circle cx="97" cy="97" r="2.5" fill="#d28a65"/>
+  <text x="124" y="102" font-family="Arial,sans-serif" font-size="31" font-weight="700" letter-spacing="-1" fill="#f6f4ee">Boiler<tspan font-weight="400">Lens</tspan></text>
+  <text x="70" y="157" font-family="Arial,sans-serif" font-size="11" letter-spacing="2.8" fill="#b9d7cc">CONTROL · RESIDUALS · EARLY WARNING</text>
+  <text x="66" y="244" font-family="Georgia,serif" font-size="69" letter-spacing="-2" fill="#f6f4ee">See what control</text>
+  <text x="66" y="320" font-family="Georgia,serif" font-style="italic" font-size="69" letter-spacing="-2" fill="#b9d7cc">can conceal.</text>
+  <text x="70" y="371" font-family="Arial,sans-serif" font-size="17" fill="#becdce">Feedwater-demand residuals for early tube-leak warning</text>
+  <text x="70" y="397" font-family="Arial,sans-serif" font-size="17" fill="#becdce">in a closed-loop auxiliary-boiler simulation.</text>
+  <text x="1372" y="103" text-anchor="end" font-family="Arial,sans-serif" font-size="10" letter-spacing="2" fill="#a8c3ba">RESEARCH COMPANION / R2</text>
+  <path d="M1139 171v-40h147m-9-5 10 5-10 5" stroke="#b9d7cc" stroke-width="2"/>
+  <path d="M1050 201c0-20 40-36 89-36s89 16 89 36v135c0 20-40 36-89 36s-89-16-89-36Z" fill="#213b43" stroke="#94b2a3" stroke-width="1.7"/>
+  <path d="M1050 259h178v77c0 20-40 36-89 36s-89-16-89-36Z" fill="#31554f"/>
+  <path d="M1050 201c0 20 40 36 89 36s89-16 89-36M1050 336c0 20 40 36 89 36s89-16 89-36M1050 259h178" stroke="#94b2a3" stroke-width="1.2"/>
+  <path d="M1050 201c0-20 40-36 89-36s89 16 89 36v135c0 20-40 36-89 36s-89-16-89-36Z" stroke="#94b2a3" stroke-width="1.7"/>
+  <path d="M1077 279v45c0 10 18 10 18 0v-45m14 0v45c0 10 18 10 18 0v-45m14 0v45c0 10 18 10 18 0v-45m14 0v45c0 10 18 10 18 0v-45" stroke="#83ac96" stroke-width="2.4"/>
+  <path d="M1080 363v18h119v-18M1072 381h136" stroke="#94b2a3" stroke-width="1.2"/>
+  <circle cx="1139" cy="196" r="12" fill="#172e38" stroke="#94b2a3" stroke-width="1.3"/>
+  <path d="m1139 196 5-6" stroke="#b9d7cc" stroke-width="1.8"/>
+  <rect x="885" y="152" width="117" height="58" rx="2" fill="#172e38" stroke="#94b2a3" stroke-width="1.2"/>
+  <text x="944" y="177" text-anchor="middle" font-family="Arial,sans-serif" font-size="10" letter-spacing="1" fill="#b9d7cc">FEEDWATER</text>
+  <text x="944" y="196" text-anchor="middle" font-family="Georgia,serif" font-size="18" fill="#f6f4ee">Controller</text>
+  <path d="M944 210v58M885 281h157m-9-6 10 6-10 6" stroke="#b9d7cc" stroke-width="1.9"/>
+  <path d="m935 272 18 18v-18l-18 18Z" fill="#172e38" stroke="#b9d7cc" stroke-width="1.3"/>
+  <path d="M1228 228h96v174H866V181h19" stroke="#78958c" stroke-width="1" stroke-dasharray="4 6"/>
+  <path d="M1205 307h87m-8-5 9 5-9 5" stroke="#db9875" stroke-width="1.7" stroke-dasharray="3 3"/>
+  <circle cx="1205" cy="307" r="10" stroke="#db9875" stroke-opacity=".6"/>
+  <circle cx="1205" cy="307" r="4" fill="#db9875"/>
+  <path d="M1276 322s-6 7-6 10a6 6 0 0 0 12 0c0-3-6-10-6-10Z" fill="#db9875"/>
+  <text x="1371" y="460" text-anchor="end" font-family="Arial,sans-serif" font-size="9" letter-spacing="1.1" fill="#99afa8">ILLUSTRATIVE SCHEMATIC</text>
+  <text x="70" y="460" font-family="Arial,sans-serif" font-size="9" letter-spacing="1.1" fill="#99afa8">CAPTW / BOILERLENS</text>
+</svg>

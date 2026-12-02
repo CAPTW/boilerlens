@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#172e38">
+  <title>BoilerLens — Feedwater-demand residuals for early tube-leak warning</title>
+  <meta name="description" content="A research companion on feedwater-demand residuals for early tube-leak warning in a closed-loop auxiliary-boiler simulation. Explore the study, preserved R2 results, and reproduction workflows.">
+  <link rel="canonical" href="https://captw.github.io/boilerlens/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="BoilerLens — See what control can conceal">
+  <meta property="og:description" content="Feedwater-demand residuals for early tube-leak warning. A research companion with preserved results, source provenance, and two verification workflows.">
+  <meta property="og:url" content="https://captw.github.io/boilerlens/">
+  <link rel="icon" href="assets/boilerlens-mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/style.css">
+  <script src="assets/site.js" defer></script>
+  <noscript><style>.workflow-tabs,.chart-switch,.copy-button{display:none}.workflow-panel[hidden]{display:grid!important;margin-top:2rem}</style></noscript>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="icon-arrow" viewBox="0 0 24 24"><path d="M4 12h15M13 5l7 7-7 7"/></symbol>
+    <symbol id="icon-external" viewBox="0 0 24 24"><path d="M6 18 18 6M6 6h12v12"/></symbol>
+    <symbol id="icon-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V4H4v12h4"/></symbol>
+    <symbol id="icon-github" viewBox="0 0 24 24"><path d="M9 19c-4 1-4-2-5-2m10 4v-3.4c0-1 .1-1.5-.5-2 3.2-.4 6.5-1.5 6.5-7a5.5 5.5 0 0 0-1.5-3.8 5 5 0 0 0-.1-3.8S17.2.6 14 2.4a13 13 0 0 0-6 0C4.8.6 3.6 1 3.6 1a5 5 0 0 0-.1 3.8A5.5 5.5 0 0 0 2 8.6c0 5.5 3.3 6.6 6.5 7-.6.5-.6 1.2-.5 2V21"/></symbol>
+  </svg>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="#" aria-label="BoilerLens home">
+        <img src="assets/boilerlens-mark.svg" width="34" height="34" alt="">
+        <span>Boiler<span class="brand-light">Lens</span></span>
+      </a>
+      <nav class="primary-nav" aria-label="Main navigation">
+        <a href="#study">The study</a>
+        <a href="#findings">Findings</a>
+        <a href="#reproduce">Reproduce</a>
+        <a href="#resources">Resources</a>
+      </nav>
+      <a class="header-repo" href="https://github.com/CAPTW/boilerlens">GitHub <svg class="icon" aria-hidden="true"><use href="#icon-external"/></svg></a>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero container" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="status-dot"></span> A research companion</p>
+        <h1 id="hero-title">See what control<br><em>can conceal.</em></h1>
+        <p class="hero-description">Reading the effort behind regulation. Exploring feedwater-demand residuals for early tube-leak warning in a closed-loop auxiliary-boiler simulation.</p>
+        <div class="hero-actions">
+          <a class="button button-dark" href="#findings">Explore the findings <svg class="icon" aria-hidden="true"><use href="#icon-arrow"/></svg></a>
+          <a class="text-link" href="https://github.com/CAPTW/boilerlens">View the repository <svg class="icon" aria-hidden="true"><use href="#icon-external"/></svg></a>
+        </div>
+        <div class="hero-note"><span class="small-label">RESEARCH VERSION</span><a href="https://github.com/CAPTW/boilerlens/releases/tag/v1.0.6-pub053-r2">v1.0.6-pub053-r2 <span aria-hidden="true">↗</span></a></div>
+      </div>
+      <figure class="hero-figure">
+        <div class="figure-topline"><span>01 / THE CLOSED LOOP</span><span class="figure-cross" aria-hidden="true">+</span></div>
+        <img src="assets/boiler-system.svg" width="560" height="488" alt="Conceptual boiler diagram: a feedwater controller changes water supply while level and flow observations feed back to the controller. A tube leak creates an additional loss; the feedwater command is a monitored signal.">
+        <figcaption><span class="legend-dot"></span> Control effort <span class="legend-dot legend-leak"></span> Tube leak <span class="diagram-disclaimer">Illustrative schematic; not a simulation trace.</span></figcaption>
+      </figure>
+    </section>
+
+    <div class="container study-strip" aria-label="Study at a glance">
+      <div><strong>24</strong><span>deterministic episodes</span></div>
+      <div><strong>6<span class="stat-unit">h</span></strong><span>per episode</span></div>
+      <div><strong>12</strong><span>normal–leak pairs</span></div>
+      <div><strong>4</strong><span>warning methods</span></div>
+    </div>
+
+    <section id="study" class="section container study-section" aria-labelledby="study-title">
+      <div class="section-label"><span>01</span> The study</div>
+      <div class="section-heading">
+        <h2 id="study-title">Look beyond the<br>regulated state.</h2>
+        <p>Closed-loop control can compensate for a developing leak. This study asks whether feedwater demand gives an earlier warning than the specified pressure-and-level detector.</p>
+      </div>
+      <div class="manuscript-line">
+        <span class="small-label">ASSOCIATED MANUSCRIPT</span>
+        <p>Feedwater-Demand Residuals for Early Tube-Leak Warning in a Closed-Loop Auxiliary-Boiler Simulation</p>
+        <a class="text-link" href="https://github.com/CAPTW/boilerlens/blob/main/CITATION.cff">Citation metadata <svg class="icon" aria-hidden="true"><use href="#icon-external"/></svg></a>
+      </div>
+      <div class="study-design">
+        <div class="study-design-intro">
+          <h3>One paired design.<br>Two distinct roles.</h3>
+          <p>Each block pairs a normal episode with a tube-leak episode. The development-normal episodes supply fitted references and thresholds; evaluation blocks provide the reported comparison.</p>
+          <a class="text-link" href="https://github.com/CAPTW/boilerlens/blob/main/data/block_design.json">Inspect the block design <svg class="icon" aria-hidden="true"><use href="#icon-external"/></svg></a>
+        </div>
+        <div class="block-design" aria-label="Four development blocks D1 to D4, and eight evaluation blocks E1 to E8. Each block includes one normal and one tube-leak episode.">
+          <div class="design-key"><span><i></i> Normal</span><span><i class="leak-key"></i> Tube leak</span><span>Each pair: 2 × 6 h</span></div>
+          <div class="block-row"><div class="block-row-label"><strong>Development</strong><span>4 paired blocks</span></div><div class="block-grid development-grid">
+            <div class="episode-pair"><span>D1</span><i></i><i></i></div><div class="episode-pair"><span>D2</span><i></i><i></i></div><div class="episode-pair"><span>D3</span><i></i><i></i></div><div class="episode-pair"><span>D4</span><i></i><i></i></div>
+          </div></div>
+          <div class="block-row"><div class="block-row-label"><strong>Evaluation</strong><span>8 paired blocks</span></div><div class="block-grid evaluation-grid">
+            <div class="episode-pair"><span>E1</span><i></i><i></i></div><div class="episode-pair"><span>E2</span><i></i><i></i></div><div class="episode-pair"><span>E3</span><i></i><i></i></div><div class="episode-pair"><span>E4</span><i></i><i></i></div><div class="episode-pair"><span>E5</span><i></i><i></i></div><div class="episode-pair"><span>E6</span><i></i><i></i></div><div class="episode-pair"><span>E7</span><i></i><i></i></div><div class="episode-pair"><span>E8</span><i></i><i></i></div>
+          </div></div>
+          <p class="design-note">R2 reanalyses stored outputs. It does not generate new boiler trajectories. <a href="https://github.com/CAPTW/boilerlens/blob/main/docs/DATA_PROVENANCE.md">Data provenance ↗</a></p>
+        </div>
+      </div>
+      <div class="methods" aria-label="Four methods compared">
+        <article><span class="method-number">01 / STATE</span><h3>State-only</h3><p>Smoothed pressure and drum-level deviations.</p><code>B0_state</code></article>
+        <article><span class="method-number">02 / FLOW</span><h3>Flow-only</h3><p>A residual from flow imbalance and an estimated inventory change.</p><code>Flow_only</code></article>
+        <article class="method-emphasis"><span class="method-number">03 / DEMAND</span><h3>Demand-only</h3><p>The feedwater-command residual against its fitted reference.</p><code>Command_only</code></article>
+        <article><span class="method-number">04 / COMBINED</span><h3>Combined</h3><p>The maximum of the flow and demand scores.</p><code>B1_combined</code></article>
+      </div>
+      <p class="source-note">Detector definitions: <a href="https://github.com/CAPTW/boilerlens/blob/main/code/_common.py">shared analysis implementation</a>. Models and thresholds use the development-normal data.</p>
+    </section>
+
+    <section id="findings" class="findings-section" aria-labelledby="findings-title">
+      <div class="container">
+        <div class="section-label"><span>02</span> Preserved R2 findings</div>
+        <div class="section-heading findings-heading"><h2 id="findings-title">The signal in<br>control effort.</h2><p>Demand-only and combined detection show the same median warning lead in this evaluation. The episode-level results reveal where they differ.</p></div>
+        <div class="results-layout">
+          <div class="result-highlight">
+            <p class="small-label">DEMAND-ONLY &amp; COMBINED</p>
+            <p class="result-big">59.0<span>min</span></p>
+            <p class="result-description">Median strict lead before the primary functional event.</p>
+            <p class="result-scope">7 observed events in 8 evaluation leak episodes. E5 is censored at the six-hour horizon.</p>
+            <a class="text-link" href="https://github.com/CAPTW/boilerlens/blob/main/results/summary.csv">Read the source table <svg class="icon" aria-hidden="true"><use href="#icon-external"/></svg></a>
+          </div>
+          <div class="results-chart">
+            <div class="chart-switch" role="group" aria-label="Result metric">
+              <button type="button" class="is-active" aria-pressed="true" data-metric="lead">Warning lead</button>
+              <button type="button" aria-pressed="false" data-metric="delay">Detection delay</button>
+            </div>
+            <div class="chart-caption"><h3 id="chart-title">Median strict lead</h3><span id="chart-direction">Longer is earlier warning</span></div>
+            <div class="bar-chart" role="img" aria-label="Median strict lead in minutes: state-only 34.7, flow-only 48.9, demand-only 59.0, combined 59.0. Seven observed functional events." id="result-chart">
+              <div class="bar-row"><span class="bar-label">State-only</span><div class="bar-track"><div class="bar-fill bar-state" style="--bar-width:49.619047619%"></div></div><span class="bar-value">34.7</span></div>
+              <div class="bar-row"><span class="bar-label">Flow-only</span><div class="bar-track"><div class="bar-fill bar-flow" style="--bar-width:69.857142857%"></div></div><span class="bar-value">48.9</span></div>
+              <div class="bar-row"><span class="bar-label">Demand-only</span><div class="bar-track"><div class="bar-fill bar-demand" style="--bar-width:84.333333333%"></div></div><span class="bar-value">59.0</span></div>
+              <div class="bar-row"><span class="bar-label">Combined</span><div class="bar-track"><div class="bar-fill bar-combined" style="--bar-width:84.333333333%"></div></div><span class="bar-value">59.0</span></div>
+              <div class="chart-axis" aria-hidden="true"><span>0</span><span id="chart-midpoint">35</span><span id="chart-maximum">70 min</span></div>
+            </div>
+            <p id="chart-scope" class="chart-scope" aria-live="polite">Seven observed functional events; primary level criterion: 0.75 m.</p>
+          </div>
+        </div>
+        <div class="endpoint-note"><span class="note-index">READING THE METRIC</span><p>The functional event requires applied feedwater command ≥0.95 and plant-truth drum level ≤0.75 m for 120 s. Strict lead ends at the <strong>start</strong> of that later-confirmed interval. It is not time to rupture or trip. Detector alarms require 600 s persistence. <a href="https://github.com/CAPTW/boilerlens/blob/main/code/_common.py">Definitions ↗</a></p></div>
+        <div class="finding-notes">
+          <article><span>01</span><h3>Similar, not identical</h3><p>Demand-only and combined first alarms coincide in 7 of 8 leak episodes. Combined is 8 s earlier in E6.</p></article>
+          <article><span>02</span><h3>The comparison has exceptions</h3><p>Separately calibrated flow-only detection alarms earlier than demand-only in E5 and E6.</p></article>
+          <article><span>03</span><h3>A bounded normal sample</h3><p>Flow, demand, and combined record no alarms in 8 evaluation normal episodes: 45.33 h of monitoring per method. State-only records one alarm.</p></article>
+        </div>
+        <details class="result-details">
+          <summary>View all four methods and both timing metrics <span aria-hidden="true">+</span></summary>
+          <div class="table-scroll"><table><caption>Preserved evaluation results; timing values rounded to one decimal place.</caption><thead><tr><th scope="col">Method</th><th scope="col">Median delay<br><span>8 leak episodes</span></th><th scope="col">Median strict lead<br><span>7 observed events</span></th><th scope="col">Normal alarms<br><span>8 normal episodes</span></th></tr></thead><tbody><tr><th scope="row">State-only</th><td>127.3 min</td><td>34.7 min</td><td>1</td></tr><tr><th scope="row">Flow-only</th><td>86.4 min</td><td>48.9 min</td><td>0</td></tr><tr><th scope="row">Demand-only</th><td>75.9 min</td><td>59.0 min</td><td>0</td></tr><tr><th scope="row">Combined</th><td>75.9 min</td><td>59.0 min</td><td>0</td></tr></tbody></table></div>
+          <p>All four methods produce a confirmed post-onset alarm in all eight evaluation leak episodes. Delay is measured from leak onset to that alarm. Lead excludes E5 because its primary functional event is not observed.</p>
+        </details>
+        <p class="source-note">Sources: <a href="https://github.com/CAPTW/boilerlens/blob/main/results/summary.csv">summary.csv</a> · <a href="https://github.com/CAPTW/boilerlens/blob/main/results/episode_results.csv">episode_results.csv</a> · <a href="https://github.com/CAPTW/boilerlens/blob/main/results/cutoff_leads_summary.csv">cutoff sensitivity</a>. This is a deterministic simulation study. The endpoint includes feedwater command, so the comparison depends on the chosen event definition; it does not establish field performance.</p>
+      </div>
+    </section>
+
+    <section id="reproduce" class="section container reproduce-section" aria-labelledby="reproduce-title">
+      <div class="section-label"><span>03</span> Reproduce &amp; verify</div>
+      <div class="section-heading"><h2 id="reproduce-title">Start with the<br>evidence you have.</h2><p>The public companion supports archive verification. With the original observation and score files, it also supports reconstruction of the stored-data analysis.</p></div>
+      <div class="setup-line"><span class="step-label">FIRST / SET UP</span><p>Clone <a href="https://github.com/CAPTW/boilerlens">CAPTW/boilerlens</a>, create a Python 3.12 environment, and install <code>requirements-lock.txt</code>. Run the commands below from the repository root.</p><a class="text-link" href="https://github.com/CAPTW/boilerlens/blob/main/REPRODUCIBILITY.md#2-set-up-python-312">Setup guide <svg class="icon" aria-hidden="true"><use href="#icon-external"/></svg></a></div>
+      <div class="workflow-tabs" role="tablist" aria-label="Choose your reproduction inputs">
+        <button type="button" role="tab" id="tab-public" aria-controls="panel-public" aria-selected="true" tabindex="0"><span>01</span><strong>Public repository</strong><small>Available from a fresh clone</small></button>
+        <button type="button" role="tab" id="tab-raw" aria-controls="panel-raw" aria-selected="false" tabindex="-1"><span>02</span><strong>Original NPZ files</strong><small>Requires 48 external inputs</small></button>
+      </div>
+      <div class="workflow-panel" role="tabpanel" id="panel-public" aria-labelledby="tab-public" tabindex="0">
+        <div class="workflow-description"><span class="pill">ARCHIVE VERIFICATION</span><h3>Check the public materials.</h3><p>Check stored tables, derive timing summaries, and assemble figure assets. Figure 4 is rendered from CSV; Figures 1–2 are recomposed and Figures 3 and 5–7 are copied from preserved assets.</p><p class="workflow-limit">This mode does not reconstruct the original time series.</p></div>
+        <div class="code-block"><div class="code-heading"><span>FROM THE REPOSITORY ROOT</span><button class="copy-button" type="button" data-copy="public-commands" aria-label="Copy archive verification commands"><svg class="icon" aria-hidden="true"><use href="#icon-copy"/></svg><span>Copy</span></button></div><pre tabindex="0"><code id="public-commands">python -B code/verify_features.py --archived-tables-only --out results_reproduced
+python -B code/reproduce_analysis.py --archived-tables-only --out results_reproduced
+python -B code/make_figures_r2.py --archived-assets-only --results results_reproduced --out figures_reproduced</code></pre><div class="code-footnote">Outputs → <code>results_reproduced/</code> and <code>figures_reproduced/</code></div></div>
+      </div>
+      <div class="workflow-panel" role="tabpanel" id="panel-raw" aria-labelledby="tab-raw" tabindex="0" hidden>
+        <div class="workflow-description"><span class="pill">RAW-DATA RECONSTRUCTION</span><h3>Reanalyse the stored trajectories.</h3><p>Supply all 24 observation NPZ files and all 24 score-trace NPZ files at the paths in <a href="https://github.com/CAPTW/boilerlens/blob/main/data/episode_metadata.csv">episode_metadata.csv</a>. Then reconstruct features, compare analysis tables, and regenerate figures.</p><p class="workflow-limit">The original NPZ files are external inputs; they are not included in the public clone.</p></div>
+        <div class="code-block"><div class="code-heading"><span>WITH ALL 48 NPZ FILES PRESENT</span><button class="copy-button" type="button" data-copy="raw-commands" aria-label="Copy raw-data reconstruction commands"><svg class="icon" aria-hidden="true"><use href="#icon-copy"/></svg><span>Copy</span></button></div><pre tabindex="0"><code id="raw-commands">python -B code/verify_features.py --out results_raw
+python -B code/reproduce_analysis.py --out results_raw
+python -B code/make_figures_r2.py --results results_raw --out figures_raw</code></pre><div class="code-footnote">Outputs → <code>results_raw/</code> and <code>figures_raw/</code></div></div>
+      </div>
+      <div class="reproduction-notes"><p><strong>Read the reports.</strong> Use the pinned dependencies, including <code>iapws==1.5.5</code>. Missing raw files require the explicit archive flags. A complete 48-file set selects raw reconstruction even when those flags are present.</p><a class="text-link" href="https://github.com/CAPTW/boilerlens/blob/main/docs/REPRODUCTION_GUIDE.md">Commands, reports &amp; exit codes <svg class="icon" aria-hidden="true"><use href="#icon-external"/></svg></a></div>
+      <div class="scope-note"><h3>A source snapshot with a defined scope.</h3><p>The included simulator is a public base snapshot. The original study used a separately patched source tree and applied settings. Regenerating the original simulation requires that external study archive. <a href="https://github.com/CAPTW/boilerlens/blob/main/docs/SOURCE_PROVENANCE.md">Source provenance ↗</a></p></div>
+    </section>
+
+    <section id="resources" class="resource-section" aria-labelledby="resources-title">
+      <div class="container">
+        <div class="section-label"><span>04</span> Research materials</div>
+        <div class="section-heading"><h2 id="resources-title">Follow every result<br>back to its source.</h2><p>Analysis, figures, and provenance are organized for inspection. Start with the guide that answers your question.</p></div>
+        <div class="resource-grid">
+          <a class="resource-link" href="https://github.com/CAPTW/boilerlens/blob/main/code/README.md"><span class="resource-number">01</span><div><h3>Analysis code</h3><p>Detector definitions, verification, and reanalysis scripts.</p></div><svg class="icon" aria-hidden="true"><use href="#icon-external"/></svg></a>
+          <a class="resource-link" href="https://github.com/CAPTW/boilerlens/blob/main/results/README.md"><span class="resource-number">02</span><div><h3>Reference results</h3><p>Preserved episode results, timing summaries, and checks.</p></div><svg class="icon" aria-hidden="true"><use href="#icon-external"/></svg></a>
+          <a class="resource-link" href="https://github.com/CAPTW/boilerlens/blob/main/figures/FIGURE_MAP.md"><span class="resource-number">03</span><div><h3>Figures 1–7</h3><p>Manuscript graphics, source assets, and generation modes.</p></div><svg class="icon" aria-hidden="true"><use href="#icon-external"/></svg></a>
+          <a class="resource-link" href="https://github.com/CAPTW/boilerlens/blob/main/docs/DATA_PROVENANCE.md"><span class="resource-number">04</span><div><h3>Data provenance</h3><p>Study lineage, public materials, and external inputs.</p></div><svg class="icon" aria-hidden="true"><use href="#icon-external"/></svg></a>
+          <a class="resource-link" href="https://github.com/CAPTW/boilerlens/blob/main/docs/KNOWN_LIMITATIONS.md"><span class="resource-number">05</span><div><h3>Scope &amp; limitations</h3><p>What the data, tests, and reproduction checks establish.</p></div><svg class="icon" aria-hidden="true"><use href="#icon-external"/></svg></a>
+          <a class="resource-link" href="https://github.com/CAPTW/boilerlens/blob/main/manuscript_verification/MANUSCRIPT_ARTIFACT_MAP.md"><span class="resource-number">06</span><div><h3>Manuscript evidence</h3><p>Artifact mapping and identified verification records.</p></div><svg class="icon" aria-hidden="true"><use href="#icon-external"/></svg></a>
+        </div>
+        <a class="text-link all-docs" href="https://github.com/CAPTW/boilerlens/blob/main/docs/README.md">Browse all documentation <svg class="icon" aria-hidden="true"><use href="#icon-arrow"/></svg></a>
+      </div>
+    </section>
+
+    <section id="cite" class="section container citation-section" aria-labelledby="cite-title">
+      <div class="section-label"><span>05</span> Citation &amp; responsibility</div>
+      <div class="citation-layout"><div><h2 id="cite-title">Build on the work.<br>Keep the context.</h2><p>Use the repository’s citation metadata for software and manuscript attribution. Cite the frozen research release when referring to its results.</p><div class="citation-actions"><a class="button button-dark" href="https://github.com/CAPTW/boilerlens/blob/main/CITATION.cff">Citation metadata <svg class="icon" aria-hidden="true"><use href="#icon-external"/></svg></a><a class="text-link" href="https://github.com/CAPTW/boilerlens/releases/tag/v1.0.6-pub053-r2">Frozen research release <svg class="icon" aria-hidden="true"><use href="#icon-external"/></svg></a></div><p class="citation-status">Research companion. No journal acceptance or publication DOI is asserted.</p></div><div class="responsibility"><h3>AI assistance, author responsibility</h3><p>OpenAI Codex was the principal AI coding assistant for the boiler simulator and <code>ab4</code> physical model. Google Antigravity assisted manuscript and companion preparation. The authors specified and reviewed the work and retain responsibility for its scientific claims.</p><a class="text-link" href="https://github.com/CAPTW/boilerlens/blob/main/docs/AI_USAGE_AUDIT.md">Read the AI usage statement <svg class="icon" aria-hidden="true"><use href="#icon-external"/></svg></a><p class="reuse-note">Source code: <a href="https://github.com/CAPTW/boilerlens/blob/main/LICENSE">MIT license</a>. See <a href="https://github.com/CAPTW/boilerlens/blob/main/THIRD_PARTY_NOTICES.md">reuse and third-party terms</a> for data, figures, and dependencies.</p></div></div>
+    </section>
+  </main>
+
+  <footer class="site-footer"><div class="container footer-inner"><a class="brand" href="#" aria-label="BoilerLens home"><img src="assets/boilerlens-mark.svg" width="30" height="30" alt=""><span>Boiler<span class="brand-light">Lens</span></span></a><p>Control. Residuals. Early warning.</p><div><a href="https://github.com/CAPTW/boilerlens">Repository ↗</a><a href="https://github.com/CAPTW/boilerlens/blob/main/docs/README.md">Documentation ↗</a><a href="#main">Back to top ↑</a></div></div></footer>
+  <div class="visually-hidden" role="status" aria-live="polite" id="copy-status"></div>
+</body>
+</html>

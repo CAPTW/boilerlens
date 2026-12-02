@@ -1,11 +1,11 @@
 {
-  "repository": "CAPTW/pub053-jmse-boiler-leak-warning",
-  "total_files_excluding_self_manifest": 280,
-  "total_bytes_excluding_self_manifest": 4611843,
+  "repository": "CAPTW/boilerlens",
+  "total_files_excluding_self_manifest": 287,
+  "total_bytes_excluding_self_manifest": 4697905,
   "summary_by_top_level": {
     "(root)": {
       "files": 10,
-      "bytes": 19305
+      "bytes": 20603
     },
     "code": {
       "files": 6,
@@ -16,8 +16,8 @@
       "bytes": 38584
     },
     "docs": {
-      "files": 11,
-      "bytes": 105101
+      "files": 18,
+      "bytes": 189865
     },
     "figures": {
       "files": 16,
@@ -59,8 +59,8 @@
     },
     {
       "path": "CITATION.cff",
-      "bytes": 1875,
-      "sha256": "fed59065d554764f14ee3ce51e1f7b2e99b821e6ad8b49811615248d771d2c4c",
+      "bytes": 1741,
+      "sha256": "726f3700dcb67754fa749bf5f5cbb9c43e43f387c4d1951b8cb09d61a1c5e10b",
       "top_dir": "(root)"
     },
     {
@@ -71,14 +71,14 @@
     },
     {
       "path": "README.md",
-      "bytes": 5313,
-      "sha256": "b537e6e968772f597734a1397bd60153d86b7c50048f80d38c650a858d95e7c7",
+      "bytes": 6787,
+      "sha256": "1facb33484e8e367bae6df5209fdf4b94400fa4dd89eba77bd142cbbba9f8d74",
       "top_dir": "(root)"
     },
     {
       "path": "REPRODUCIBILITY.md",
-      "bytes": 4646,
-      "sha256": "dfa021993358ea6794c49040719cdc82f2c03835dc302fa278f6fd316f191528",
+      "bytes": 4604,
+      "sha256": "7f6bd0c1f6641aaa9644398e99152590c3d0cd37c89bf7eb47e5c4e2e130250a",
       "top_dir": "(root)"
     },
     {
@@ -190,9 +190,15 @@
       "top_dir": "data"
     },
     {
+      "path": "docs/.nojekyll",
+      "bytes": 1,
+      "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+      "top_dir": "docs"
+    },
+    {
       "path": "docs/AI_USAGE_AUDIT.md",
-      "bytes": 4616,
-      "sha256": "9ed96f102085ff24a1bc4068f8f4371052a7a6a8b7f89a0c267df06fcd8bb975",
+      "bytes": 4595,
+      "sha256": "c87eee6859dfabae416324b4732bd5819982b38d218ce0f3ebe87bb347fd212d",
       "top_dir": "docs"
     },
     {
@@ -209,20 +215,50 @@
     },
     {
       "path": "docs/README.md",
-      "bytes": 2561,
-      "sha256": "90e2e546a8156f3bbe354d917cbbf57e4efc8651027a9a7437d00343d6c34e8b",
+      "bytes": 3735,
+      "sha256": "34b17c69079aa41a31e0e99128b6465e5b3c16830e20963075bb032677c65939",
       "top_dir": "docs"
     },
     {
       "path": "docs/REPRODUCTION_GUIDE.md",
-      "bytes": 11169,
-      "sha256": "e47d9fac570bc0400bfd73fcd4267ddb2d1c209cab5ee7002c6f3f03b6362e6e",
+      "bytes": 11148,
+      "sha256": "6cd830fbdcd5e7beb913b6b748de77324c36191b2a93cf262de10aaa782b2486",
       "top_dir": "docs"
     },
     {
       "path": "docs/SOURCE_PROVENANCE.md",
-      "bytes": 4528,
-      "sha256": "6143c4d995565547f0c51762cec184c8d264b06a4eb365ccae06bbc3890e0c57",
+      "bytes": 4486,
+      "sha256": "dc402ba8debaac248bc1185e945bc0e4386b3540258e7fbb837a6f38e4752bda",
+      "top_dir": "docs"
+    },
+    {
+      "path": "docs/assets/boiler-system.svg",
+      "bytes": 6141,
+      "sha256": "bc3a69ae884bfde6346b1a65eb40b9ed47a063307e6fe77fe2cf3239de21b815",
+      "top_dir": "docs"
+    },
+    {
+      "path": "docs/assets/boilerlens-banner.svg",
+      "bytes": 4333,
+      "sha256": "87f6d4bf1b7ba44afbca84a385dc0153dc298e3ac3ebebab581b2cca9b23dba4",
+      "top_dir": "docs"
+    },
+    {
+      "path": "docs/assets/boilerlens-mark.svg",
+      "bytes": 502,
+      "sha256": "8a0047059a52973adf83e115334133605e52c0107076ee33a45c3144805a1bda",
+      "top_dir": "docs"
+    },
+    {
+      "path": "docs/assets/site.js",
+      "bytes": 4347,
+      "sha256": "b55bc69a4b07cdb1f1635945f7272d2662cdc1cf7940770dbcca2502002ce94d",
+      "top_dir": "docs"
+    },
+    {
+      "path": "docs/assets/style.css",
+      "bytes": 43177,
+      "sha256": "dafa8022b23d122eda9740f6c985bf2debc3fa1e22ba015480fef537943cff1b",
       "top_dir": "docs"
     },
     {
@@ -253,6 +289,12 @@
       "path": "docs/execution_logs/verify_tables_from_archived_results_log.json",
       "bytes": 2363,
       "sha256": "d5c8e43566fb037995d6c26d1825ec21518f398747841be2a5fd144ef63a0f52",
+      "top_dir": "docs"
+    },
+    {
+      "path": "docs/index.html",
+      "bytes": 25173,
+      "sha256": "90f6ea57853e32399b184f6131f2d2b3ca1f8ca555f94555dcbcc5d7ff87469f",
       "top_dir": "docs"
     },
     {

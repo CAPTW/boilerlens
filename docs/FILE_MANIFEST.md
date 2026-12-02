@@ -6,8 +6,8 @@ This inventory records the paths, byte sizes, and SHA-256 hashes of the files in
 
 | Inventory | Value |
 |---|---:|
-| Indexed files | 280 |
-| Total indexed size | 4,611,843 bytes |
+| Indexed files | 287 |
+| Total indexed size | 4,697,905 bytes |
 
 Use the [JSON inventory](FILE_MANIFEST.json) for automated comparisons. A matching hash establishes file identity; it does not establish the validity of a scientific result.
 
@@ -15,10 +15,10 @@ Use the [JSON inventory](FILE_MANIFEST.json) for automated comparisons. A matchi
 
 | Directory | Files | Bytes |
 |---|---:|---:|
-| `(root)` | 10 | 19,305 |
+| `(root)` | 10 | 20,603 |
 | `code` | 6 | 163,703 |
 | `data` | 11 | 38,584 |
-| `docs` | 11 | 105,101 |
+| `docs` | 18 | 189,865 |
 | `figures` | 16 | 2,946,696 |
 | `manuscript_verification` | 20 | 413,449 |
 | `references` | 6 | 83,011 |
@@ -37,10 +37,10 @@ Expand a directory to inspect its complete inventory. Hashes describe the curren
 |---|---:|---|
 | `.gitattributes` | 151 | `3bce680ab62573be67ce8839b2a7f0cf43892e9fb253bb694e1562ff316781f0` |
 | `.gitignore` | 151 | `f640da066e9c62fe45b70fbffaf9f1f8836c52a0a1fe3299f69007c3a25d06ad` |
-| `CITATION.cff` | 1,875 | `fed59065d554764f14ee3ce51e1f7b2e99b821e6ad8b49811615248d771d2c4c` |
+| `CITATION.cff` | 1,741 | `726f3700dcb67754fa749bf5f5cbb9c43e43f387c4d1951b8cb09d61a1c5e10b` |
 | `LICENSE` | 1,097 | `5ddb8abfab962105d25a7883a62f36d21e92d0698c97721b2d2cc90f3e332ce5` |
-| `README.md` | 5,313 | `b537e6e968772f597734a1397bd60153d86b7c50048f80d38c650a858d95e7c7` |
-| `REPRODUCIBILITY.md` | 4,646 | `dfa021993358ea6794c49040719cdc82f2c03835dc302fa278f6fd316f191528` |
+| `README.md` | 6,787 | `1facb33484e8e367bae6df5209fdf4b94400fa4dd89eba77bd142cbbba9f8d74` |
+| `REPRODUCIBILITY.md` | 4,604 | `7f6bd0c1f6641aaa9644398e99152590c3d0cd37c89bf7eb47e5c4e2e130250a` |
 | `THIRD_PARTY_NOTICES.md` | 3,615 | `c2add69d450f51be03d2752f1d7bd9beeb76c0d72f76caf30f4917aded529791` |
 | `environment.yml` | 306 | `d1a892cb2be58918f49e9e5cc58c5d6dfb460d69e1148ba6b0713cf22e0e82b3` |
 | `pyproject.toml` | 883 | `d36f056c1a3e976d2c43842666d9e523a7cf7fe33dce6dc41bd8527054dba176` |
@@ -82,21 +82,28 @@ Expand a directory to inspect its complete inventory. Hashes describe the curren
 </details>
 
 <details>
-<summary>docs — 11 files</summary>
+<summary>docs — 18 files</summary>
 
 | Path | Bytes | SHA-256 |
 |---|---:|---|
-| `docs/AI_USAGE_AUDIT.md` | 4,616 | `9ed96f102085ff24a1bc4068f8f4371052a7a6a8b7f89a0c267df06fcd8bb975` |
+| `docs/.nojekyll` | 1 | `01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b` |
+| `docs/AI_USAGE_AUDIT.md` | 4,595 | `c87eee6859dfabae416324b4732bd5819982b38d218ce0f3ebe87bb347fd212d` |
 | `docs/DATA_PROVENANCE.md` | 5,030 | `475bee7dfe2787f60c671b14eee06268801ed6ae4a3c5ea5586f8363fbfc9e85` |
 | `docs/KNOWN_LIMITATIONS.md` | 5,102 | `6c72c23bc1f480b0c2d4d06e0a2322abdba44094d7061caaecfd7722740f50ee` |
-| `docs/README.md` | 2,561 | `90e2e546a8156f3bbe354d917cbbf57e4efc8651027a9a7437d00343d6c34e8b` |
-| `docs/REPRODUCTION_GUIDE.md` | 11,169 | `e47d9fac570bc0400bfd73fcd4267ddb2d1c209cab5ee7002c6f3f03b6362e6e` |
-| `docs/SOURCE_PROVENANCE.md` | 4,528 | `6143c4d995565547f0c51762cec184c8d264b06a4eb365ccae06bbc3890e0c57` |
+| `docs/README.md` | 3,735 | `34b17c69079aa41a31e0e99128b6465e5b3c16830e20963075bb032677c65939` |
+| `docs/REPRODUCTION_GUIDE.md` | 11,148 | `6cd830fbdcd5e7beb913b6b748de77324c36191b2a93cf262de10aaa782b2486` |
+| `docs/SOURCE_PROVENANCE.md` | 4,486 | `dc402ba8debaac248bc1185e945bc0e4386b3540258e7fbb837a6f38e4752bda` |
+| `docs/assets/boiler-system.svg` | 6,141 | `bc3a69ae884bfde6346b1a65eb40b9ed47a063307e6fe77fe2cf3239de21b815` |
+| `docs/assets/boilerlens-banner.svg` | 4,333 | `87f6d4bf1b7ba44afbca84a385dc0153dc298e3ac3ebebab581b2cca9b23dba4` |
+| `docs/assets/boilerlens-mark.svg` | 502 | `8a0047059a52973adf83e115334133605e52c0107076ee33a45c3144805a1bda` |
+| `docs/assets/site.js` | 4,347 | `b55bc69a4b07cdb1f1635945f7272d2662cdc1cf7940770dbcca2502002ce94d` |
+| `docs/assets/style.css` | 43,177 | `dafa8022b23d122eda9740f6c985bf2debc3fa1e22ba015480fef537943cff1b` |
 | `docs/execution_logs/fresh_clone_reproduction_log.json` | 41,357 | `9107a9cfe900ac6d2017e44b6105224fd0e21d162c1bc3d19733939aa0363523` |
 | `docs/execution_logs/pytest_ab4_core_log.txt` | 7,903 | `d3fe3044b6992a24139749a9e95b1394c39a95ed341e3f16db03d5b19330d940` |
 | `docs/execution_logs/pytest_ab4_integration_log.txt` | 19,492 | `405dbe089fe67fff0bee041ccd11745c6bbaa291db114eccd10a2f5bfa0bc788` |
 | `docs/execution_logs/verify_citations_and_manuscript_log.json` | 980 | `028c089ba9dd233e871a4be628758ce0b4419f4cb6e9f5b51b6e0b2deced3f71` |
 | `docs/execution_logs/verify_tables_from_archived_results_log.json` | 2,363 | `d5c8e43566fb037995d6c26d1825ec21518f398747841be2a5fd144ef63a0f52` |
+| `docs/index.html` | 25,173 | `90f6ea57853e32399b184f6131f2d2b3ca1f8ca555f94555dcbcc5d7ff87469f` |
 
 </details>
 
