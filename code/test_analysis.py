@@ -404,6 +404,34 @@ class TestPub053R2Analysis(unittest.TestCase):
             self.assertFalse(cmp_bad["exact_match"])
             self.assertEqual(cmp_bad["mismatch_count"], 1)
 
+    def test_event_definition_never_falls_back_silently(self) -> None:
+        """Fix candidate (defect F): missing truth level, wrong units and the obs-level mode are explicit."""
+        with tempfile.TemporaryDirectory() as td:
+            tmp_root = Path(td)
+            _t, _meta, obs_map = self._build_synthetic_raw_repo(tmp_root)
+            e1 = dict(obs_map["E1_tube_leak"])
+            e1.pop("truth/drum_level")
+            np.savez(tmp_root / "data" / "observations" / "E1_tube_leak.npz", **e1)
+            with self.assertRaises(KeyError):
+                reproduce_from_raw_npz(tmp_root, tmp_root / "out_missing")
+            _rows, _th, meta_obs = reproduce_from_raw_npz(tmp_root, tmp_root / "out_obs", event_level_source="obs")
+            self.assertTrue(meta_obs["event_definition_changed"])
+            self.assertEqual(meta_obs["event_level_source"], "obs")
+            with self.assertRaises(ValueError):
+                reproduce_from_raw_npz(tmp_root, tmp_root / "out_bad", event_level_source="model")
+
+            e1_mm = dict(obs_map["E1_tube_leak"])
+            e1_mm["meta/obs_held_drum_level"] = e1_mm["meta/obs_held_drum_level"] * 1000.0  # mm instead of m
+            np.savez(tmp_root / "data" / "observations" / "E1_tube_leak.npz", **e1_mm)
+            with self.assertRaises(ValueError):
+                reproduce_from_raw_npz(tmp_root, tmp_root / "out_units")
+
+            e1_nochan = dict(obs_map["E1_tube_leak"])
+            e1_nochan.pop("meta/obs_held_steam_flow")
+            np.savez(tmp_root / "data" / "observations" / "E1_tube_leak.npz", **e1_nochan)
+            with self.assertRaises(KeyError):
+                reproduce_from_raw_npz(tmp_root, tmp_root / "out_nochan")
+
     def test_cutoff_leads_key_alignment(self) -> None:
         """Verify key-aligned CSV comparison handles permuted rows and canonical numeric keys while rejecting corruptions."""
         ref_rows = load_csv(REPO_ROOT / "results" / "cutoff_leads_by_block.csv")

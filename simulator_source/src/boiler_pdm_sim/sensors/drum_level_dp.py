@@ -33,7 +33,10 @@ def _water_density_from_temp(temp_c: float) -> float:
 
 
 def _clip(value: float, lower: float, upper: float) -> float:
-    return float(max(lower, min(upper, float(value))))
+    value = float(value)
+    if not np.isfinite(value):
+        return value  # never turn NaN/Inf into a range limit
+    return float(max(lower, min(upper, value)))
 
 
 @dataclass
@@ -56,6 +59,7 @@ class DrumLevelDPInstrument:
         self._last_radar: float | None = None
         self._last_head: float | None = None
         self._radar_state: float | None = None
+        self._radar_time: float | None = None
 
     def _coerce_cfg(self, override_cfg: dict[str, Any] | None) -> dict[str, Any]:
         out = dict(self.cfg)
@@ -78,11 +82,13 @@ class DrumLevelDPInstrument:
             value += float(self.rng.normal(0.0, noise_std))
         if tau_s > 1e-6:
             prev = value if self._radar_state is None else float(self._radar_state)
-            alpha = 1.0 - float(np.exp(-1.0 / tau_s))
+            elapsed = 0.0 if self._radar_time is None else max(0.0, float(t) - self._radar_time)
+            alpha = 1.0 if self._radar_state is None else 1.0 - float(np.exp(-elapsed / tau_s))
             value = prev + alpha * (value - prev)
             self._radar_state = float(value)
         else:
             self._radar_state = float(value)
+        self._radar_time = float(t)
         return float(value)
 
     def observe(
@@ -104,6 +110,17 @@ class DrumLevelDPInstrument:
                 diagnostics={"sampled": False, "plugging": 0.0, "reverse_action": False},
             )
 
+        if not np.isfinite(float(base_level_obs)):
+            # Validate before any clipping: a missing base sample stays missing
+            # and is flagged "bad" (min/max with NaN would otherwise return the
+            # range limit as a plausible, good-quality reading).
+            return DrumLevelDPResult(
+                level_dp_raw=float("nan"),
+                level_compensated=float("nan"),
+                level_radar=None,
+                quality="bad",
+                diagnostics={"sampled": True, "plugging": 0.0, "reverse_action": False, "base_missing": True},
+            )
         level_true = float(truth.get("drum_level", base_level_obs))
         pressure_bar = float(truth.get("drum_pressure", cfg.get("nominal_pressure_bar", 10.0)))
         props = saturation_props(pressure_bar)

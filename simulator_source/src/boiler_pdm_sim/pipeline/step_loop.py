@@ -43,6 +43,18 @@ def execute_step_loop(
     control_source = str((cfg.get("control") or {}).get("closed_loop_source", "truth")).strip().lower()
     safety_source = str((cfg.get("safety") or {}).get("evaluation_source", "truth")).strip().lower()
     obs_prev = y  # init = truth at t0 (§4 initialization)
+    obs_quality_prev: dict[str, str] = {}
+    # Fix candidate: in obs mode the controller reads conditioned observations
+    # (finite-sample hold <= max_hold_s, then unavailable) restricted to the
+    # configured control channels; see sensors/conditioner.py.  Truth mode is
+    # unchanged.
+    conditioner = None
+    cond_cfg = ((cfg.get("control") or {}).get("obs_conditioner") or {})
+    if control_source == "obs" and not (isinstance(cond_cfg, dict) and cond_cfg.get("enabled") is False):
+        from ..sensors.conditioner import ObservationConditioner
+
+        conditioner = ObservationConditioner.from_config(cfg.get("control") or {})
+    prev_cond_status: dict[str, str] = {}
     prev_load_cmd: float | None = None
     safety_lockout = False
     prev_safety_state = "safe"
@@ -61,6 +73,12 @@ def execute_step_loop(
         safety_y = obs_prev if safety_source == "obs" else y
 
         control_events: list[str] = []
+        if conditioner is not None:
+            control_y = conditioner.condition(t, obs_prev, obs_quality_prev)
+            for ch, st in conditioner.status.items():
+                if st != prev_cond_status.get(ch) and (st == "unavailable" or prev_cond_status.get(ch) == "unavailable"):
+                    control_events.append(f"control_input_{ch}_{st}_t={t:.1f}")
+            prev_cond_status = dict(conditioner.status)
         degradation = params_faulted.get("degradation", {}) if isinstance(params_faulted, dict) else {}
         if i == 0 or t >= next_controller_t - 1e-9:
             control_start = perf_counter()
@@ -121,6 +139,7 @@ def execute_step_loop(
         y_truth = system.outputs(inputs_cmd, params_faulted)
         obs = sensor_model.observe(t, y_truth, params_faulted)
         obs_prev = obs  # feed the next step's obs-based control/safety (1-step delay)
+        obs_quality_prev = sensor_model.last_quality_flags()
         control_fuel_cmd = float(control.get("fuel_cmd", 0.0))
         control_fw_cmd = float(control.get("fw_cmd", 0.0))
         control_steam_cmd = float(control.get("steam_demand", load_cmd))

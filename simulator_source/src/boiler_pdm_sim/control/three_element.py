@@ -3,14 +3,17 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from math import exp
+from math import exp, isfinite, nan
 from typing import Any
 
 from .pid import PID
 
 
 def _clamp(value: float, lower: float, upper: float) -> float:
-    return float(max(lower, min(upper, float(value))))
+    value = float(value)
+    if not isfinite(value):
+        return value  # propagate NaN instead of returning a limit
+    return float(max(lower, min(upper, value)))
 
 
 def _coerce_schedule(schedule: object) -> list[dict[str, Any]]:
@@ -102,6 +105,10 @@ class ActuatorChain:
         self._command = tracked
         self._position = tracked
 
+    @property
+    def command(self) -> float:
+        return float(self._command)
+
     def update(
         self,
         command: float,
@@ -111,6 +118,11 @@ class ActuatorChain:
     ) -> tuple[float, list[str]]:
         events: list[str] = []
         dt = max(1e-6, float(dt))
+        if not isfinite(float(command)):
+            # fix candidate: an unavailable controller output holds the last
+            # actuator command (explicit hold, not a certified safe-stop)
+            command = self._command
+            events.append(f"{self.cfg.name}_actuator_hold_invalid_command")
         target = _clamp(command, self.cfg.saturation_min, self.cfg.saturation_max)
         if abs(target - command) > 1e-9:
             events.append(f"{self.cfg.name}_actuator_saturation")
@@ -208,20 +220,69 @@ class ThreeElementCoordinator:
         self._last_strategy = self.strategy
 
     def _effective_strategy(self, requested: str, load_cmd: float, y: dict[str, float]) -> str:
-        steam_flow = float(y.get("steam_flow", y.get("steam_flow_true", 0.0)))
-        if requested in {"two_element", "three_element"} and max(load_cmd, steam_flow / self.max_steam_flow) < self.low_load_threshold:
+        steam_flow = float(y.get("steam_flow", y.get("steam_flow_true", nan)))
+        load_indicator = load_cmd if not isfinite(steam_flow) else max(load_cmd, steam_flow / self.max_steam_flow)
+        if requested in {"two_element", "three_element"} and load_indicator < self.low_load_threshold:
             return "single_element"
         return requested
+
+    def _level_output_for_transfer(
+        self,
+        *,
+        strategy: str,
+        mode: str,
+        steam_flow: float,
+        feedwater_flow: float,
+    ) -> float:
+        """Level-PID output that reproduces the current operating point.
+
+        The level PID output has a different role per structure, so it must be
+        tracked in its own units (fix candidate for defect D; previously it was
+        tracked to the feedwater *valve position* in every structure):
+
+        * single element: valve = feedforward + trim       -> trim in valve units
+        * two element / three element (auto):
+          valve = feedforward + steam_ratio + g*trim         -> trim in valve units / g
+        * three element (cascade): flow_sp = steam + g*trim*Fmax
+          -> trim chosen so that flow_sp equals the measured feedwater flow,
+             which makes the inner flow error zero at the transfer.
+        Non-finite measurements give NaN, so the PID keeps its state.
+        """
+        position = self.feedwater_actuator.position
+        g = self.level_trim_gain if abs(self.level_trim_gain) > 1e-12 else nan
+        if strategy == "single_element":
+            return position - self.level_feedforward
+        steam_ratio = _clamp(steam_flow / self.max_steam_flow, 0.0, 1.2)
+        if strategy == "two_element" or (strategy == "three_element" and mode != "cascade"):
+            return (position - self.level_feedforward - steam_ratio) / g
+        return (feedwater_flow - steam_flow) / (g * self.max_steam_flow)
 
     def _track_bumpless_transfer(
         self,
         *,
+        strategy: str,
+        mode: str,
         level_error: float,
         pressure_error: float,
-    ) -> None:
-        self.level_pid.track(self.feedwater_actuator.position, error=level_error)
+        steam_flow: float,
+        feedwater_flow: float,
+    ) -> list[str]:
+        events: list[str] = []
+        level_out = self._level_output_for_transfer(
+            strategy=strategy, mode=mode, steam_flow=steam_flow, feedwater_flow=feedwater_flow
+        )
+        if isfinite(level_out):
+            if level_out < self.level_pid.umin - 1e-9 or level_out > self.level_pid.umax + 1e-9:
+                events.append("level_transfer_output_clamped")
+            self.level_pid.track(level_out, error=level_error if isfinite(level_error) else 0.0)
+        else:
+            events.append("level_transfer_skipped_invalid_input")
+        # inner flow loop: output is the valve position; with the outer output
+        # chosen above the inner flow error is zero at the transfer instant.
         self.flow_pid.track(self.feedwater_actuator.position, error=0.0)
-        self.pressure_pid.track(self.fuel_actuator.position, error=pressure_error)
+        if isfinite(pressure_error):
+            self.pressure_pid.track(self.fuel_actuator.position, error=pressure_error)
+        return events
 
     def step(
         self,
@@ -237,17 +298,28 @@ class ThreeElementCoordinator:
         requested_strategy = self.strategy
         strategy = self._effective_strategy(requested_strategy, load_cmd, y)
 
-        level = float(y.get("drum_level", 0.0))
-        pressure = float(y.get("drum_pressure", 0.0))
-        steam_flow = float(y.get("steam_flow", y.get("steam_flow_true", 0.0)))
-        feedwater_flow = float(y.get("feedwater_flow", 0.0))
+        # Missing measurements stay NaN (no substitution of 0.0); the PIDs and
+        # actuator chains then hold their last output.
+        level = float(y.get("drum_level", nan))
+        pressure = float(y.get("drum_pressure", nan))
+        steam_flow = float(y.get("steam_flow", y.get("steam_flow_true", nan)))
+        feedwater_flow = float(y.get("feedwater_flow", nan))
         level_sp = float(self.mode_cfg.get("drum_level_pid", {}).get("setpoint_level_m", 3.3))
         pressure_sp = float(self.mode_cfg.get("pressure_pid", {}).get("setpoint_pressure_bar", 10.0))
         level_error = level_sp - level
         pressure_error = pressure_sp - pressure
 
         if mode != self._last_mode or strategy != self._last_strategy:
-            self._track_bumpless_transfer(level_error=level_error, pressure_error=pressure_error)
+            events.extend(
+                self._track_bumpless_transfer(
+                    strategy=strategy,
+                    mode=mode,
+                    level_error=level_error,
+                    pressure_error=pressure_error,
+                    steam_flow=steam_flow,
+                    feedwater_flow=feedwater_flow,
+                )
+            )
             if mode != self._last_mode:
                 events.append(f"control_mode_{self._last_mode}_to_{mode}_t={t:.1f}")
             if strategy != self._last_strategy:
