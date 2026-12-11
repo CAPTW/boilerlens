@@ -1,0 +1,13 @@
+﻿split,detector,threshold,n_episodes,monitoring_exposure_s,monitoring_timestamps,alarm_count,note
+development,S,3.9273375740590137,4,81600.0,40804,0,timestamps are serially dependent; not independent trials
+development,F,2.328680621249243,4,81600.0,40804,0,timestamps are serially dependent; not independent trials
+development,D,4.3883254020275455,4,81600.0,40804,0,timestamps are serially dependent; not independent trials
+development,C,4.3883254020275455,4,81600.0,40804,0,timestamps are serially dependent; not independent trials
+evaluation,S,3.9273375740590137,8,163200.0,81608,1,timestamps are serially dependent; not independent trials
+evaluation,F,2.328680621249243,8,163200.0,81608,0,timestamps are serially dependent; not independent trials
+evaluation,D,4.3883254020275455,8,163200.0,81608,0,timestamps are serially dependent; not independent trials
+evaluation,C,4.3883254020275455,8,163200.0,81608,0,timestamps are serially dependent; not independent trials
+development,P2 (first alarm exists),4.3883254020275455,4,,,0,existence only; flow peak below common threshold in all episodes
+development,P3 (first alarm exists),"F=2.328680621249243, D=4.3883254020275455",4,,,0,"existence only (any branch alarmed); counts, repeats and cooldown of the OR rule are not defined"
+evaluation,P2 (first alarm exists),4.3883254020275455,8,,,0,existence only; flow peak below common threshold in all episodes
+evaluation,P3 (first alarm exists),"F=2.328680621249243, D=4.3883254020275455",8,,,0,"existence only (any branch alarmed); counts, repeats and cooldown of the OR rule are not defined"

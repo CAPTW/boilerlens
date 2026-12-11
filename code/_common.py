@@ -470,6 +470,36 @@ def _pick_npz_array(
     return None
 
 
+# Plausible physical ranges used to reject wrong units / wrong channels in raw
+# replay (fix candidate, defect F).  Values outside these ranges indicate, for
+# example, millimetres instead of metres or Pa instead of bar.
+PHYSICAL_RANGES = {
+    "truth/drum_level": (-0.05, 1.6, "m"),
+    "l_obs": (-0.05, 1.6, "m"),
+    "p_obs": (0.0, 25.0, "bar"),
+    "q_f": (-0.5, 5.0, "kg/s"),
+    "q_s": (-0.5, 5.0, "kg/s"),
+    "u_fw": (-0.05, 1.5, "command fraction, nominally 0..1 (percent units are rejected)"),
+    "q_bd": (-0.01, 1.0, "kg/s"),
+}
+
+
+def validate_physical_ranges(label: str, arrays: Mapping[str, np.ndarray]) -> None:
+    """Raise ValueError if a channel has no finite values or leaves its plausible range."""
+    for key, (lo, hi, unit) in PHYSICAL_RANGES.items():
+        if key not in arrays:
+            continue
+        a = np.asarray(arrays[key], dtype=float)
+        fin = a[np.isfinite(a)]
+        if fin.size == 0:
+            raise ValueError(f"{label}: channel {key} has no finite samples")
+        if fin.min() < lo or fin.max() > hi:
+            raise ValueError(
+                f"{label}: channel {key} outside plausible range [{lo}, {hi}] {unit} "
+                f"(min={fin.min():.6g}, max={fin.max():.6g}); check units/channel mapping"
+            )
+
+
 def extract_observation_channels(obs_npz: Mapping[str, np.ndarray]) -> dict[str, np.ndarray]:
     """Extract canonical time, conditioned sensor, command, blowdown, and availability arrays."""
     t = _pick_npz_array(obs_npz, ("time", "t", "time_s"))
@@ -479,8 +509,13 @@ def extract_observation_channels(obs_npz: Mapping[str, np.ndarray]) -> dict[str,
     q_s = _pick_npz_array(obs_npz, ("meta/obs_held_steam_flow", "obs/steam_flow", "steam_flow_obs"))
     u_fw = _pick_npz_array(obs_npz, ("meta/fw_cmd", "meta/final_control_fw_cmd", "ctrl/fw_cmd", "u_fw"))
     q_bd = _pick_npz_array(obs_npz, ("meta/q_bd", "truth/blowdown_flow", "blowdown_flow"), required=False)
+    # Provenance of the blowdown input is recorded instead of being silent
+    # (fix candidate, defect F).  The schedule fallback assumes blowdown starts
+    # at t = 0 s, 0.05 kg/s for 60 s every 1800 s (Supplement S2).
+    q_bd_source = next((k for k in ("meta/q_bd", "truth/blowdown_flow", "blowdown_flow") if k in obs_npz), None)
     if q_bd is None:
         q_bd = np.where(np.mod(t, 1800.0) < (60.0 - 1e-9), 0.05, 0.0)
+        q_bd_source = "schedule_reconstruction(0.05 kg/s, 60 s every 1800 s from t=0)"
 
     av_p = _pick_npz_array(obs_npz, ("meta/obs_available_drum_pressure", "obs/available_drum_pressure"), required=False, dtype=bool)
     av_l = _pick_npz_array(obs_npz, ("meta/obs_available_drum_level", "obs/available_drum_level"), required=False, dtype=bool)
@@ -514,6 +549,7 @@ def extract_observation_channels(obs_npz: Mapping[str, np.ndarray]) -> dict[str,
         "available_state": available_state,
         "fc_point_valid": fc_point,
         "explicit_av_fc": explicit_av_fc,
+        "q_bd_source": q_bd_source,
     }
 
 

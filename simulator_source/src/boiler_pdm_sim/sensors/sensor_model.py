@@ -34,6 +34,11 @@ class SensorModel:
         self._held_values: dict[str, float] = {}
         self._last_sample_time: dict[str, float] = {}
         self._filter_state: dict[str, float] = {}
+        # time of the last filter update per channel: the first-order lag is
+        # advanced by the time actually elapsed between delivered samples, so
+        # skipped (unsampled), repeated and dropped-out calls neither lose nor
+        # double-count time.
+        self._filter_time: dict[str, float] = {}
         self._dead_time_queue: dict[str, deque[tuple[float, float]]] = {}
         self._last_quality: dict[str, str] = {}
 
@@ -77,14 +82,13 @@ class SensorModel:
     def _filter_and_delay(self, channel: str, t: float, raw_value: float, terms: dict[str, Any]) -> float:
         tau = max(0.0, _as_float(terms.get("tau_s", 0.0), 0.0))
         filtered = float(raw_value)
-        if tau > 1e-6:
-            prev = self._filter_state.get(channel, filtered)
-            sample_dt = max(1e-6, _as_float(terms.get("sample_period_s", 0.0), 0.0) or 1e-6)
-            alpha = 1.0 - float(np.exp(-sample_dt / tau))
+        if tau > 1e-6 and channel in self._filter_state:
+            prev = self._filter_state[channel]
+            elapsed = max(0.0, float(t) - self._filter_time.get(channel, float(t)))
+            alpha = 1.0 - float(np.exp(-elapsed / tau))
             filtered = float(prev + alpha * (filtered - prev))
-            self._filter_state[channel] = filtered
-        else:
-            self._filter_state[channel] = filtered
+        self._filter_state[channel] = filtered
+        self._filter_time[channel] = float(t)
 
         dead_time = max(0.0, _as_float(terms.get("dead_time_s", 0.0), 0.0))
         if dead_time <= 1e-9:
@@ -181,6 +185,19 @@ class SensorModel:
                 key in level_override
                 for key in ("reference_leg_temp_shift_C", "wet_leg_density_scale", "impulse_line_plugging", "reverse_action", "freeze_after_s")
             ))
+            base_quality = self._last_quality.get("drum_level", "good")
+            if dp_enabled and bool(sample_flags.get("drum_level", True)) and (
+                not np.isfinite(float(obs.get("drum_level", float("nan")))) or base_quality == "bad"
+            ):
+                # Base level sample is missing (dropout/block dropout) or out of
+                # range: the derived DP channels inherit that state instead of
+                # being recomputed (previously NaN was clipped to range_max and
+                # reported as quality "good").
+                base_val = float(obs.get("drum_level", float("nan")))
+                for key in ("drum_level", "drum_level_dp_raw", "drum_level_compensated"):
+                    obs[key] = base_val
+                    self._last_quality[key] = "bad"
+                dp_enabled = False
             if dp_enabled:
                 dp = self._drum_level_dp.observe(
                     t,
