@@ -2,31 +2,31 @@
 
 [Home](../README.md) · [Documentation](README.md) · [Machine-readable inventory](FILE_MANIFEST.json)
 
-This inventory records the paths, byte sizes, and SHA-256 hashes of the files in this repository revision. The two manifest files are excluded to avoid self-reference.
+This inventory records the paths, byte sizes, and SHA-256 hashes of the files in this repository revision. The two manifest files are excluded to avoid self-reference. Hashes are computed from the committed bytes (after the line-ending normalisation in `.gitattributes`), so they match a clean checkout on any platform.
 
 | Inventory | Value |
 |---|---:|
-| Indexed files | 308 |
-| Total indexed size | 4,818,224 bytes |
+| Indexed files | 316 |
+| Total indexed size | 4,948,117 bytes |
 
-Use the [JSON inventory](FILE_MANIFEST.json) for automated comparisons. A matching hash establishes file identity; it does not establish the validity of a scientific result.
+Use the [JSON inventory](FILE_MANIFEST.json) for automated comparisons. A matching hash establishes file identity; it does not establish the validity of a scientific result. Regenerate with `python -B code/dev_checks/build_file_manifest.py --write` and verify a clean clone with `--check`.
 
 ## Directory summary
 
 | Directory | Files | Bytes |
 |---|---:|---:|
-| `(root)` | 10 | 23,061 |
-| `code` | 11 | 199,191 |
+| `(root)` | 10 | 23,478 |
+| `code` | 16 | 276,096 |
 | `data` | 11 | 38,584 |
-| `docs` | 21 | 213,146 |
+| `docs` | 23 | 234,712 |
 | `figures` | 16 | 2,946,696 |
 | `manuscript_verification` | 20 | 413,449 |
-| `references` | 8 | 93,175 |
-| `rerun` | 2 | 13,257 |
+| `references` | 8 | 94,166 |
+| `rerun` | 2 | 19,786 |
 | `results` | 13 | 34,145 |
 | `results_archived` | 31 | 129,380 |
-| `results_posthoc_r2` | 6 | 11,714 |
-| `simulator_source` | 159 | 702,426 |
+| `results_posthoc_r2` | 6 | 11,669 |
+| `simulator_source` | 160 | 725,956 |
 
 ## File identities
 
@@ -38,10 +38,10 @@ Expand a directory to inspect its complete inventory. Hashes describe the curren
 | Path | Bytes | SHA-256 |
 |---|---:|---|
 | `.gitattributes` | 151 | `3bce680ab62573be67ce8839b2a7f0cf43892e9fb253bb694e1562ff316781f0` |
-| `.gitignore` | 182 | `dba47acc0d2abf70c236a12f3177d51cbd84db3f6b54093bd65d870d731704f4` |
+| `.gitignore` | 269 | `b8c3963a491a7603ff63d8a8b3525ccb1f1ad8e15b7aa76f04aa06e48f66088a` |
 | `CITATION.cff` | 1,741 | `726f3700dcb67754fa749bf5f5cbb9c43e43f387c4d1951b8cb09d61a1c5e10b` |
 | `LICENSE` | 1,097 | `5ddb8abfab962105d25a7883a62f36d21e92d0698c97721b2d2cc90f3e332ce5` |
-| `README.md` | 9,214 | `71366e057f16d4ab6077b21ac33d0bb32b47edbb0310b02ec4b1c10918b7627d` |
+| `README.md` | 9,544 | `917bc150ec60a6fc0a9e4a0034682c1940ff3918ea0724b285f25bf1e2c3304a` |
 | `REPRODUCIBILITY.md` | 4,604 | `7f6bd0c1f6641aaa9644398e99152590c3d0cd37c89bf7eb47e5c4e2e130250a` |
 | `THIRD_PARTY_NOTICES.md` | 3,615 | `c2add69d450f51be03d2752f1d7bd9beeb76c0d72f76caf30f4917aded529791` |
 | `environment.yml` | 306 | `d1a892cb2be58918f49e9e5cc58c5d6dfb460d69e1148ba6b0713cf22e0e82b3` |
@@ -51,20 +51,25 @@ Expand a directory to inspect its complete inventory. Hashes describe the curren
 </details>
 
 <details>
-<summary>code — 11 files</summary>
+<summary>code — 16 files</summary>
 
 | Path | Bytes | SHA-256 |
 |---|---:|---|
-| `code/README.md` | 4,748 | `244863d903091da84fd0da6e098431bab62c9e1fdd9effef39110205910cc167` |
-| `code/_common.py` | 41,761 | `fccb25263c733923a411f2fc94df9c3c381cee73b3ac511e77bdf5945a368a50` |
+| `code/README.md` | 6,095 | `02d2e12fb757ae399dfaa22ac51c53da11108e58e290b2a77acf5f4c34eefde6` |
+| `code/_common.py` | 43,890 | `13c2444e696d1eb5d7f3a20311c61e11792b15b6332408dacd9aa9b0764a1aa2` |
+| `code/dev_checks/build_file_manifest.py` | 5,637 | `e753ceea89f5ad5653e9218e5bf84201771281d74d0194b209214f8247d49172` |
 | `code/dev_checks/repro_defects_a_to_f.py` | 3,640 | `21dd14867daca932b0465e12d89eacc7601c184251916eb1e3e09f7b8cedeb72` |
+| `code/dev_checks/repro_review_findings.py` | 6,371 | `bf024550aa0e5ff4e39b7377e9101841e5dcef909f87f67ec9051f898a148ae0` |
+| `code/followup_analysis.py` | 16,270 | `5714956cb79ed9b79ebfe6a9acb255cf86af32c83f63630171a61e15a0389ac5` |
 | `code/make_figures_r2.py` | 31,817 | `95117e576210eb7f5e28ab553f88607b7120ae108adceae88e9c91ebabb84ee0` |
-| `code/posthoc_alarm_policies.py` | 12,235 | `e092f2754cb1d800e71c1853ecd0c7fc2f0546f2b1c593833ca954ae6d18bc13` |
+| `code/posthoc_alarm_policies.py` | 12,319 | `8d3ddb5739dd73d4ebd16899747d6e7a726cbd8ed595c250f076793f9ede4d04` |
 | `code/reproduce_analysis.py` | 32,434 | `31e769dbd44282cf0dddd51d14c59299c75a0393872bb57bd2284b6ece333037` |
-| `code/rerun_study.py` | 5,710 | `082da3f857c4b6abb2fbe1f4deb069b5c46497ed4fae7b603b535d184a5a32a6` |
+| `code/rerun_runner.py` | 17,466 | `dcdf12dc8fa31dee29530e59a595a984038b003343628864984e5de1124095e0` |
+| `code/rerun_study.py` | 15,363 | `4ecfbb6972ffe08b86dab39f1a82ee1ad64b81ae6ca9ff6c25a8ab8ebefae2d4` |
 | `code/test_analysis.py` | 34,178 | `2c3063f12b570664e7a3b9695c5b14a520e50f4a3768bcad4b005e7b2f7ec7d0` |
+| `code/test_followup_analysis.py` | 11,377 | `36f86b187c2c674846a6e98cb659e8c030df2c8826d87a2f5b31282b138ba5c8` |
 | `code/test_posthoc_policies.py` | 4,719 | `39684868567cce5d6973d6ab269a465d4c142fcf272263a313e9705c554eea8c` |
-| `code/test_rerun_plan.py` | 2,163 | `61a231bee9a0c947d090c601bb847579d563c3ad95bb13af7d5c2d02e731e5db` |
+| `code/test_rerun_plan.py` | 8,734 | `1d1d4eae5622aa6a57ab803fb5fe90cc853da6f2403d8ddf9a046197e2b8000a` |
 | `code/verify_features.py` | 25,786 | `adfe97fc1c32337b6ac752145c8700c246e551fbf1bfb1bf604d937e75c8cb74` |
 
 </details>
@@ -89,14 +94,14 @@ Expand a directory to inspect its complete inventory. Hashes describe the curren
 </details>
 
 <details>
-<summary>docs — 21 files</summary>
+<summary>docs — 23 files</summary>
 
 | Path | Bytes | SHA-256 |
 |---|---:|---|
 | `docs/.nojekyll` | 1 | `01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b` |
 | `docs/AI_USAGE_AUDIT.md` | 5,533 | `73b86f3a85b8ff6323f1417d91e6d81de532980e846bb4e09bcda6af6ca0cf27` |
 | `docs/DATA_PROVENANCE.md` | 5,030 | `475bee7dfe2787f60c671b14eee06268801ed6ae4a3c5ea5586f8363fbfc9e85` |
-| `docs/KNOWN_LIMITATIONS.md` | 6,717 | `8ea3b55caa6d1c293f821ada19482c385709a7e514964b78ab1cc27e2626b98f` |
+| `docs/KNOWN_LIMITATIONS.md` | 7,604 | `1cfa881992f7b4048cc672a68ac2245b470465d9ade4b5cbec2a42ece6b7629c` |
 | `docs/README.md` | 4,639 | `7bdbd2259dc6913f48204bb2cc7b8373b60e49aa138025e51c93e18f7f80386b` |
 | `docs/REPRODUCTION_GUIDE.md` | 11,148 | `6cd830fbdcd5e7beb913b6b748de77324c36191b2a93cf262de10aaa782b2486` |
 | `docs/SOURCE_PROVENANCE.md` | 5,753 | `54e17206e70a63d2005b4db421dca09fceed48da10fd10dddccc84b263bddd70` |
@@ -110,10 +115,12 @@ Expand a directory to inspect its complete inventory. Hashes describe the curren
 | `docs/execution_logs/pytest_ab4_integration_log.txt` | 19,492 | `405dbe089fe67fff0bee041ccd11745c6bbaa291db114eccd10a2f5bfa0bc788` |
 | `docs/execution_logs/verify_citations_and_manuscript_log.json` | 980 | `028c089ba9dd233e871a4be628758ce0b4419f4cb6e9f5b51b6e0b2deced3f71` |
 | `docs/execution_logs/verify_tables_from_archived_results_log.json` | 2,363 | `d5c8e43566fb037995d6c26d1825ec21518f398747841be2a5fd144ef63a0f52` |
-| `docs/fix_candidate/CHANGE_IMPACT_REPORT_KO.md` | 15,462 | `254558b415974535b1199a0bbd849f3ed65af6498fecfdc4687fae2f14cdfcdb` |
+| `docs/fix_candidate/CHANGE_IMPACT_REPORT_KO.md` | 29,201 | `265bbf5ac88c0c743d98a4b097c4867246ceeec0f343ba05f8d303ba509fc79f` |
 | `docs/fix_candidate/repro_baseline_dfa7332.json` | 471 | `16079ee78a61a1f6e9c44102954bfdb13ca708d8f2ea6b9f5a2a9d9d114fd60b` |
 | `docs/fix_candidate/repro_fix_candidate.json` | 493 | `da2e2f18514e8c79fa9a98ad298e16d06b6b92b33dce938911303a6b34d2ad4a` |
-| `docs/index.html` | 27,304 | `1b03309e20f882b112acc08988054d83aa3a351a89f433251a029a3c80eb7b60` |
+| `docs/fix_candidate/repro_review_60c7b15.json` | 3,253 | `79da70094a145092362f2ba27094eb4af90b8f9b057aab0cadb9b7d075c7cec4` |
+| `docs/fix_candidate/repro_review_head.json` | 3,462 | `e67d19e27ec6739bce283482d8b122fd607652480cb2b9894df5afc8815a48f1` |
+| `docs/index.html` | 27,529 | `a960030f3985f0a0ba4937e981f1653bba6cc05c1fd3c204dcea6fd625d2e623` |
 
 </details>
 
@@ -175,7 +182,7 @@ Expand a directory to inspect its complete inventory. Hashes describe the curren
 | Path | Bytes | SHA-256 |
 |---|---:|---|
 | `references/CITATION_MAPPING_TABLE.md` | 15,009 | `4d8433cc799e4cd2fbb9c851ca162a8a2c69f30e43efa0d22d7f3524353f7926` |
-| `references/KO_MANUSCRIPT_LITERATURE_TABLE.md` | 8,263 | `2b7f242436e5e41f4386a0a2bd8e6c7e772bd5b5b930b2ce944390a736e11e5a` |
+| `references/KO_MANUSCRIPT_LITERATURE_TABLE.md` | 9,254 | `4462034e08c748eefaf6b6aab7d20c9454f205b9767ac928eaf3b21107ffc6c0` |
 | `references/citation_mapping_table.csv` | 3,624 | `3c6dbacefa25eb1784335c9baf8679d1ff22d581f95d989a15b9504057a907e6` |
 | `references/ko_manuscript_candidates.bib` | 1,901 | `116c86e088aa02e07f9c6a7da27cf9135596207a0886e5695dd17e6d8c89df76` |
 | `references/pub053_references.bib` | 9,719 | `fb9d9576a96020ca49276fece26d2e2e4e2ea2ffb729a84577b35b1725e3a8b0` |
@@ -190,8 +197,8 @@ Expand a directory to inspect its complete inventory. Hashes describe the curren
 
 | Path | Bytes | SHA-256 |
 |---|---:|---|
-| `rerun/RERUN_GUIDE_KO.md` | 6,835 | `d071a33451f214e5f99194366bc129c07366eb9af113deb32449c6387404c9a7` |
-| `rerun/rerun_plan.json` | 6,422 | `d769c1cff72691cf4df4a4b8affeb63e1387be33d29077977d6418db6afbb585` |
+| `rerun/RERUN_GUIDE_KO.md` | 11,712 | `4e781171a56337dd392a92e62cebd634995d52789611e03d363d45a7df85887e` |
+| `rerun/rerun_plan.json` | 8,074 | `494a8aba804a7ec5bc2e06d05179810c3428516bec29cec8f43b494a2f060ee5` |
 
 </details>
 
@@ -261,16 +268,16 @@ Expand a directory to inspect its complete inventory. Hashes describe the curren
 | Path | Bytes | SHA-256 |
 |---|---:|---|
 | `results_posthoc_r2/README.md` | 2,769 | `e1c6f6f25659fccb04c30f42ec7594cb07c02ec6e4565b3b53c59d4d4b8a6812` |
-| `results_posthoc_r2/base_command_group_stats.csv` | 1,741 | `228ad2331d6587fd07c80d003737b425a7a79783420594ba3565db36c54dc650` |
+| `results_posthoc_r2/base_command_group_stats.csv` | 1,726 | `a888f4eaf6852925a1409f34ef1d97d88632b5240c822ae221db7c1bf2f438f6` |
 | `results_posthoc_r2/definitions_and_units.json` | 1,239 | `dac75e11a0db1732bddc2304c8b15aa3197b995bcaece357d89b210341bca334` |
-| `results_posthoc_r2/normal_alarm_counts_by_split.csv` | 1,603 | `23a2572e0d4841bc47ffaf5ac445183f12ad5269afcc6877a44dab4fc57f53c5` |
-| `results_posthoc_r2/policy_first_alarms_by_block.csv` | 3,699 | `13071ad2fca707b0427645c7ba0286645e8008cdf0faef4a332f2eb214748de2` |
-| `results_posthoc_r2/policy_summary.csv` | 663 | `ddaa34b48da06336d5efa61d85ce7efbe7a8e11c23248b37c9fc09cd2544f52f` |
+| `results_posthoc_r2/normal_alarm_counts_by_split.csv` | 1,590 | `d5c4d6c571ef1853f0f78a97e8e3d1254170b382ee88fb7edc56dc9f0e139101` |
+| `results_posthoc_r2/policy_first_alarms_by_block.csv` | 3,690 | `a73692c58f45b5a4e39e781e6782d8c6b0ff9603c5a209dc43f0bbacea472023` |
+| `results_posthoc_r2/policy_summary.csv` | 655 | `4a93fd2215ac08ccc6342697f4ce5b7e29a1991eed9c9c47d933868d3a8a287b` |
 
 </details>
 
 <details>
-<summary>simulator_source — 159 files</summary>
+<summary>simulator_source — 160 files</summary>
 
 | Path | Bytes | SHA-256 |
 |---|---:|---|
@@ -305,7 +312,7 @@ Expand a directory to inspect its complete inventory. Hashes describe the curren
 | `simulator_source/src/boiler_pdm_sim/control/__init__.py` | 304 | `646a816fc6d7f91d115f9089d0403b06ebcb513db13502c02d026d0dda899d6d` |
 | `simulator_source/src/boiler_pdm_sim/control/loops.py` | 3,136 | `87fca53b0099024a19d880e187668d4029e1c2a06483b1aa943b315c0905aa14` |
 | `simulator_source/src/boiler_pdm_sim/control/pid.py` | 5,780 | `ba9b8e7b378008b2e96fb29d8cd7abf42de880c88411d1b48df4173588183ca1` |
-| `simulator_source/src/boiler_pdm_sim/control/three_element.py` | 16,569 | `e11acd20c4da2230e37755a274932a9ed7268f98317da2b149c1ac1e3788a32f` |
+| `simulator_source/src/boiler_pdm_sim/control/three_element.py` | 21,392 | `2820d2cd7b6f596dda12766601fcadf34cc720f27c23c51ceb704121daf2d4d5` |
 | `simulator_source/src/boiler_pdm_sim/core/__init__.py` | 172 | `8f2a0845fdead47a050dd144fccf41783de199d746fa34111ef48c55926a6fde` |
 | `simulator_source/src/boiler_pdm_sim/core/ab4/__init__.py` | 413 | `857d7e6bccb494e04378a8c87e957df8e60a50d95b3fa336f0125b4e8f2c7382` |
 | `simulator_source/src/boiler_pdm_sim/core/ab4/backend.py` | 15,749 | `a3c5138aa271560cb2bbf842989fc38a6aa51542ba00f1a7e0d9e5d259b71ccd` |
@@ -355,7 +362,7 @@ Expand a directory to inspect its complete inventory. Hashes describe the curren
 | `simulator_source/src/boiler_pdm_sim/pipeline/postprocess.py` | 5,574 | `287ccb066d5d84df459f2a69ed4af7dc972a28fa4e61c4e650ec6135d07ed475` |
 | `simulator_source/src/boiler_pdm_sim/pipeline/run_to_file.py` | 7,777 | `18c3a83b1ac740ad291a2a2172bbe7e87d3abe80b6010b98afb1e925d08e5489` |
 | `simulator_source/src/boiler_pdm_sim/pipeline/runtime.py` | 6,567 | `c1852e22d965b4a340b88e20d7bc2b53925c105e1698edc72be76b6ddc1bd3ac` |
-| `simulator_source/src/boiler_pdm_sim/pipeline/step_loop.py` | 12,635 | `7a5422e3e2a7f1b013ff3c25f6f6587118d9b9bf10b1557656bc8cb7d13116d2` |
+| `simulator_source/src/boiler_pdm_sim/pipeline/step_loop.py` | 15,136 | `f32200e2dad06d36e79fd8c03525636c0f8254cd341068cc457064b60b4b25a4` |
 | `simulator_source/src/boiler_pdm_sim/props/__init__.py` | 915 | `3059f85147d407255259d17f9474e0c22a117ff5d698838805e5d1914f975a30` |
 | `simulator_source/src/boiler_pdm_sim/props/fuels.py` | 2,063 | `9f8a61995b24d9a7b1ac075ea0c087380d1a0048b02a0cdde6e668b3c3afa91f` |
 | `simulator_source/src/boiler_pdm_sim/props/gas.py` | 3,919 | `9d29cea4668695236d0b0e407ee814f4e1e5a3eaacf127a2862bf37f192e17bf` |
@@ -374,13 +381,13 @@ Expand a directory to inspect its complete inventory. Hashes describe the curren
 | `simulator_source/src/boiler_pdm_sim/scenarios/profile.py` | 2,809 | `8e43890cf3c29721683065845bd093f30ff2f261638adef1e935257c6ed0276d` |
 | `simulator_source/src/boiler_pdm_sim/scenarios/randomization.py` | 3,776 | `8b59c93249cf6fc6cf710d0c3d455f9b9c2b5b8eca5d77ef53a908104f3c7457` |
 | `simulator_source/src/boiler_pdm_sim/scenarios/scenario.py` | 487 | `07504509aa0ca878e72d8f8a907e9ba8170d440159f96f30c1649fa2be50a07b` |
-| `simulator_source/src/boiler_pdm_sim/schema.py` | 13,026 | `0e901c8cf5a9b713cae83e56eb1256eeef7a6a21a029312adfb5ab45fc46dd8e` |
+| `simulator_source/src/boiler_pdm_sim/schema.py` | 14,101 | `bb7d69912c50bf5a9d4c0d8aaa25487a90fad3bcc6bd367a26c13f3772885734` |
 | `simulator_source/src/boiler_pdm_sim/sensors/__init__.py` | 210 | `e9adaa98416e332d3dde8c957fa9a5a79ccce8039fff46a02a4bfa3ce69ac210` |
-| `simulator_source/src/boiler_pdm_sim/sensors/conditioner.py` | 3,716 | `6646137c7cb9bfabc751c0c336da131b607cfb1dabb1ec84d7485b2256247593` |
+| `simulator_source/src/boiler_pdm_sim/sensors/conditioner.py` | 7,438 | `efa054c0e3fb6950e6aa668bb8f2af0a4373c4a9ad689a0b48ea1ddcc64bfc7d` |
 | `simulator_source/src/boiler_pdm_sim/sensors/dropout.py` | 161 | `992471acae56479ee4ae6a66b9c3af2c390e105658d23b4b74364a6aa375c63c` |
 | `simulator_source/src/boiler_pdm_sim/sensors/drum_level_dp.py` | 8,570 | `ecd3011961b1b0e37f3f61add31f47b915e60d26cc5e70d7af1e6beafa21f2fa` |
 | `simulator_source/src/boiler_pdm_sim/sensors/noise.py` | 177 | `18ac1f7cb2c5e021142af34e209780bde3a1a6e896dbd4440d048341c26a4b7a` |
-| `simulator_source/src/boiler_pdm_sim/sensors/sensor_model.py` | 11,221 | `7776c30f54324448b05257d95647fbef309ca59667800a4d74d830761d179861` |
+| `simulator_source/src/boiler_pdm_sim/sensors/sensor_model.py` | 13,058 | `b29002dc54f9c5c8e1e1b16f87316021d49acdc5e8f6ed41a374266a2ed05ad0` |
 | `simulator_source/src/boiler_pdm_sim/simulator.py` | 49,137 | `e7677ef105e31662840df7d9f9b1f537b537d65dd793a223fe52d6fbf6cdc930` |
 | `simulator_source/src/boiler_pdm_sim/validation/__init__.py` | 697 | `52a7f932a46a27695f935b3aad4ce7bf02ef4bf502d0aef3a39d72e03d1f092a` |
 | `simulator_source/src/boiler_pdm_sim/validation/control_mode_transition.py` | 1,068 | `0cb2b06b770068477d71adc63588b51cdaba244ea7a9693348105da34869b49e` |
@@ -410,6 +417,7 @@ Expand a directory to inspect its complete inventory. Hashes describe the curren
 | `simulator_source/tests/test_fault_injection.py` | 1,579 | `2c7eddf25550a2d42308010aa927937e654b27770cf3c883f17ce6ca8fa1469c` |
 | `simulator_source/tests/test_fault_observability.py` | 837 | `06ee71a12a05022b4e513a6c16fd45225f78d4979aec1986c944143d50d6e9f6` |
 | `simulator_source/tests/test_fix_candidate_regressions.py` | 7,805 | `b7d3860209a0c2734d5bf6edf717d1be5ed102ddbb437d6df58b8ffc0b0784a1` |
+| `simulator_source/tests/test_fix_candidate_review2.py` | 9,572 | `de27af39f61c121160bb331f469858b3648e3b5bfa559225e05e72f8e0c8d578` |
 | `simulator_source/tests/test_fix_candidate_transfer.py` | 3,135 | `034e8d7647d7beeecc5adce62dda16c9bf3ce7806f2d308a291174653b086989` |
 | `simulator_source/tests/test_fmu_contract.py` | 4,594 | `ea9ffc794541e7540618a17802bce4876c61a1c7dff059d0bb53cb34bb1d43d2` |
 | `simulator_source/tests/test_fmu_e2e.py` | 7,210 | `54b4b713cd18db1870efcb3d43b5d074acfc67cf0f979cf7883226c5a3a8c608` |

@@ -14,8 +14,12 @@ These scripts verify and reanalyse stored boiler trajectories. They do not run a
 | [reproduce_analysis.py](reproduce_analysis.py) | Recompute detector results and compare keyed tables | `reproduction_comparison_report.json` |
 | [make_figures_r2.py](make_figures_r2.py) | Generate or assemble Figures 1–7 | `figure_generation_manifest.json` |
 | [posthoc_alarm_policies.py](posthoc_alarm_policies.py) · [test_posthoc_policies.py](test_posthoc_policies.py) | Post-hoc policy analysis of existing records: three alarm-combination policies from the preserved tables | [results_posthoc_r2/](../results_posthoc_r2/README.md) |
-| [rerun_study.py](rerun_study.py) · [test_rerun_plan.py](test_rerun_plan.py) | Rerun readiness check and per-episode settings overlays (fix candidate; runs no simulation) | readiness report, `rerun_overlays/` |
+| [rerun_study.py](rerun_study.py) · [test_rerun_plan.py](test_rerun_plan.py) | Rerun readiness: a document-list check and a separate executable check (values, formats, ranges, sources, metadata consistency, original archives and hashes); per-episode settings overlays | readiness report, `rerun_overlays/` |
+| [rerun_runner.py](rerun_runner.py) | Rerun execution path: plan + overlay → engine config → paired normal/leak runs → logs, configs, provenance and a hash manifest under `rerun_outputs/`. `--profile study` is refused until the executable check passes | `rerun_outputs/<run>/` |
+| [followup_analysis.py](followup_analysis.py) · [test_followup_analysis.py](test_followup_analysis.py) | Follow-up analysis definition for new runs (separate from the R2 path): delay to the first confirmed post-onset alarm within the exposure, censoring by trip or domain exit, negative leads, leak and steam flow at the alarm, P1–P3 policies, normal alarms by split | `followup_*.csv`, `followup_definitions.json` |
 | [dev_checks/repro_defects_a_to_f.py](dev_checks/repro_defects_a_to_f.py) | Development reproduction of simulator defects A–E against a given source tree | [docs/fix_candidate/](../docs/fix_candidate/CHANGE_IMPACT_REPORT_KO.md) |
+| [dev_checks/repro_review_findings.py](dev_checks/repro_review_findings.py) | Development reproduction of the review findings (stale-sample hold, cascade transfer, strict schema, conditioned logging) on a given source tree | [docs/fix_candidate/](../docs/fix_candidate/CHANGE_IMPACT_REPORT_KO.md) |
+| [dev_checks/build_file_manifest.py](dev_checks/build_file_manifest.py) | Build `docs/FILE_MANIFEST.*` from the committed (line-ending normalised) bytes, or check a clean clone against it | [docs/FILE_MANIFEST.md](../docs/FILE_MANIFEST.md) |
 
 Use the [reproduction guide](../docs/REPRODUCTION_GUIDE.md) for installation, commands, output interpretation and recorded test results.
 

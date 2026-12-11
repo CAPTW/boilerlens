@@ -218,6 +218,8 @@ class ThreeElementCoordinator:
         }
         self._last_mode = "auto"
         self._last_strategy = self.strategy
+        self._level_transfer_pending = False
+        self._pressure_transfer_pending = False
 
     def _effective_strategy(self, requested: str, load_cmd: float, y: dict[str, float]) -> str:
         steam_flow = float(y.get("steam_flow", y.get("steam_flow_true", nan)))
@@ -257,9 +259,54 @@ class ThreeElementCoordinator:
             return (position - self.level_feedforward - steam_ratio) / g
         return (feedwater_flow - steam_flow) / (g * self.max_steam_flow)
 
-    def _track_bumpless_transfer(
+    def _level_transfer_inputs_valid(self, *, strategy: str, mode: str, level_error: float, steam_flow: float, feedwater_flow: float) -> bool:
+        """Inputs the level-loop transfer needs (explicit list per structure)."""
+        if not isfinite(level_error):
+            return False
+        if strategy == "single_element":
+            return True
+        if strategy == "three_element" and mode == "cascade":
+            return isfinite(steam_flow) and isfinite(feedwater_flow)
+        return isfinite(steam_flow)
+
+    def _track_level_transfer(
         self,
         *,
+        t: float,
+        strategy: str,
+        mode: str,
+        level_error: float,
+        steam_flow: float,
+        feedwater_flow: float,
+    ) -> list[str]:
+        """Initialise the level loop (and the inner flow loop) at a transfer.
+
+        Called only when every input in :meth:`_level_transfer_inputs_valid`
+        is finite.  The outer output is limited to the PID range first; the
+        flow setpoint that the limited output actually produces is then used to
+        compute the remaining inner flow error, and the inner flow PID is
+        initialised with that error.  With ``track(out, error=e)`` the first
+        update after the transfer returns ``out + ki*e*dt`` (one ordinary
+        integral step) instead of ``out + kp*e`` (a proportional bump).
+        """
+        events: list[str] = []
+        level_out = self._level_output_for_transfer(
+            strategy=strategy, mode=mode, steam_flow=steam_flow, feedwater_flow=feedwater_flow
+        )
+        level_out_limited = _clamp(level_out, self.level_pid.umin, self.level_pid.umax)
+        if abs(level_out_limited - level_out) > 1e-9:
+            events.append(f"level_transfer_output_clamped_t={t:.1f}")
+        self.level_pid.track(level_out_limited, error=level_error)
+        if strategy == "three_element" and mode == "cascade":
+            flow_sp = steam_flow + self.level_trim_gain * level_out_limited * self.max_steam_flow
+            inner_error = flow_sp - feedwater_flow
+            self.flow_pid.track(self.feedwater_actuator.position, error=inner_error)
+        return events
+
+    def _begin_transfer(
+        self,
+        *,
+        t: float,
         strategy: str,
         mode: str,
         level_error: float,
@@ -267,21 +314,45 @@ class ThreeElementCoordinator:
         steam_flow: float,
         feedwater_flow: float,
     ) -> list[str]:
+        """Bumpless-transfer policy at a mode or structure change.
+
+        Transfer into ``manual`` needs no tracking.  For any other target the
+        level loop and the pressure loop are transferred separately:
+
+        * if the inputs a loop needs are valid, its PID state is initialised
+          from the current actuator position (``_track_level_transfer`` /
+          pressure ``track``) and the loop runs from this step;
+        * otherwise the transfer of that loop is *deferred*: the PID states
+          (outer level, inner flow, or pressure) are left untouched, the loop
+          is not updated, and its actuator target is held at the current
+          position.  At the first step where the inputs are valid again the
+          transfer is completed with the then-current measurements and
+          position, and the loop starts.  While the level-loop transfer is
+          deferred the inner flow loop does not run either (valve held).
+          This is an explicit hold, not a certified safe state.
+        """
         events: list[str] = []
-        level_out = self._level_output_for_transfer(
-            strategy=strategy, mode=mode, steam_flow=steam_flow, feedwater_flow=feedwater_flow
-        )
-        if isfinite(level_out):
-            if level_out < self.level_pid.umin - 1e-9 or level_out > self.level_pid.umax + 1e-9:
-                events.append("level_transfer_output_clamped")
-            self.level_pid.track(level_out, error=level_error if isfinite(level_error) else 0.0)
+        self._level_transfer_pending = False
+        self._pressure_transfer_pending = False
+        if mode == "manual":
+            return events
+        if self._level_transfer_inputs_valid(
+            strategy=strategy, mode=mode, level_error=level_error, steam_flow=steam_flow, feedwater_flow=feedwater_flow
+        ):
+            events.extend(
+                self._track_level_transfer(
+                    t=t, strategy=strategy, mode=mode, level_error=level_error,
+                    steam_flow=steam_flow, feedwater_flow=feedwater_flow,
+                )
+            )
         else:
-            events.append("level_transfer_skipped_invalid_input")
-        # inner flow loop: output is the valve position; with the outer output
-        # chosen above the inner flow error is zero at the transfer instant.
-        self.flow_pid.track(self.feedwater_actuator.position, error=0.0)
+            self._level_transfer_pending = True
+            events.append(f"level_transfer_deferred_invalid_input_t={t:.1f}")
         if isfinite(pressure_error):
             self.pressure_pid.track(self.fuel_actuator.position, error=pressure_error)
+        else:
+            self._pressure_transfer_pending = True
+            events.append(f"pressure_transfer_deferred_invalid_input_t={t:.1f}")
         return events
 
     def step(
@@ -311,7 +382,8 @@ class ThreeElementCoordinator:
 
         if mode != self._last_mode or strategy != self._last_strategy:
             events.extend(
-                self._track_bumpless_transfer(
+                self._begin_transfer(
+                    t=t,
                     strategy=strategy,
                     mode=mode,
                     level_error=level_error,
@@ -327,22 +399,44 @@ class ThreeElementCoordinator:
             self._last_mode = mode
             self._last_strategy = strategy
 
-        level_trim = self.level_pid.update(level_error, dt)
+        if self._level_transfer_pending and self._level_transfer_inputs_valid(
+            strategy=strategy, mode=mode, level_error=level_error, steam_flow=steam_flow, feedwater_flow=feedwater_flow
+        ):
+            events.extend(
+                self._track_level_transfer(
+                    t=t, strategy=strategy, mode=mode, level_error=level_error,
+                    steam_flow=steam_flow, feedwater_flow=feedwater_flow,
+                )
+            )
+            events.append(f"level_transfer_completed_t={t:.1f}")
+            self._level_transfer_pending = False
+        if self._pressure_transfer_pending and isfinite(pressure_error):
+            self.pressure_pid.track(self.fuel_actuator.position, error=pressure_error)
+            events.append(f"pressure_transfer_completed_t={t:.1f}")
+            self._pressure_transfer_pending = False
+
         steam_ratio = _clamp(steam_flow / self.max_steam_flow, 0.0, 1.2)
-
-        if strategy == "single_element":
-            feedwater_target = self.level_feedforward + level_trim
-        elif strategy == "two_element":
-            feedwater_target = self.level_feedforward + steam_ratio + self.level_trim_gain * level_trim
+        if self._level_transfer_pending:
+            # deferred transfer: level and flow PID states untouched, valve held
+            feedwater_target = self.feedwater_actuator.position
         else:
-            flow_sp = steam_flow + self.level_trim_gain * level_trim * self.max_steam_flow
-            flow_error = flow_sp - feedwater_flow
-            if mode == "cascade":
-                feedwater_target = self.flow_pid.update(flow_error, dt)
-            else:
+            level_trim = self.level_pid.update(level_error, dt)
+            if strategy == "single_element":
+                feedwater_target = self.level_feedforward + level_trim
+            elif strategy == "two_element":
                 feedwater_target = self.level_feedforward + steam_ratio + self.level_trim_gain * level_trim
+            else:
+                flow_sp = steam_flow + self.level_trim_gain * level_trim * self.max_steam_flow
+                flow_error = flow_sp - feedwater_flow
+                if mode == "cascade":
+                    feedwater_target = self.flow_pid.update(flow_error, dt)
+                else:
+                    feedwater_target = self.level_feedforward + steam_ratio + self.level_trim_gain * level_trim
 
-        fuel_target = self.pressure_pid.update(pressure_error, dt)
+        if self._pressure_transfer_pending:
+            fuel_target = self.fuel_actuator.position
+        else:
+            fuel_target = self.pressure_pid.update(pressure_error, dt)
 
         if mode == "manual":
             fuel_target = self.manual_outputs["fuel_cmd"]
@@ -372,6 +466,8 @@ class ThreeElementCoordinator:
             "level_pid_saturated": float(1.0 if self.level_pid.saturated else 0.0),
             "pressure_pid_saturated": float(1.0 if self.pressure_pid.saturated else 0.0),
             "flow_pid_saturated": float(1.0 if self.flow_pid.saturated else 0.0),
+            "level_transfer_pending": float(1.0 if self._level_transfer_pending else 0.0),
+            "pressure_transfer_pending": float(1.0 if self._pressure_transfer_pending else 0.0),
         }
         return {
             "fuel_cmd": float(fuel_cmd),

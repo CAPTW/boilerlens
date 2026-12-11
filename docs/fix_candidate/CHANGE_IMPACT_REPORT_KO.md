@@ -2,22 +2,24 @@
 
 # 재실험 전 수정 후보: 변경·영향 보고서
 
-이 문서는 브랜치 `claude/boilerlens-fix-candidate`의 **재실험 전 수정 후보**를 한 곳에 정리한다.
+이 문서는 브랜치 `claude/boilerlens-fix-candidate`(PR #1)의 **재실험 전 수정 후보**를 한 곳에 정리한다.
 검토 기준 커밋은 `dfa7332254696c0629d05bf4f8cc016521977e9b`, 보존 연구 릴리스는
-`v1.0.6-pub053-r2`다. 이 브랜치는 논문용 24개 운전을 실행하지 않았고, `results/`의
+`v1.0.6-pub053-r2`다. 1차 수정 후보는 `60c7b15`, 이 문서는 독립 검토 지적을 반영한 2차 보완
+(같은 PR의 다음 커밋)까지 다룬다. 이 브랜치는 논문용 24개 운전을 실행하지 않았고, `results/`의
 **보존된 R2 결과**를 바꾸지 않았다.
 
 ## 1. 상태 요약
 
 | 항목 | 상태 | 근거 |
 |---|---|---|
-| 수정 후보 자체 시험 | **완료** | 결함 A–F 재현(기준 코드 실패) 후 수정 코드 통과, 비회귀시험, 짧은 관측 피드백 통합 시험. §4 |
-| 원실험 영향 확인 | **미확인** | 원실험 study `source_copy/`, 적용 설정, 관측·trace NPZ 48개가 작업공간에 없다. §5 |
-| 전체 재실험 준비 | **미완료** | 실행 계획·진입점은 고정했으나 적용 설정 일부(외생 입력 stream ID, 보호 한계, study 패치)가 없다. [재실험 안내](../../rerun/RERUN_GUIDE_KO.md) |
+| 코드 수정 검증 | **완료(공개 코드 기준)** | 결함 A–F와 2차 검토 지적(조건화 관측 경로, 오래된 표본 유지, 케스케이드 전환, strict 스키마)을 결함별 재현 기록과 회귀시험으로 확인. §3, §4, §6 |
+| 실행 경로 검증 | **완료(짧은 개발 운전)** | 계획 → 엔진 설정 → 운전 → 파일 → 후속 분석을 실제 엔진으로 실행. 운전시간과 누설 시점을 줄인 설정 재구성 개발 운전이며 연구 결과가 아니다. §5 |
+| 원실험 영향 확인 | **미확인** | 원실험 study `source_copy/`, 적용 설정, 원본 `block_design.json`, 관측·trace NPZ 48개를 검토 시점(2026-12-11)에 얻지 못함. §7 |
+| 전체 연구 운전 실행 | **미실행** | 실행 가능 판정 실패(원자료 미확보, 보호 한계·stream ID·부하 테이프·study 패치 해시 없음, 센서 주기 가정). 실행기는 이 상태에서 study 운전을 거부한다. [재실험 안내](../../rerun/RERUN_GUIDE_KO.md) |
 
 공개 `simulator_source/`는 원실험 실행본이 아니다. 공개 기본값은 dt 1 s, truth feedback,
 3,600 s이고, 연구 기록은 dt 2 s, obs feedback, 21,600 s다. 따라서 아래 재현 수치는 공개
-코드의 동작에 대한 것이며, 원실험에 대한 영향은 §5에서 따로 판정한다.
+코드의 동작에 대한 것이며, 원실험에 대한 영향은 §7에서 따로 판정한다.
 
 ## 2. 확인한 원실험 자료
 
@@ -50,7 +52,8 @@
 - 관측→제어 경로(`sensors/conditioner.py`, `pipeline/step_loop.py`): obs feedback에서 제어기는
   직전 단계의 조건화된 관측만 받는다. 유효값은 그대로, 결측은 최대 10 s 동안 마지막 유효값을
   유지, 그 뒤에는 NaN(사용 불가)로 넘긴다. 사용 불가 입력에서 PID는 마지막 출력을 유지한다.
-  이 정책은 코드에 명시한 제어 동작일 뿐 인증된 안전 정지 정책이 아니다.
+  이 정책은 코드에 명시한 제어 동작일 뿐 인증된 안전 정지 정책이 아니다. 유지 시간을 표본 나이로
+  계산하도록 2차 보완에서 바꿨다(§4.2).
 
 ### B. DP 수위의 결측과 품질
 
@@ -78,7 +81,8 @@
 - 수정(`control/three_element.py`): 전략별 전환값을 나눴다. 단일요소는 밸브 위치, 2·3요소 auto는
   `(밸브 − 증기 피드포워드)/이득`, cascade는 `(q_f − q_s)/(trim 이득 · F_max)`로 외부 보정량을
   현재 유량과 맞춘다. 외부 적분을 무조건 0으로 만들지 않는다. 범위를 넘는 전환값은 clamp하고
-  사건 로그에 남긴다. 입력이 결측이면 추적하지 않고 기록한다.
+  사건 로그에 남긴다. 입력이 결측이면 추적하지 않고 기록한다. 1차 후보의 clamp 처리와 결측 처리에는
+  남은 문제가 있어 2차 보완에서 다시 고쳤다(§4.3).
 - 결과: 같은 개발 시험에서 급수 명령 0.500 유지(최대 변화 0.0047). 짧은 통합 시험 3개 통과.
 - auto 모드: 공개 설정의 auto 3요소 모드는 급수 명령이 1.0에 고정되는 것을 확인했다. 이것은 공개
   설정의 이득·피드포워드 조합에서 생기는 포화이며, 연구 경로(manual→cascade)가 아니므로 수정하지
@@ -105,38 +109,150 @@
 
 ### 제어기·감시기 입력 경계
 
-- 센서 출력에는 설정되지 않은 truth 채널(예: `level_true_internal`)이 그대로 지나가는 구조가 남아 있다.
-  평가용 truth 로그 보존에 필요하므로 센서 쪽은 바꾸지 않고, 제어기 경계에서 조건화기가 허용된 4개
-  관측 채널만 넘기도록 제한했다.
-- 분석 코드에서 감시 점수와 임계값 보정은 관측값과 적용 명령만 쓴다. `truth/drum_level`은 사건 정의,
+- 센서 출력에는 설정되지 않은 truth 채널(예: `level_true_internal`, `obs/m_leak`)이 그대로 지나가는 구조가
+  남아 있다. 평가용 truth 로그 보존에 필요하므로 센서 쪽은 바꾸지 않고, 제어기와 감시기 경계에서
+  조건화기가 허용된 4개 관측 채널만 넘기도록 제한했다. 각 행에 채널별 센서 설정 여부
+  (`meta/obs_sensor_configured_*`)를 기록하고, 실행기는 센서 설정이 없는 제어 채널을 거부한다(§4.1, §5).
+- 분석 코드에서 감시 점수와 임계값 보정은 조건화된 관측값과 적용 명령만 쓴다. `truth/drum_level`은 사건 정의,
   `truth/state_feasible`은 모델 적용영역 노출 판정에만 쓴다. 누설 진행도와 미래 사건 시각은 점수나
   임계값에 들어가지 않는다. 평가 경보기는 기록만 만들고 제어기·보호 정지에 되먹임하지 않는다.
 
-## 4. 실행한 시험과 결과
+## 4. 2차 검토 지적과 보완
 
-환경: Python 3.12, `requirements-lock.txt`(iapws 1.5.5). 모두 이번 작업에서 새로 실행했다.
+독립 검토가 1차 후보 `60c7b15`에서 지적한 내용을 같은 재현 스크립트로 1차 후보와 현재 코드에 각각
+실행했다: `PYTHONPATH=<tree>/simulator_source/src python -B code/dev_checks/repro_review_findings.py --label <name> --out <json>`.
+결과는 [repro_review_60c7b15.json](repro_review_60c7b15.json)과 [repro_review_head.json](repro_review_head.json)이다.
+모두 개발 시험이며 논문 결과가 아니다.
 
-| 명령 | 기준 `dfa7332` | 수정 후보 |
+| 지적 | 1차 후보 `60c7b15` | 현재 코드 |
 |---|---|---|
-| `pytest tests/test_fix_candidate_regressions.py` (A·B·C·E·조건화기 28개) | 24 실패, 4 통과(비회귀 항목) | 28 통과 |
-| `pytest tests/test_fix_candidate_transfer.py` (D 2개 + obs 결측 통합 1개) | 3 실패 | 3 통과 |
-| `pytest tests` (기본 `-m "not slow"`) | 2 실패, 151 통과, 2 생략, 1 제외 | 2 실패, 182 통과, 2 생략, 1 제외 (기존 153 + 신규 31) |
-| `python -B code/test_analysis.py` | — | 9 통과(기존 8 + F 1) |
-| `python -B code/test_posthoc_policies.py` | — | 10 통과 |
-| `python -B code/test_rerun_plan.py` | — | 3 통과 |
-| `python -B code/verify_features.py --archived-tables-only --out <tmp>` | — | rc 0 |
-| `python -B code/reproduce_analysis.py --archived-tables-only --out <tmp>` | — | rc 0 |
+| 조건화된 관측이 로그·분석에 남는가 | 조건화 열 0개 | 8개(`meta/obs_held_*`, `meta/obs_available_*`) + 품질·표본시각·마지막 유효시각·상태·센서 설정 여부 |
+| 4 s 주기 센서, 2 s 호출, 결측 뒤 오래된 표본 재전달 | 32 s에도 사용 가능(오래된 표본이 유지 시간을 갱신) | 12 s에 사용 불가(마지막 새 유효 표본 0 s, 10 s 초과) |
+| 전환 시 급수유량 1.1 kg/s(외부 출력 상한 초과) | 급수 명령 0.5350, 유량 PID 출력 0.572 | 0.5058, 0.512(적분 한 단계만큼) |
+| 전환 시 급수유량 2.0 kg/s | 0.4264, 0.3488 | 0.4877, 0.4748 |
+| 전환 순간 수위 NaN | 수위 적분 0.008 → 0.0(오차 0으로 추적) | 0.024 유지, 전환 보류 후 64 s 완료 |
+| strict 스키마 20 s 운전(전환 포함) | 0 s에 실패(`level_transfer_output_clamped` 미등록) | 통과, 11행 |
 
-전체 모음의 2개 실패(`test_governance_policy_contracts`의 `scripts/check_dataset_governance.py`,
-`test_workspace_structure`의 `blueprint.md`)는 공개 스냅샷에서 제외된 upstream 작업공간 파일
-때문이며 새 결함이 아니다. 생략 2개는 외부 FMU 시험, 제외 1개는 slow 24 h 게이트다. 이 숫자는 이번
-실행의 결과이며, 과거 기록의 "151 passed"를 재사용한 것이 아니다.
+### 4.1 조건화된 관측: 센서 → 제어 → 로그 → 분석
+
+- 정의(`pipeline/step_loop.py` 주석과 같다): 감시기 입력은 시각 t의 관측을 t에서 조건화한 값
+  `meta/obs_held_<ch>`와 `meta/obs_available_<ch>`(인과적). 제어기 입력은 직전 단계 관측 obs(t−dt)를 t에서
+  조건화한 값 `meta/control_input_<ch>`, `meta/control_input_status_<ch>`이며 시각은 `meta/control_input_obs_time_s`.
+  두 경로는 같은 정책을 쓰는 별도 조건화기다. 정렬 규칙은 매 행 `meta/obs_alignment`에도 기록한다.
+- 행마다 원시값(`obs/<ch>`), 품질, 표본 시각, 마지막 유효 시각, 상태(valid/held/unavailable), 사용 가능
+  여부, 센서 설정 여부를 남긴다. 사용 불가로 바뀌거나 회복될 때 `control_input_<ch>_<status>_t=` 사건을 남긴다.
+- 분석: `extract_observation_channels(..., require_conditioned=True)`는 조건화 열이 없으면 `KeyError`로
+  멈추고 원시 관측으로 대체하지 않는다. 사용 불가 행은 점수가 NaN, `available=False`이며 지속조건을 끊는다.
+  R2 경로는 보존 자료를 위해 기본값 `False`를 유지하고, 어떤 입력을 썼는지 `observation_source`로 보고한다.
+- 누설 진행도, 누설 유량, 미래 사건 시각은 플랜트 모형 입력일 뿐 제어기·감시기 입력에 들어가지 않는다.
+- 시험: 실제 엔진 → 저장 파일 → 분석 경로에서 단일 결측(30 s 유지), 10 s 초과 결측(58 s까지 유지, 60 s 사용
+  불가, 66 s 회복), 유한하지만 품질 불량 값(9.9 m를 쓰지 않고 유지), 회복을 확인하고, 사용 불가 행이 지속조건을
+  끊어 경보 시각이 60 s에서 86 s로 바뀌는 것을 확인한다(`code/test_followup_analysis.py`).
+
+### 4.2 오래된 표본이 유지 시간을 갱신하던 문제
+
+- 문제: 조건화기가 호출 시각을 마지막 유효 시각으로 썼다. 센서가 새 표본을 만들지 않은 호출에서 이전
+  표본이 다시 전달되면 유지 시간이 계속 늘어났다.
+- 수정(`sensors/sensor_model.py`, `sensors/conditioner.py`): 센서가 채널별 표본 시각과 새 표본 여부를
+  알려 주고(`last_sample_info()`), 조건화기는 새 유효 표본(유한값, 품질 good/degraded)만 받아들여 마지막 유효
+  시각을 **표본 시각**으로 둔다. 유지 가능 여부는 표본 나이 ≤ 10 s로 판정한다. DP 파생 채널은 수위 표본의
+  시각을 따른다.
+- 시험(`tests/test_fix_candidate_review2.py`): 센서+조건화기 결합에서 4 s 주기·2 s 호출, 같은 주기(나이 0),
+  느린 센서의 정상 재전달, 결측 뒤 회복, 유한 불량값 거부.
+
+### 4.3 케스케이드 전환과 무효 입력 정책
+
+- 문제 1: 외부 수위 PI 출력이 상한을 넘을 때 clamp 전 값으로 내부 유량 설정을 계산해 유량 PI 초기화가
+  실제 설정과 맞지 않았고, 전환 직후 명령이 크게 움직였다.
+- 수정 1(`control/three_element.py`): 외부 출력을 PI 한계로 clamp한 **실제 가능한 출력**으로 수위 PI를
+  `track(출력, error=수위 오차)`로 초기화하고, 그 출력으로 계산한 유량 설정과 남은 유량 오차로 유량 PI를
+  `track(밸브 위치, error=유량 설정 − 급수유량)`으로 초기화한다. 다음 단계 변화는 적분 한 단계(ki·e·dt)로
+  제한되고 비례항 도약(kp·e)이 생기지 않는다. clamp 사건은 `level_transfer_output_clamped_t=`.
+- 문제 2: 전환 순간 수위가 NaN이면 오차 0으로 추적해 적분 상태를 지웠다.
+- 수정 2: 입력이 무효이면 전환을 **보류**한다(`level_transfer_deferred_invalid_input_t=`). 보류 중에는 수위·유량
+  PI 상태를 보존하고 급수 밸브를 현재 위치에 유지하며 내부 유량 루프도 갱신하지 않는다. 유효 입력이 돌아오면
+  그 시점 값으로 위 초기화를 하고 `level_transfer_completed_t=`를 남긴다. 압력 루프도 같은 방식
+  (`pressure_transfer_*`). manual로 들어갈 때는 추적하지 않고, manual에서 나올 때 초기화한다.
+- 외부 루프가 만료(사용 불가)된 동안의 내부 유량 제어: 외부 출력이 없으므로 유량 설정을 새로 만들지 않고
+  밸브를 유지한다. 이것은 명시적 제어 동작이며 인증된 안전 정책이 아니다.
+- 시험: 급수유량 1.1·1.4·2.0 kg/s에서 전환 후 변화가 적분 한 단계 이내, NaN 수위 전환 보류·적분 보존·밸브
+  유지·회복 후 완료.
+
+### 4.4 strict 스키마
+
+- 새 사건을 `schema.py`의 사건 문법에 등록했다: `control_input_*_{valid,held,unavailable}_t=*`,
+  `*_transfer_output_clamped_t=*`, `*_transfer_deferred_invalid_input_t=*`, `*_transfer_completed_t=*`, 구동기
+  `*_actuator_hold_invalid_command`. 모든 사건을 허용하는 방식은 쓰지 않았고 strict 검사는 그대로다.
+  스키마 버전 문자열(v1.1.1)은 기존 시험·설정이 고정하고 있어 바꾸지 않았다.
+- 시험: strict 모드 40 s 운전에서 manual→cascade 전환, 수위 결측 10–30 s(유지 → 만료 → 회복), 제어 입력
+  한 단계 지연을 확인한다(`test_strict_schema_run_with_transfer_dropout_expiry_and_recovery`). 재현 스크립트의
+  20 s strict 운전도 통과한다.
+
+## 5. 재실험 실행 경로
+
+| 구성 | 내용 |
+|---|---|
+| `code/rerun_runner.py` | 하나의 계획(`rerun/rerun_plan.json`)과 episode overlay → 엔진 설정 → 블록별 정상·누설 쌍 운전 → `rerun_outputs/` 파일. 설정값마다 상태(confirmed/documented/assumed/base_config/dev_override)를 `<episode>.provenance.json`에 남긴다. 같은 블록의 두 운전은 같은 시드·부하 입력을 쓰며 부하 명령 열이 같은지 확인한다. `run_manifest.json`에 코드 커밋·작업트리 상태, 엔진·분석 코드 해시, 계획 해시, 재정의 값, 파일 해시를 쓴다. 경보는 운전 중 계산하지 않는다(기록 전용). 보존 디렉터리에는 쓰지 않는다 |
+| `code/followup_analysis.py` | 후속 실험 분석 정의(결함 수정이 아닌 분석 정의 변경). 주 지연 = 누설 시작 이후 노출 끝(운전 종료·보호 정지·적용영역 이탈 중 가장 이른 시각)까지의 첫 확정 경보 − 누설 시작. 미래 사건으로 경보를 제외하지 않으며 사건 뒤 경보는 음수 선행시간. 미탐지·보호 정지 중도절단·적용영역 이탈 중도절단을 사유와 함께 기록. 경보 시각 행의 누설 유량·증기 유량·비·압력. P1·P2·P3의 임계값과 조합 순서를 따로 기록. 정상 경보는 개발·평가 분리 |
+| `code/rerun_study.py` | 문서 목록 점검과 실행 가능 판정 분리(재실험 안내 §3) |
+
+개발 운전(설정 재구성, 연구 결과 아님):
+
+```bash
+python -B code/rerun_runner.py --profile dev --blocks D1,E1 --horizon-s 600 \
+    --onset-s 200 --progression-s 300 --out rerun_outputs/dev/smoke
+python -B code/followup_analysis.py --runs rerun_outputs/dev/smoke --out rerun_outputs/dev/smoke/analysis \
+    --start-s 120 --window-s 60 --persist-s 60 --renotify-s 180
+```
+
+4개 운전(각 301행)이 약 58 s에 끝났고, 블록 쌍의 부하 명령이 같았으며 모든 행이 strict 스키마를 통과했다.
+두 누설 운전 모두 500 s에 보호 정지가 일어나 D1은 7개 감시기·정책 모두 `censored_protection_trip`, E1은
+D·P3가 414 s(지연 214 s, 그 시각 누설 0.380 kg/s, 증기 1.284 kg/s, 비 0.296), C·P1·P2가 432 s에 탐지했다.
+F와 S는 보호 정지 전 경보가 없었다. 운전시간, 누설 시점, 창 길이를 모두 줄인 값이므로 이 숫자로 감시기를
+비교하지 않는다. 출력은 `.gitignore`의 `rerun_outputs/`에 있어 커밋하지 않았다.
+
+## 6. 실행한 시험과 결과
+
+환경: Python 3.12, `requirements-lock.txt`(iapws 1.5.5). 모두 2026-12-11 이번 작업에서 새로 실행했다.
+시뮬레이터 시험은 `cd simulator_source && PYTHONPATH=src python -B -m pytest -q <대상>`, 분석 시험은 저장소
+루트에서 `PYTHONPATH=simulator_source/src python -B code/<시험>.py`로 실행했다.
+
+| 구분 | 명령 | 결과 |
+|---|---|---|
+| 핵심 회귀(1차) | `tests/test_fix_candidate_regressions.py tests/test_fix_candidate_transfer.py` | 통과(전체 모음에 포함) |
+| 2차 검토 회귀·strict 통합 | `tests/test_fix_candidate_review2.py` (표본 유지 5, 전환 3, 무효 입력 전환 1, strict 40 s 1) | 10 통과 |
+| 시뮬레이터 전체 | `tests` (기본 `-m "not slow"`) | 192 통과, 2 실패, 2 생략, 1 제외 (628 s) |
+| 로그→후속 분석 | `code/test_followup_analysis.py` (규칙 9, 실제 엔진→파일→분석 2) | 11 통과 |
+| 준비 판정 실패 사례 | `code/test_rerun_plan.py` (기존 3, 실패 사례·완전 합성 계획 통과 12, 비공개 경로 2) | 17 통과 |
+| R2 분석 시험 | `code/test_analysis.py` | 9 통과 |
+| 사후 정책 | `code/test_posthoc_policies.py` | 10 통과 |
+| R2 보존 | `code/verify_features.py --archived-tables-only`, `code/reproduce_analysis.py --archived-tables-only` | 둘 다 종료 코드 0 |
+| R2 보존 | `code/posthoc_alarm_policies.py --out <tmp>`와 `results_posthoc_r2/` 비교 | 바이트 단위로 같음 |
+| R2 보존 | `git diff dfa7332 -- results results_archived figures data manuscript_verification` | 변경 없음 |
+| 파일 목록 | 깨끗한 clone에서 `code/dev_checks/build_file_manifest.py --check` | PR 본문에 결과 기록 |
+| 검토 지적 재현 | `code/dev_checks/repro_review_findings.py` (1차 후보와 현재 코드) | §4 표 |
+| 결함 A–E 재현 | `code/dev_checks/repro_defects_a_to_f.py --src simulator_source/src --json <out>` | 현재 코드 결과가 [repro_fix_candidate.json](repro_fix_candidate.json)과 같음 |
+
+**비회귀와 upstream 실패의 구분.** 전체 모음의 2개 실패(`test_governance_policy_contracts`의
+`scripts/check_dataset_governance.py`, `test_workspace_structure`의 `blueprint.md`)는 공개 스냅샷에서 제외된
+upstream 작업공간 파일 때문이며 기준 `dfa7332`에서도 같은 2개가 실패한다(이전 실행: 151 통과). 생략 2개는
+외부 FMU 시험, 제외 1개는 slow 24 h 게이트다. 통과 수 192는 기존 153과 수정 후보 시험 39개(1차 29, 2차 10)의
+합이다. 1차 후보에서 수정 전·후가 같아야 하는 비회귀 항목(정상 DP 측정, 설정 주기와 호출 주기가 같은 필터
+등)도 이 모음에 들어 있다.
+
+**기준 코드에서의 증거.** 1차 보고서의 "새 회귀시험이 기준 코드에서 다수 실패"라는 집계는 근거로 쓰지
+않는다. 기준 `dfa7332`에서 새 시험 파일은 수정 후보에만 있는 이름(예: `INVALID_INPUT_POLICY`)을 가져오다
+**수집 단계 ImportError**로 멈추므로, 실패 수는 결함을 보여 주지 않는다. 대신 결함별 증거는 공개 진입점만 쓰는
+재현 스크립트를 기준 코드와 수정 코드에 각각 실행한 기록이다: A–E는
+[repro_baseline_dfa7332.json](repro_baseline_dfa7332.json) 대 [repro_fix_candidate.json](repro_fix_candidate.json),
+2차 지적은 [repro_review_60c7b15.json](repro_review_60c7b15.json) 대 [repro_review_head.json](repro_review_head.json).
+F는 기준 코드의 분석 경로 동작(관측 수위로 조용히 대체)을 `code/test_analysis.py`의 시험으로 고정했다.
 
 추가 개발 시험(논문 결과 아님): 300 s 짧은 obs 피드백 운전에서 수위 관측 블록 결측을 넣으면 기준
-코드는 결측 표본 0개(결측이 1.5 m 정상값으로 바뀜), 급수 명령 최대 0.822였고, 수정 후보는 결측
+코드는 결측 표본 0개(결측이 1.5 m 정상값으로 바뀜), 급수 명령 최대 0.822였고, 1차 수정 후보는 결측
 표본 32개를 결측으로 처리하고 급수 명령 최대 0.676, 보호 정지 없음.
 
-## 5. 원실험 영향 판정
+## 7. 원실험 영향 판정
 
 판정: **미확인**. 원실험 코드와 원자료 없이 아래 가능성만 정리한다.
 
@@ -155,7 +271,7 @@
 원실험 설정이 아니므로 원실험 결과가 달라진다는 판정이 아니며, 재실험 결과가 기존 R2와 다를 수
 있다는 예고로만 쓴다.
 
-## 6. 물리 모델 경계와 한계
+## 8. 물리 모델 경계와 한계
 
 검증 없이 "오류 수정"으로 적용하지 않은 항목과 판정:
 
@@ -167,7 +283,7 @@
 | 비보상 DP 설치 조건 | 공개 설정은 기준 레그를 둔 보상형 경로다. 비보상 설치는 실험 경로가 아니므로 한계로 둔다 |
 | fouling·불완전 연소 | 이번 누설 실험에서 비활성. 미검증 경로로 한계에 둔다 |
 
-## 7. 기존 기록의 사후 정책 분석
+## 9. 기존 기록의 사후 정책 분석
 
 `code/posthoc_alarm_policies.py`는 보존된 R2 표만 읽고 `results_posthoc_r2/`에 쓴다. 정책은
 P1 기존 C(공통 임계값, 점수 max 후 600 s 지속), P2(공통 임계값, 성분별 600 s 확정 후 OR),
@@ -186,13 +302,22 @@ P3(성분별 자체 임계값, 성분별 확정 후 OR)이다.
 cooldown은 검증하지 않았으므로 최초 경보 분석으로 범위를 둔다. 정의와 단위는
 [definitions_and_units.json](../../results_posthoc_r2/definitions_and_units.json)에 있다.
 
-## 8. 보존 상태
+## 10. 보존 상태
 
 `results/`, `results_archived/`, `figures/`, `data/`, `manuscript_verification/`, 기존
-`references/pub053_references.json`과 인용 매핑, 릴리스 태그는 바꾸지 않았다. 새 출력은
-`results_posthoc_r2/`, `docs/fix_candidate/`, `rerun/`에 있다.
+`references/pub053_references.json`과 인용 매핑, 릴리스 태그는 바꾸지 않았다(`git diff dfa7332 --` 해당
+경로 결과 없음). 새 출력은 `results_posthoc_r2/`, `docs/fix_candidate/`, `rerun/`에 있다.
 
-## 9. 남은 입력
+파일 목록: 1차 후보의 `docs/FILE_MANIFEST.*`는 `results_posthoc_r2/`의 CSV 4개를 Windows 줄바꿈(CRLF)
+작업본에서 해시해 커밋된 내용(LF)과 달랐다(예: `policy_summary.csv` 663 대 655바이트). 사후 분석 CSV를 LF로
+쓰도록 바꿨고(내용은 커밋본과 바이트 단위로 같음), 파일 목록은 이제
+`code/dev_checks/build_file_manifest.py --write`가 git 인덱스의 커밋 바이트로 만든다. 깨끗한 clone에서
+`--check`로 파일 집합·크기·해시와 Markdown 표가 JSON과 같은지 확인한다(§6).
+
+`private_inputs/`(원실험 자료를 받으면 두는 곳)와 `rerun_outputs/`는 `.gitignore`에 있어 공개 커밋에
+들어가지 않는다.
+
+## 11. 남은 입력
 
 1. `observable_baseline_study_20260915T215200Z_be142b32.zip`: study `source_copy/`와 적용 설정.
    수정 후보와 비교해 중복 패치 여부를 판정해야 한다.
@@ -200,3 +325,7 @@ cooldown은 검증하지 않았으므로 최초 경보 분석으로 범위를 �
 3. 관측 NPZ 24개와 trace NPZ 24개(`data/episode_metadata.csv` 경로). B의 영향 확인과 원자료 경로
    재분석에 필요하다.
 4. 압력·수위 보호 한계와 부하 테이프(적용 설정).
+5. 센서 채널별 갱신 주기와 급수유량 센서 설정(실행기는 현재 증기유량 센서를 본뜬 값을 가정으로 쓴다).
+
+자료를 받으면 `private_inputs/`에 두고 `rerun_plan.json`에 SHA-256을 기록한 뒤 `rerun_study.py --check`를
+다시 실행한다. 판정이 통과해도 그것은 입력이 완전하고 일관적이라는 뜻이며, 원래 출력과 같다는 뜻은 아니다.

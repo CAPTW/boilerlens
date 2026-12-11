@@ -14,3 +14,6 @@ figures_reproduced/
 Thumbs.db
 rerun_overlays/
 rerun_outputs/
+
+# original study inputs obtained from the authors are never committed
+private_inputs/
