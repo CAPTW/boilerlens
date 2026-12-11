@@ -21,6 +21,7 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import re
 import sys
 import zipfile
 from pathlib import Path
@@ -96,6 +97,54 @@ def _validate_limits(v: Any) -> list[str]:
     return errs
 
 
+_HEX64 = re.compile(r"^[0-9a-f]{64}$")
+
+# Machine-readable input formats that the runner can actually use
+# (code/rerun_runner.py).  A value in any other form is not executable.
+#   load_realization      {block: {"path", "sha256", "time_column", "value_column",
+#                                  "interpolation": "previous" | "linear"}}
+#                         CSV; time from 0 s to at least horizon_s, strictly
+#                         increasing; values are steam-valve commands in [0, 1].
+#   exogenous_stream_ids  {block: {"load": int, "sensor": int, "fault": int}}
+#                         load -> scenario random stream (used only when no load
+#                         tape is given), sensor -> sensor random stream
+#                         (sim.sensor_seed); fault is recorded only (the leak law
+#                         has no random draws).  Integer seeds of numpy
+#                         default_rng; whether they equal the original
+#                         generator states is not checked here.
+#   sensor_table          {channel: {key: number}} for every control channel,
+#                         keys from SENSOR_KEYS.
+#   study_engine_patches  [{"path", "sha256", "target"}]: a recovered engine file
+#                         and the file of simulator_source/src it corresponds to.
+#                         It must be byte-identical to the candidate's target;
+#                         differing files are reported, never copied in.
+SENSOR_KEYS = {"tau_s": (0.0, None), "noise_std": (0.0, None), "drift_per_hour": (None, None), "bias": (None, None),
+               "dropout_p": (0.0, 1.0), "sample_period_s": (1e-9, None), "dead_time_s": (0.0, None),
+               "range_min": (None, None), "range_max": (None, None), "spike_p": (0.0, 1.0), "spike_std": (0.0, None),
+               "block_dropout_p": (0.0, 1.0)}
+CONTROL_CHANNELS = ("drum_level", "drum_pressure", "steam_flow", "feedwater_flow")
+ENGINE_SRC = Path("simulator_source") / "src"
+
+
+def _is_hex64(v: Any) -> bool:
+    return isinstance(v, str) and bool(_HEX64.match(v))
+
+
+def _resolve(root: Path, rel: str) -> Path:
+    p = Path(rel)
+    return p if p.is_absolute() else root / p
+
+
+def _int_seed(v: Any) -> int | None:
+    if isinstance(v, bool):
+        return None
+    if isinstance(v, int) and v >= 0:
+        return v
+    if isinstance(v, str) and v.strip().isdigit():
+        return int(v.strip())
+    return None
+
+
 def _validate_streams(v: Any, blocks: list[str]) -> list[str]:
     if not isinstance(v, dict):
         return ["must map each block to its load/sensor/fault stream IDs"]
@@ -106,28 +155,137 @@ def _validate_streams(v: Any, blocks: list[str]) -> list[str]:
             errs.append(f"{b}: missing")
             continue
         for k in ("load", "sensor", "fault"):
-            if not (isinstance(ids.get(k), str) and ids[k].strip()):
+            if ids.get(k) is None or (isinstance(ids.get(k), str) and not ids[k].strip()):
                 errs.append(f"{b}.{k}: missing or empty")
+            elif _int_seed(ids[k]) is None:
+                errs.append(f"{b}.{k}: {ids[k]!r} is not a non-negative integer seed the engine can use")
     return errs
 
 
-def _validate_load(v: Any, blocks: list[str]) -> list[str]:
+def load_tape(entry: dict[str, Any], root: Path) -> tuple[list[float], list[float]]:
+    """Read a load tape CSV (path, time_column, value_column); raises ValueError on format errors."""
+    import csv
+
+    path = _resolve(root, entry["path"])
+    with path.open("r", encoding="utf-8-sig", newline="") as f:
+        rows = list(csv.DictReader(f))
+    tc, vc = entry.get("time_column"), entry.get("value_column")
+    if not rows or tc not in rows[0] or vc not in rows[0]:
+        raise ValueError(f"columns {tc!r}/{vc!r} not found")
+    try:
+        times = [float(r[tc]) for r in rows]
+        vals = [float(r[vc]) for r in rows]
+    except (TypeError, ValueError) as exc:
+        raise ValueError(f"non-numeric cell ({exc})") from exc
+    return times, vals
+
+
+def validate_load_entry(entry: Any, root: Path, horizon_s: float | None) -> list[str]:
+    if not isinstance(entry, dict):
+        return ["needs path, sha256, time_column, value_column, interpolation"]
+    errs = []
+    for k in ("path", "time_column", "value_column"):
+        if not (isinstance(entry.get(k), str) and entry[k].strip()):
+            errs.append(f"{k} missing")
+    if entry.get("interpolation") not in ("previous", "linear"):
+        errs.append("interpolation must be 'previous' or 'linear'")
+    if not _is_hex64(entry.get("sha256")):
+        errs.append("sha256 is not 64 lower-case hex digits")
+    if errs:
+        return errs
+    path = _resolve(root, entry["path"])
+    if not path.is_file():
+        return [f"{entry['path']}: not found"]
+    if sha256_file(path) != entry["sha256"]:
+        return [f"{entry['path']}: sha256 mismatch"]
+    try:
+        times, vals = load_tape(entry, root)
+    except (OSError, ValueError) as exc:
+        return [f"{entry['path']}: unreadable tape ({exc})"]
+    if not all(math.isfinite(x) for x in times + vals):
+        errs.append("non-finite time or value")
+    elif any(b <= a for a, b in zip(times, times[1:])):
+        errs.append("time column is not strictly increasing")
+    else:
+        if times[0] > 0.0:
+            errs.append(f"tape starts at {times[0]} s, after 0 s")
+        if horizon_s is not None and times[-1] < float(horizon_s):
+            errs.append(f"tape ends at {times[-1]} s, before the planned horizon {horizon_s} s")
+        if any(not (0.0 <= x <= 1.0) for x in vals):
+            errs.append("values outside the 0-1 steam-valve command range")
+    return errs
+
+
+def _validate_load(v: Any, blocks: list[str], root: Path | None = None, horizon_s: float | None = None) -> list[str]:
     if not isinstance(v, dict):
         return ["must map each block to a load tape file with its sha256"]
     errs = []
     for b in blocks:
-        item = v.get(b)
-        if not (isinstance(item, dict) and isinstance(item.get("path"), str) and isinstance(item.get("sha256"), str)
-                and len(item["sha256"]) == 64):
-            errs.append(f"{b}: needs path and sha256")
+        for e in validate_load_entry(v.get(b), root or Path("."), horizon_s):
+            errs.append(f"{b}: {e}")
     return errs
 
 
-def _validate_patches(v: Any) -> list[str]:
+def validate_sensor_table(v: Any) -> list[str]:
+    if not isinstance(v, dict):
+        return ["not machine-readable: must map each control channel to numeric sensor parameters"]
+    errs = []
+    for ch in CONTROL_CHANNELS:
+        item = v.get(ch)
+        if not isinstance(item, dict) or not item:
+            errs.append(f"{ch}: missing")
+            continue
+        for k, x in item.items():
+            if k not in SENSOR_KEYS:
+                errs.append(f"{ch}.{k}: unknown sensor parameter")
+                continue
+            if not _num(x):
+                errs.append(f"{ch}.{k}: not a finite number")
+                continue
+            lo, hi = SENSOR_KEYS[k]
+            if (lo is not None and float(x) < lo) or (hi is not None and float(x) > hi):
+                errs.append(f"{ch}.{k}: {x} out of range")
+        if _num(item.get("range_min")) and _num(item.get("range_max")) and float(item["range_min"]) >= float(item["range_max"]):
+            errs.append(f"{ch}: range_min >= range_max")
+    return errs
+
+
+def check_engine_patches(v: Any, root: Path) -> tuple[list[str], list[dict[str, Any]]]:
+    """Verify recovered engine files and compare them with the candidate engine (never copy them in)."""
     if not (isinstance(v, list) and v):
-        return ["must list the study engine files (path, sha256)"]
-    return [f"entry {i}: needs path and 64-hex sha256" for i, e in enumerate(v)
-            if not (isinstance(e, dict) and isinstance(e.get("path"), str) and isinstance(e.get("sha256"), str) and len(e["sha256"]) == 64)]
+        return ["must list the study engine files (path, sha256, target)"], []
+    errs: list[str] = []
+    rel: list[dict[str, Any]] = []
+    for i, e in enumerate(v):
+        if not (isinstance(e, dict) and isinstance(e.get("path"), str) and isinstance(e.get("target"), str)):
+            errs.append(f"entry {i}: needs path and target")
+            continue
+        if not _is_hex64(e.get("sha256")):
+            errs.append(f"entry {i}: sha256 is not 64 lower-case hex digits")
+            continue
+        p = _resolve(root, e["path"])
+        if not p.is_file():
+            errs.append(f"entry {i}: {e['path']} not found")
+            continue
+        got = sha256_file(p)
+        if got != e["sha256"]:
+            errs.append(f"entry {i}: {e['path']} sha256 mismatch")
+            continue
+        tgt = root / ENGINE_SRC / e["target"]
+        if not tgt.is_file():
+            errs.append(f"entry {i}: target {ENGINE_SRC / e['target']} not in the candidate engine")
+            continue
+        tsha = sha256_file(tgt)
+        rel.append({"path": e["path"], "target": str(ENGINE_SRC / e["target"]), "sha256": got, "candidate_sha256": tsha,
+                    "relation": "identical" if tsha == got else "differs"})
+        if tsha != got:
+            errs.append(f"entry {i}: recovered {e['path']} differs from candidate {ENGINE_SRC / e['target']}; "
+                        "not applied automatically, review which version the study run should pin")
+    return errs, rel
+
+
+def _validate_patches(v: Any, root: Path | None = None) -> list[str]:
+    return check_engine_patches(v, root or Path("."))[0]
 
 
 def check_original_file(entry: dict[str, Any], root: Path) -> list[str]:
@@ -199,14 +357,17 @@ def executable_check(plan: dict[str, Any], root: Path) -> dict[str, Any]:
     meta = load_csv(root / "data" / "episode_metadata.csv")
     blocks = sorted({m["block"] for m in meta})
     s = plan["settings"]
+    hz = s.get("horizon_s", {}).get("value")
+    hz = float(hz) if _num(hz) else None
     validators = {
         "dt_s": lambda v: [] if _num(v) and float(v) > 0 else ["must be a positive number"],
         "horizon_s": lambda v: [] if _num(v) and float(v) > 0 else ["must be a positive number"],
         "sensor_sample_period_s": lambda v: [] if _num(v) and float(v) > 0 else ["must be a positive number"],
         "pressure_level_protection_limits": _validate_limits,
         "exogenous_stream_ids": lambda v: _validate_streams(v, blocks),
-        "load_realization": lambda v: _validate_load(v, blocks),
-        "study_engine_patches": _validate_patches,
+        "load_realization": lambda v: _validate_load(v, blocks, root, hz),
+        "sensor_table": validate_sensor_table,
+        "study_engine_patches": lambda v: _validate_patches(v, root),
     }
     for name, fn in validators.items():
         if name not in s:

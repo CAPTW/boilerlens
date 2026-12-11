@@ -4,7 +4,7 @@ from typing import Any
 
 import numpy as np
 
-from .profile import LoadFollowProfile, StepProfile
+from .profile import LoadFollowProfile, StepProfile, TapeProfile
 
 
 def build_profile(cfg: dict[str, Any], rng: np.random.Generator):
@@ -13,4 +13,6 @@ def build_profile(cfg: dict[str, Any], rng: np.random.Generator):
         return StepProfile(cfg.get("step_tests", cfg))
     if stype == "load_follow":
         return LoadFollowProfile(cfg.get("load_follow", cfg), rng)
+    if stype == "tape":
+        return TapeProfile(cfg.get("tape", cfg))
     raise ValueError(f"Unknown scenario type: {stype}")

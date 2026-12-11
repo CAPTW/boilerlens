@@ -48,6 +48,14 @@ class RerunPlanTests(unittest.TestCase):
             self.assertEqual(len(seeds), 1, f"normal and leak branch of {block} should share the plant seed")
 
 
+SENSOR_TABLE = {
+    "drum_level": {"tau_s": 0.5, "noise_std": 0.003, "dropout_p": 0.0005, "range_min": 0.0, "range_max": 1.5},
+    "drum_pressure": {"tau_s": 0.2, "noise_std": 0.02, "dropout_p": 0.0005, "range_min": 0.0, "range_max": 12.0},
+    "steam_flow": {"tau_s": 0.3, "noise_std": 0.01, "dropout_p": 0.0005, "range_min": 0.0, "range_max": 3.0},
+    "feedwater_flow": {"tau_s": 0.4, "noise_std": 0.015, "dropout_p": 0.001, "range_min": 0.0, "range_max": 3.0},
+}
+
+
 def _synthetic_root(td: Path) -> tuple[Path, dict]:
     """A complete, consistent synthetic plan + repository tree that must pass."""
     import hashlib
@@ -69,13 +77,25 @@ def _synthetic_root(td: Path) -> tuple[Path, dict]:
         if item.get("value") is None:
             item["value"] = "synthetic"
     tape = root / "docs" / "load.csv"
-    tape.write_text("t,u\n0,0.5\n", encoding="utf-8")
+    tape.write_text("t,u\n0,0.5\n3600,0.55\n7200,0.6\n21600,0.6\n", encoding="utf-8")
     h = hashlib.sha256(tape.read_bytes()).hexdigest()
     plan["settings"]["pressure_level_protection_limits"]["value"] = {
         "alarm": {"level_LL": 0.6, "level_HH": 1.0, "pressure_H": 8.5}, "trip": {"level_LLL": 0.5, "pressure_H": 9.0}}
-    plan["settings"]["exogenous_stream_ids"]["value"] = {b: {"load": f"L{b}", "sensor": f"S{b}", "fault": f"F{b}"} for b in blocks}
-    plan["settings"]["load_realization"]["value"] = {b: {"path": "docs/load.csv", "sha256": h} for b in blocks}
-    plan["settings"]["study_engine_patches"]["value"] = [{"path": "docs/source.md", "sha256": "0" * 64}]
+    plan["settings"]["exogenous_stream_ids"]["value"] = {
+        b: {"load": 1000 + i, "sensor": 2000 + i, "fault": 3000 + i} for i, b in enumerate(blocks)}
+    plan["settings"]["load_realization"]["value"] = {
+        b: {"path": "docs/load.csv", "sha256": h, "time_column": "t", "value_column": "u", "interpolation": "previous"}
+        for b in blocks}
+    plan["settings"]["sensor_table"]["value"] = SENSOR_TABLE
+    # a recovered engine file identical to the candidate file it corresponds to
+    target = "boiler_pdm_sim/sensors/noise.py"
+    (root / "simulator_source" / "src" / "boiler_pdm_sim" / "sensors").mkdir(parents=True)
+    shutil.copy(ROOT / "simulator_source" / "src" / target, root / "simulator_source" / "src" / target)
+    (root / "recovered").mkdir()
+    shutil.copy(ROOT / "simulator_source" / "src" / target, root / "recovered" / "noise.py")
+    plan["settings"]["study_engine_patches"]["value"] = [
+        {"path": "recovered/noise.py", "sha256": hashlib.sha256((root / "recovered" / "noise.py").read_bytes()).hexdigest(),
+         "target": target}]
     for entry in plan["required_original_files"]:
         z = root / entry["path"]
         with zipfile.ZipFile(z, "w") as zf:
@@ -149,8 +169,75 @@ class ReadinessFailureCases(unittest.TestCase):
         self.plan["settings"]["pressure_level_protection_limits"]["value"] = {"alarm": {"level_LL": "low"}, "trip": {"level_LLL": 7.0}}
         fails = self._fails("not a finite number")
         self.assertTrue(any("outside the 0-1.5 m drum range" in f for f in fails))
-        self.plan["settings"]["exogenous_stream_ids"]["value"] = {"D1": {"load": "", "sensor": "s", "fault": "f"}}
+        self.plan["settings"]["exogenous_stream_ids"]["value"] = {"D1": {"load": "", "sensor": 1, "fault": 2}}
         self._fails("exogenous_stream_ids: D1.load: missing or empty")
+
+    # --- review 3: readiness must check the files and values that the runner will actually use ---
+    def test_nonexistent_paths_and_malformed_hash_fail(self) -> None:
+        lr = self.plan["settings"]["load_realization"]["value"]
+        for b in lr:
+            lr[b] = dict(lr[b], path="docs/missing_tape.csv", sha256="z" * 64)
+        self.plan["settings"]["study_engine_patches"]["value"] = [
+            {"path": "recovered/missing.py", "sha256": "z" * 64, "target": "boiler_pdm_sim/sensors/noise.py"}]
+        fails = self._fails("load_realization")
+        self.assertTrue(any("64 lower-case hex" in f for f in fails), fails)
+        self.assertTrue(any("study_engine_patches" in f and "64 lower-case hex" in f for f in fails), fails)
+        for b in lr:
+            lr[b]["sha256"] = "a" * 64
+        self.plan["settings"]["study_engine_patches"]["value"][0]["sha256"] = "a" * 64
+        fails = self._fails("missing_tape.csv: not found")
+        self.assertTrue(any("recovered/missing.py not found" in f for f in fails), fails)
+
+    def test_content_hash_mismatch_fails(self) -> None:
+        (self.root / "docs" / "load.csv").write_text("t,u\n0,0.5\n21600,0.7\n", encoding="utf-8")
+        self._fails("sha256 mismatch")
+
+    def test_tape_that_does_not_support_the_run_fails(self) -> None:
+        import hashlib
+        lr = self.plan["settings"]["load_realization"]["value"]
+
+        def tape(text: str) -> None:
+            p = self.root / "docs" / "load.csv"
+            p.write_text(text, encoding="utf-8")
+            h = hashlib.sha256(p.read_bytes()).hexdigest()
+            for b in lr:
+                lr[b]["sha256"] = h
+
+        tape("t,u\n0,0.5\n3600,0.6\n")
+        self._fails("before the planned horizon")
+        tape("t,u\n0,0.5\n7200,0.6\n3600,0.6\n21600,0.6\n")
+        self._fails("strictly increasing")
+        tape("t,u\n0,0.5\n21600,1.4\n")
+        self._fails("outside the 0-1")
+        tape("t,u\n0,0.5\n21600,0.6\n")
+        for b in lr:
+            lr[b]["interpolation"] = "cubic"
+        self._fails("interpolation")
+
+    def test_sensor_table_must_be_machine_readable(self) -> None:
+        self.plan["settings"]["sensor_table"]["value"] = "Supplement Table S2 noise/lag/dropout/range values"
+        self._fails("not machine-readable")
+        table = json.loads(json.dumps(SENSOR_TABLE))
+        del table["feedwater_flow"]
+        self.plan["settings"]["sensor_table"]["value"] = table
+        self._fails("feedwater_flow")
+        table = json.loads(json.dumps(SENSOR_TABLE))
+        table["drum_level"]["dropout_p"] = 2.0
+        self.plan["settings"]["sensor_table"]["value"] = table
+        self._fails("dropout_p")
+
+    def test_stream_ids_must_be_integer_seeds(self) -> None:
+        self.plan["settings"]["exogenous_stream_ids"]["value"]["D1"]["sensor"] = "S-D1"
+        self._fails("D1.sensor")
+
+    def test_recovered_engine_file_that_differs_is_not_applied(self) -> None:
+        import hashlib
+        p = self.root / "recovered" / "noise.py"
+        p.write_text(p.read_text(encoding="utf-8") + "\n# recovered variant\n", encoding="utf-8")
+        self.plan["settings"]["study_engine_patches"]["value"][0]["sha256"] = hashlib.sha256(p.read_bytes()).hexdigest()
+        self._fails("not applied automatically")
+        cand = self.root / "simulator_source" / "src" / "boiler_pdm_sim" / "sensors" / "noise.py"
+        self.assertNotEqual(cand.read_bytes(), p.read_bytes())
 
     def test_metadata_inconsistent_with_block_design_fails(self) -> None:
         p = self.root / "data" / "block_design.json"

@@ -4,18 +4,19 @@
 
 이 문서는 브랜치 `claude/boilerlens-fix-candidate`(PR #1)의 **재실험 전 수정 후보**를 한 곳에 정리한다.
 검토 기준 커밋은 `dfa7332254696c0629d05bf4f8cc016521977e9b`, 보존 연구 릴리스는
-`v1.0.6-pub053-r2`다. 1차 수정 후보는 `60c7b15`, 이 문서는 독립 검토 지적을 반영한 2차 보완
-(같은 PR의 다음 커밋)까지 다룬다. 이 브랜치는 논문용 24개 운전을 실행하지 않았고, `results/`의
+`v1.0.6-pub053-r2`다. 1차 수정 후보는 `60c7b15`, 2차 보완은 `7fde337`이고, 이 문서는 3차 검토
+지적(§4.5)을 반영한 같은 PR의 다음 커밋까지 다룬다. 이 브랜치는 논문용 24개 운전을 실행하지 않았고, `results/`의
 **보존된 R2 결과**를 바꾸지 않았다.
 
 ## 1. 상태 요약
 
 | 항목 | 상태 | 근거 |
 |---|---|---|
-| 코드 수정 검증 | **완료(공개 코드 기준)** | 결함 A–F와 2차 검토 지적(조건화 관측 경로, 오래된 표본 유지, 케스케이드 전환, strict 스키마)을 결함별 재현 기록과 회귀시험으로 확인. §3, §4, §6 |
-| 실행 경로 검증 | **완료(짧은 개발 운전)** | 계획 → 엔진 설정 → 운전 → 파일 → 후속 분석을 실제 엔진으로 실행. 운전시간과 누설 시점을 줄인 설정 재구성 개발 운전이며 연구 결과가 아니다. §5 |
+| 코드 수정 검증 | **완료(공개 코드와 이번 회귀시험 범위)** | 결함 A–F, 2차 지적(조건화 관측 경로, 오래된 표본 유지, 케스케이드 전환, strict 스키마), 3차 지적(누설 진행도 보호 작동, 유효 노출 구간, 준비 판정과 실행 입력 연결)을 수정 전 반례와 수정 후 시험으로 확인. study 실행본에 대한 검증은 아님. §3, §4, §6 |
+| 실행 경로 검증 | **완료(짧은 개발 운전과 합성 입력 시험)** | 계획 → 엔진 설정 → 운전 → 파일 → 후속 분석을 실제 엔진으로 실행. 부하 테이프·stream ID·센서표가 설정에 들어가는 경로는 합성 입력으로만 시험했다(실제 연구 입력은 없음). 운전시간과 누설 시점을 줄인 설정 재구성 개발 운전이며 연구 결과가 아니다. §5 |
 | 원실험 영향 확인 | **미확인** | 원실험 study `source_copy/`, 적용 설정, 원본 `block_design.json`, 관측·trace NPZ 48개를 검토 시점(2026-12-11)에 얻지 못함. §7 |
-| 전체 연구 운전 실행 | **미실행** | 실행 가능 판정 실패(원자료 미확보, 보호 한계·stream ID·부하 테이프·study 패치 해시 없음, 센서 주기 가정). 실행기는 이 상태에서 study 운전을 거부한다. [재실험 안내](../../rerun/RERUN_GUIDE_KO.md) |
+| 전체 연구 운전 실행 | **미실행** | 실행 가능 판정 실패(원자료 미확보, 보호 한계·stream ID·부하 테이프·study 엔진 파일 없음, 센서표가 기계 판독 형식이 아님, 센서 주기 가정). 실행기는 이 상태에서 study 운전을 거부한다. [재실험 안내](../../rerun/RERUN_GUIDE_KO.md) |
+| 웹페이지 | **게시본과 후보본 구분, 후보본 화면 미확인** | 현재 게시된 페이지(https://captw.github.io/boilerlens/)는 `main` 판으로, 2026-12-11 텍스트 확인에서 "Warning lead" 59.0 min을 주 수치로 보여 주고 수정 후보 블록이 없다. PR 후보본 `docs/index.html`은 탐지 지연 75.9 min을 기본 표시로 바꿨다. 후보본은 HTML과 `site.js`의 수치·기본 버튼 상태가 서로 맞는지만 정적으로 확인했고, 데스크톱·모바일 결과 차트와 재현 탭의 실제 화면은 브라우저로 보지 못해 **미확인**이다 |
 
 공개 `simulator_source/`는 원실험 실행본이 아니다. 공개 기본값은 dt 1 s, truth feedback,
 3,600 s이고, 연구 기록은 dt 2 s, obs feedback, 21,600 s다. 따라서 아래 재현 수치는 공개
@@ -173,8 +174,13 @@
   PI 상태를 보존하고 급수 밸브를 현재 위치에 유지하며 내부 유량 루프도 갱신하지 않는다. 유효 입력이 돌아오면
   그 시점 값으로 위 초기화를 하고 `level_transfer_completed_t=`를 남긴다. 압력 루프도 같은 방식
   (`pressure_transfer_*`). manual로 들어갈 때는 추적하지 않고, manual에서 나올 때 초기화한다.
-- 외부 루프가 만료(사용 불가)된 동안의 내부 유량 제어: 외부 출력이 없으므로 유량 설정을 새로 만들지 않고
-  밸브를 유지한다. 이것은 명시적 제어 동작이며 인증된 안전 정책이 아니다.
+- 정상 케스케이드 운전 중 수위 입력이 만료(사용 불가)된 경우는 전환 보류와 다르다. 코드
+  (`control/three_element.py`, `control/pid.py`)는 수위 PI에 NaN 오차가 들어오면 상태를 보존하고 **마지막 외부 출력을
+  유지**한다. 내부 유량 PI는 유지된 외부 출력과 현재 증기유량으로 유량 설정을 만들고, 증기유량과 급수유량 입력이
+  유효하면 **계속 갱신**한다. 유량 입력도 무효이면 유량 PI도 마지막 출력을 유지한다. 반면 전환 보류 중에는 수위·유량
+  PI 상태를 둘 다 건드리지 않고 급수 밸브 목표를 현재 위치에 고정한다. 2차 보고서의 "유량 설정을 새로 만들지 않고
+  밸브를 유지한다"는 서술은 전환 보류에만 맞고 정상 운전 중 만료에는 맞지 않아 고쳤다. 제어 코드는 바꾸지 않았다.
+  둘 다 명시적 제어 동작이며 인증된 안전 정책이 아니다.
 - 시험: 급수유량 1.1·1.4·2.0 kg/s에서 전환 후 변화가 적분 한 단계 이내, NaN 수위 전환 보류·적분 보존·밸브
   유지·회복 후 완료.
 
@@ -188,28 +194,91 @@
   한 단계 지연을 확인한다(`test_strict_schema_run_with_transfer_dropout_expiry_and_recovery`). 재현 스크립트의
   20 s strict 운전도 통과한다.
 
+### 4.5 3차 검토 지적과 보완
+
+재현 스크립트는 수정 전 코드(`7fde337` 작업트리)와 현재 코드에 같은 입력으로 실행했다. 모두 공개 코드의 짧은 개발
+시험이며 원실험 재현이 아니다.
+
+**(1) 누설 진행도 보호가 연구 운전 명령에 작용하던 문제.** 원인: 고장 스케줄러가 누설 진행도(0.7 경보, 1.0 정지)를
+안전 상태로 내보냈고, 이 상태가 `_apply_safety_interlocks`로 연료·급수 명령을 0으로 만들었다. 진행도는 누설 일정에서
+나온 값이라 공정이 실제로 한계에 닿았는지와 무관하다.
+
+| 경우 (D1 누설, 16 s, 시작 2 s, 진행 4 s, k 1e-6) | 수정 전 | 수정 후 |
+|---|---|---|
+| 진행 완료, 공정 한계 미도달 | t=6 s 정지, `trip_faults=["tube_leak"]`, 연료·급수 명령 0 | 정지 없음, 상태 safe. t=6 s 수위 0.8232 m, 압력 7.0156 bar, 누설 2.45e-6 kg/s, 연료 명령 0.66, 급수 명령 0.03 유지 |
+| 압력 정지 한계를 5.0 bar로 낮춘 대조 | t=0 s 정지(`pressure_H`) | 같음: t=0 s 정지, 명령 0 |
+
+수정: 스케줄러에 `progress_actuation` 선택을 두고, 실행기는 `safety.fault_progress_actuation: false`로 설정한다. 이때 진행
+경보·정지는 `tube_leak_progress_alarm_t=`, `tube_leak_progress_trip_t=` 사건과 `meta/fault_progress_*_count` 열로
+기록만 되고 명령에는 작용하지 않는다. 압력·수위 공정 보호(`ProcessSafetyMonitor`)는 그대로다. 엔진 기본값은
+바꾸지 않아(진행도 작용 유지) 기존 시험과 기존 설정의 동작은 같다. 2차 보고서 §5의 개발 운전 설명을 바로잡았다(§5).
+시험: `tests/test_fix_candidate_review3.py` 3개, `code/test_rerun_runner.py`의 보호 2개.
+
+**(2) 유효 노출 구간을 후속 분석 전체에 적용.** 원인: 노출 끝(운전 종료·보호 정지·적용영역 이탈 중 가장 이른 시각)을
+첫 경보 판정에만 쓰고, 특징 재구성·개발 정상 기준 적합·임계값·정상 경보 수·노출시간·기능 사건에는 쓰지 않았다.
+
+| 반례 (합성 기록, `code/dev_checks/repro_review3_interval.py`) | 수정 전 | 수정 후 |
+|---|---|---|
+| A: 개발 정상 운전이 200 s에 적용영역 이탈, 400 s 뒤 명령 변경 | σ_D 0.000587 → 0.1423으로 변해 임계값(θ_D 2.479 → 1.418)과 평가 판정이 바뀜. 누설 D 160 s 탐지 → 적용영역 이탈 중도절단 | 이탈 뒤 자료를 바꿔도 σ_D 0.000525, 임계값, 판정(D 160 s 탐지)이 같음 |
+| B: 시작 60 s, 보호 정지 200 s, 기록 1,200 s | 노출 1,140 s, 정지 뒤 표본까지 경보 11개 | 노출 140 s, 경보 수가 정지 뒤 자료와 무관(1개) |
+| C: 경보 204 s, 적용영역 이탈 280 s, 사건 300/420 s | 사건 관측으로 처리, 선행시간 계산 | 사건 미관측(`event_not_observed`), 선행시간 없음 |
+
+수정(`code/followup_analysis.py`): 모든 episode의 노출 끝을 특징 재구성 전에 계산하고 기록을 그 시각에서 자른 뒤 재구성·
+적합·임계값·정상 경보 수·노출시간·감시 전 경보 수를 계산한다. 경계 규칙: 보호 정지·적용영역 이탈 시각의 행은 제외(t <
+끝), 운전 종료이면 마지막 행 포함. 개발 정상 표본이 감시 가능 행 10개 미만이면 `InsufficientDevelopmentData`로 명시적으로
+멈춘다. 기능 사건은 120 s 지속 전체가 구간 안에서 확인될 때만 관측으로 보고, 구간 밖이나 확인 전에 끝나면 선행시간을
+내지 않는다. 탐지 지연은 사건과 무관하게 첫 경보로 계산하고, 사건 뒤 경보는 음수 선행시간, 미탐지·중도절단 수를 유지한다.
+R2 재현 경로(`_common.py`)는 바꾸지 않았다. 시험: `code/test_followup_analysis.py` 17개(새 6개: 반례 A·B·C, 전체 경계
+불변성, 경계 행 규칙, 개발 자료 부족).
+
+**(3) 준비 판정과 실제 실행 입력의 연결.** 원인: `load_realization`과 `study_engine_patches`는 경로 문자열과 해시 길이만
+봤고, 실행기는 부하 테이프·stream ID·센서표를 읽지 않고 공개 load-follow 부하, plant 시드 재사용, 가정 급수 센서를 썼다.
+
+| 반례 (`code/dev_checks/repro_review3_inputs.py`) | 수정 전 | 수정 후 |
+|---|---|---|
+| 없는 파일 + 해시 `"z"*64` | 두 설정 모두 실패 항목 없음 | "sha256 is not 64 lower-case hex digits", 형식이 맞으면 "not found" |
+| 유효한 부하 테이프·stream ID·센서표 입력 | 엔진 설정 해시 그대로(load_follow, 센서 시드 없음, 가정 급수 센서) | 설정 변경: `scenario.type: tape`, `sim.sensor_seed` 적용, 네 제어 채널 센서값이 표와 같음 |
+
+수정: 형식을 정했다(`code/rerun_study.py` 주석, `rerun/rerun_plan.json` note). 부하 테이프는 파일 존재, SHA-256 형식과 내용
+해시, 시간축(0 s부터 운전시간 이상, 순증가), 값(0–1)을 확인하고 실행기가 `scenario.type: tape`로 적용한다. stream ID는
+정수 시드만 받는다. 부하 ID는 테이프가 없을 때 부하 시드로, 센서 ID는 `sim.sensor_seed`로 쓰고 고장 ID는 누설 법칙에 난수가
+없어 기록만 한다. 이 정수 시드가 원 생성기 상태와 같은지는 확인할 수 없다. 센서표는 네 제어 채널의 수치 사전이어야
+하며, 현재 계획의 문서명 문자열은 실행 불가로 판정된다. study 엔진 파일은 존재·해시를 확인하고 후보 엔진의 대응 파일과
+바이트 단위로 비교해 다르면 실행 불가로 두며 자동으로 덮어쓰지 않는다. study 프로필은 모든 파일이 같을 때만 실행하고
+`run_manifest.json`에 엔진 파일별 해시를 남긴다. 쌍 운전은 "같은 시드"가 아니라 같은 물리 시간의 외생 입력을 비교한다:
+시간 격자, 부하 명령, 센서 난수 추출 전체의 개수와 해시가 같아야 하고 다르면 실행을 멈춘다. 시험: `code/test_rerun_plan.py`
+23개(새 6개), `code/test_rerun_runner.py` 9개(입력 반영 7, 보호 2). 엔진 쪽에는 `sim.sensor_seed`와 `scenario.type: tape`를
+추가했고 지정하지 않으면 기존 동작과 같다.
+
 ## 5. 재실험 실행 경로
 
 | 구성 | 내용 |
 |---|---|
-| `code/rerun_runner.py` | 하나의 계획(`rerun/rerun_plan.json`)과 episode overlay → 엔진 설정 → 블록별 정상·누설 쌍 운전 → `rerun_outputs/` 파일. 설정값마다 상태(confirmed/documented/assumed/base_config/dev_override)를 `<episode>.provenance.json`에 남긴다. 같은 블록의 두 운전은 같은 시드·부하 입력을 쓰며 부하 명령 열이 같은지 확인한다. `run_manifest.json`에 코드 커밋·작업트리 상태, 엔진·분석 코드 해시, 계획 해시, 재정의 값, 파일 해시를 쓴다. 경보는 운전 중 계산하지 않는다(기록 전용). 보존 디렉터리에는 쓰지 않는다 |
-| `code/followup_analysis.py` | 후속 실험 분석 정의(결함 수정이 아닌 분석 정의 변경). 주 지연 = 누설 시작 이후 노출 끝(운전 종료·보호 정지·적용영역 이탈 중 가장 이른 시각)까지의 첫 확정 경보 − 누설 시작. 미래 사건으로 경보를 제외하지 않으며 사건 뒤 경보는 음수 선행시간. 미탐지·보호 정지 중도절단·적용영역 이탈 중도절단을 사유와 함께 기록. 경보 시각 행의 누설 유량·증기 유량·비·압력. P1·P2·P3의 임계값과 조합 순서를 따로 기록. 정상 경보는 개발·평가 분리 |
+| `code/rerun_runner.py` | 하나의 계획(`rerun/rerun_plan.json`)과 episode overlay → 엔진 설정 → 블록별 정상·누설 쌍 운전 → `rerun_outputs/` 파일. 설정값마다 상태(confirmed/documented/assumed/base_config/dev_override/not_used)를 `<episode>.provenance.json`에 남긴다. 누설 진행도 경보·정지는 기록만 하고 명령에 작용하지 않으며 공정 보호만 작동한다. 계획에 기계 판독 형식의 부하 테이프·stream ID·센서표가 있으면 검사 후 적용하고, 없으면 가정 값을 쓰고 provenance에 assumed로 남긴다. 같은 블록의 두 운전은 시간 격자, 부하 명령, 센서 난수 추출 전체가 같은지 확인하고 다르면 멈춘다. `run_manifest.json`에 코드 커밋·작업트리 상태, 엔진·분석 코드 해시, 엔진 파일별 해시, 계획 해시, 재정의 값, 파일 해시를 쓴다. 경보는 운전 중 계산하지 않는다(기록 전용). 보존 디렉터리에는 쓰지 않는다 |
+| `code/followup_analysis.py` | 후속 실험 분석 정의(결함 수정이 아닌 분석 정의 변경). 노출 끝(운전 종료·보호 정지·적용영역 이탈 중 가장 이른 시각)을 먼저 계산해 모든 기록을 자른 뒤 특징 재구성·기준 적합·임계값·정상 경보를 계산한다. 주 지연 = 누설 시작 이후 노출 끝까지의 첫 확정 경보 − 누설 시작. 미래 사건으로 경보를 제외하지 않으며 사건 뒤 경보는 음수 선행시간. 미탐지·보호 정지 중도절단·적용영역 이탈 중도절단을 사유와 함께 기록. 경보 시각 행의 누설 유량·증기 유량·비·압력. P1·P2·P3의 임계값과 조합 순서를 따로 기록. 정상 경보는 개발·평가 분리 |
 | `code/rerun_study.py` | 문서 목록 점검과 실행 가능 판정 분리(재실험 안내 §3) |
 
 개발 운전(설정 재구성, 연구 결과 아님):
 
 ```bash
 python -B code/rerun_runner.py --profile dev --blocks D1,E1 --horizon-s 600 \
-    --onset-s 200 --progression-s 300 --out rerun_outputs/dev/smoke
-python -B code/followup_analysis.py --runs rerun_outputs/dev/smoke --out rerun_outputs/dev/smoke/analysis \
+    --onset-s 200 --progression-s 300 --out rerun_outputs/dev/smoke3
+python -B code/followup_analysis.py --runs rerun_outputs/dev/smoke3 --out rerun_outputs/dev/smoke3/analysis \
     --start-s 120 --window-s 60 --persist-s 60 --renotify-s 180
 ```
 
-4개 운전(각 301행)이 약 58 s에 끝났고, 블록 쌍의 부하 명령이 같았으며 모든 행이 strict 스키마를 통과했다.
-두 누설 운전 모두 500 s에 보호 정지가 일어나 D1은 7개 감시기·정책 모두 `censored_protection_trip`, E1은
-D·P3가 414 s(지연 214 s, 그 시각 누설 0.380 kg/s, 증기 1.284 kg/s, 비 0.296), C·P1·P2가 432 s에 탐지했다.
-F와 S는 보호 정지 전 경보가 없었다. 운전시간, 누설 시점, 창 길이를 모두 줄인 값이므로 이 숫자로 감시기를
-비교하지 않는다. 출력은 `.gitignore`의 `rerun_outputs/`에 있어 커밋하지 않았다.
+2차 개발 운전(`7fde337`, `rerun_outputs/dev/smoke`)의 설명 정정: 두 누설 운전의 500 s 정지는 공정 보호가 아니었다.
+500 s는 누설 시작 200 s + 진행 300 s로 진행도가 1.0이 된 시각이고, 그 행의 `trip_faults`는 `["tube_leak"]`, 압력
+6.995 bar와 수위 0.732 m는 공정 정지 한계 안이었다. 즉 누설 진행도 정지가 명령을 0으로 만들었다. 2차 보고서의
+"보호 정지" 중도절단 결과(D1 전부 `censored_protection_trip` 등)는 이 결함의 산물이므로 쓰지 않는다.
+
+3차 수정 후 같은 명령으로 다시 실행(`rerun_outputs/dev/smoke3`, 2026-12-11): 4개 운전(각 301행)이 약 41 s에 끝났다.
+두 블록 모두 시간 격자·부하 명령·센서 난수 추출 3,611개가 정상·누설 운전에서 같았다. 누설 운전에 정지가 없었고
+진행도 정지는 기록 열에만 1회 남았다. 기본 설정의 공정 경보가 정상·누설 운전 모두 같은 시각에 한 표본씩 있었다
+(D1 218 s, E1 158 s, 명령 상한 0.95 아래). 후속 분석에서 모든 운전의 노출 끝은 운전 종료(600 s)였다. 평가 블록 E1은
+D·P3가 414 s(지연 214 s), C·P1·P2가 432 s(지연 232 s)에 탐지했고 F·S는 미탐지였다. 개발 블록 D1은 S만 570 s에
+탐지했다. 정상 경보는 평가 정상 운전에서 D 2회, C·P1 1회였다. 운전시간, 누설 시점, 창 길이를 모두 줄였고 센서표·부하
+테이프는 가정 값이므로 이 숫자로 감시기를 비교하지 않는다. 출력은 `.gitignore`의 `rerun_outputs/`에 있어 커밋하지 않았다.
 
 ## 6. 실행한 시험과 결과
 
@@ -221,23 +290,26 @@ F와 S는 보호 정지 전 경보가 없었다. 운전시간, 누설 시점, �
 |---|---|---|
 | 핵심 회귀(1차) | `tests/test_fix_candidate_regressions.py tests/test_fix_candidate_transfer.py` | 통과(전체 모음에 포함) |
 | 2차 검토 회귀·strict 통합 | `tests/test_fix_candidate_review2.py` (표본 유지 5, 전환 3, 무효 입력 전환 1, strict 40 s 1) | 10 통과 |
-| 시뮬레이터 전체 | `tests` (기본 `-m "not slow"`) | 192 통과, 2 실패, 2 생략, 1 제외 (628 s) |
-| 로그→후속 분석 | `code/test_followup_analysis.py` (규칙 9, 실제 엔진→파일→분석 2) | 11 통과 |
-| 준비 판정 실패 사례 | `code/test_rerun_plan.py` (기존 3, 실패 사례·완전 합성 계획 통과 12, 비공개 경로 2) | 17 통과 |
+| 3차 검토 회귀(진행도 보호) | `tests/test_fix_candidate_review3.py` (기본값 유지, 진행도 기록 전용, 공정 한계 정지) | 3 통과 |
+| 시뮬레이터 전체 | `tests` (기본 `-m "not slow"`) | 195 통과, 2 실패, 2 생략, 1 제외 (445 s, 3차 수정 후) |
+| 로그→후속 분석 | `code/test_followup_analysis.py` (규칙 9, 실제 엔진→파일→분석 2, 유효 노출 구간 6) | 17 통과 |
+| 준비 판정 실패 사례 | `code/test_rerun_plan.py` (기존 3, 실패 사례·완전 합성 계획 통과 12, 입력 파일·형식 6, 비공개 경로 2) | 23 통과 |
+| 판정 입력 → 실행 설정 | `code/test_rerun_runner.py` (테이프·해시·운전시간·stream ID·센서표 반영 5, 짧은 테이프 운전과 쌍 외생 입력 2, 진행도 보호 해제·공정 한계 2) | 9 통과 |
 | R2 분석 시험 | `code/test_analysis.py` | 9 통과 |
 | 사후 정책 | `code/test_posthoc_policies.py` | 10 통과 |
 | R2 보존 | `code/verify_features.py --archived-tables-only`, `code/reproduce_analysis.py --archived-tables-only` | 둘 다 종료 코드 0 |
 | R2 보존 | `code/posthoc_alarm_policies.py --out <tmp>`와 `results_posthoc_r2/` 비교 | 바이트 단위로 같음 |
 | R2 보존 | `git diff dfa7332 -- results results_archived figures data manuscript_verification` | 변경 없음 |
 | 파일 목록 | 깨끗한 clone에서 `code/dev_checks/build_file_manifest.py --check` | PR 본문에 결과 기록 |
-| 검토 지적 재현 | `code/dev_checks/repro_review_findings.py` (1차 후보와 현재 코드) | §4 표 |
+| 검토 지적 재현 | `code/dev_checks/repro_review_findings.py` (1차 후보와 현재 코드) | §4 표. 3차 수정 뒤 현재 코드 결과가 [repro_review_head.json](repro_review_head.json)과 같음 |
+| 3차 지적 재현 | `code/dev_checks/repro_review3_protection.py`, `repro_review3_interval.py --code <dir>`, `repro_review3_inputs.py --code <dir>` (`7fde337`과 현재 코드) | §4.5 표 |
 | 결함 A–E 재현 | `code/dev_checks/repro_defects_a_to_f.py --src simulator_source/src --json <out>` | 현재 코드 결과가 [repro_fix_candidate.json](repro_fix_candidate.json)과 같음 |
 
 **비회귀와 upstream 실패의 구분.** 전체 모음의 2개 실패(`test_governance_policy_contracts`의
 `scripts/check_dataset_governance.py`, `test_workspace_structure`의 `blueprint.md`)는 공개 스냅샷에서 제외된
 upstream 작업공간 파일 때문이며 기준 `dfa7332`에서도 같은 2개가 실패한다(이전 실행: 151 통과). 생략 2개는
-외부 FMU 시험, 제외 1개는 slow 24 h 게이트다. 통과 수 192는 기존 153과 수정 후보 시험 39개(1차 29, 2차 10)의
-합이다. 1차 후보에서 수정 전·후가 같아야 하는 비회귀 항목(정상 DP 측정, 설정 주기와 호출 주기가 같은 필터
+외부 FMU 시험, 제외 1개는 slow 24 h 게이트다. 통과 수 195는 기존 153과 수정 후보 시험 42개(1차 29, 2차 10, 3차 3)의 합이다. 2개 실패는 이번에 새로 생긴 실패가
+아니라 위 upstream 파일 부재 때문이며, 새 시험의 실패는 없다. 1차 후보에서 수정 전·후가 같아야 하는 비회귀 항목(정상 DP 측정, 설정 주기와 호출 주기가 같은 필터
 등)도 이 모음에 들어 있다.
 
 **기준 코드에서의 증거.** 1차 보고서의 "새 회귀시험이 기준 코드에서 다수 실패"라는 집계는 근거로 쓰지
@@ -325,7 +397,8 @@ cooldown은 검증하지 않았으므로 최초 경보 분석으로 범위를 �
 3. 관측 NPZ 24개와 trace NPZ 24개(`data/episode_metadata.csv` 경로). B의 영향 확인과 원자료 경로
    재분석에 필요하다.
 4. 압력·수위 보호 한계와 부하 테이프(적용 설정).
-5. 센서 채널별 갱신 주기와 급수유량 센서 설정(실행기는 현재 증기유량 센서를 본뜬 값을 가정으로 쓴다).
+5. 센서 채널별 갱신 주기와 급수유량 센서 설정. 계획의 `sensor_table`이 네 제어 채널의 수치 사전이어야 실행 가능하다
+   (지금은 문서명만 있어 실행기는 공개 기본 센서와 증기유량 센서를 본뜬 급수 센서를 가정으로 쓴다).
 
 자료를 받으면 `private_inputs/`에 두고 `rerun_plan.json`에 SHA-256을 기록한 뒤 `rerun_study.py --check`를
 다시 실행한다. 판정이 통과해도 그것은 입력이 완전하고 일관적이라는 뜻이며, 원래 출력과 같다는 뜻은 아니다.

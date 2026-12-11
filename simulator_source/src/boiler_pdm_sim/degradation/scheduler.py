@@ -54,9 +54,19 @@ class FaultState:
 class DegradationScheduler:
     """Apply fault parameter drift and produce PdM labels."""
 
-    def __init__(self, fault_configs: list[dict[str, Any]], rng=None) -> None:
+    def __init__(self, fault_configs: list[dict[str, Any]], rng=None, *, progress_actuation: bool = True) -> None:
         self.fault_configs = list(fault_configs)
         self.rng = rng
+        # progress_actuation=True (default, original behaviour): crossing a
+        # fault's progression alarm/trip threshold puts the plant into the
+        # safety alarm/trip state, which the interlocks act on.
+        # progress_actuation=False (fix candidate, study reruns): the
+        # crossings are recorded only ("<fault>_progress_alarm_t=",
+        # "<fault>_progress_trip_t=", meta/fault_progress_*), and the safety
+        # state comes from process protection alone.
+        self.progress_actuation = bool(progress_actuation)
+        self.progress_alarm_faults: list[str] = []
+        self.progress_trip_faults: list[str] = []
         self._entered: set[str] = set()
         self._threshold_reached: set[str] = set()
         self._trip_reached: set[str] = set()
@@ -216,17 +226,24 @@ class DegradationScheduler:
             if trip_threshold > 0.0 and prev_sev < trip_threshold <= feature_sev and name not in self._trip_reached:
                 self._trip_reached.add(name)
                 self._trip_times[name] = float(t)
-                event_log.append(f"{name}_trip_t={t:.1f}")
+                tag = "trip" if self.progress_actuation else "progress_trip"
+                event_log.append(f"{name}_{tag}_t={t:.1f}")
 
             alarm_threshold = float(cfg.get("alarm_threshold", 0.0))
             if alarm_threshold <= 0.0:
                 alarm_threshold = threshold if threshold > 0.0 else 0.7
             if alarm_threshold > 0.0 and prev_sev < alarm_threshold <= feature_sev and name not in self._alarm_reached:
                 self._alarm_reached.add(name)
-                event_log.append(f"{name}_alarm_t={t:.1f}")
+                tag = "alarm" if self.progress_actuation else "progress_alarm"
+                event_log.append(f"{name}_{tag}_t={t:.1f}")
 
-        alarm_faults = sorted(self._alarm_reached)
-        trip_faults = sorted(self._trip_reached)
+        self.progress_alarm_faults = sorted(self._alarm_reached)
+        self.progress_trip_faults = sorted(self._trip_reached)
+        if self.progress_actuation:
+            alarm_faults = list(self.progress_alarm_faults)
+            trip_faults = list(self.progress_trip_faults)
+        else:
+            alarm_faults, trip_faults = [], []
         safety_state = "trip" if trip_faults else ("alarm" if alarm_faults else "safe")
 
         self.state.latest_events = event_log
@@ -330,6 +347,9 @@ class DegradationScheduler:
             "trip_faults": list(self.state.safety_trip_faults),
             "trip_count": float(len(self.state.safety_trip_faults)),
             "alarm_count": float(len(self.state.safety_alarm_faults)),
+            "fault_progress_alarm_faults": list(self.progress_alarm_faults),
+            "fault_progress_trip_faults": list(self.progress_trip_faults),
+            "fault_progress_actuation": bool(self.progress_actuation),
             "fault_feature_name": str(feature_name),
             "fault_feature_value": float(dominant_feature_value),
             "fault_feature_reference": float(dominant_feature_reference),

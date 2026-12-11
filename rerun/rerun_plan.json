@@ -209,24 +209,25 @@
       "value": null,
       "status": "missing",
       "source": "",
-      "note": "load, sensor and fault stream IDs are in the primary block_design.json, which is not in this repository"
+      "note": "load, sensor and fault stream IDs are in the primary block_design.json, which is not in this repository. Executable form: {block: {load: int, sensor: int, fault: int}} (numpy default_rng seeds). load -> scenario seed when no tape is given, sensor -> sim.sensor_seed, fault recorded only. Whether these equal the original generator states is not checked."
     },
     "load_realization": {
       "value": null,
       "status": "missing",
       "source": "",
-      "note": "physical-time steam-valve command tape around the base command"
+      "note": "physical-time steam-valve command tape around the base command. Executable form: {block: {path, sha256 (64 hex), time_column, value_column, interpolation: previous|linear}}; CSV from 0 s to at least horizon_s, strictly increasing, values in [0, 1]. The runner applies it as scenario.type tape (code/rerun_runner.py)."
     },
     "study_engine_patches": {
       "value": null,
       "status": "missing",
       "source": "",
-      "note": "the original runs used the study source_copy, not this public snapshot"
+      "note": "the original runs used the study source_copy, not this public snapshot. Executable form: [{path, sha256, target}] where target is a file under simulator_source/src; a recovered file must be byte-identical to the candidate target, a differing file is reported and never copied in automatically."
     },
     "sensor_table": {
       "value": "Supplement Table S2 noise/lag/dropout/range values",
       "status": "documented",
-      "source": "Supplement R2 Table S2"
+      "source": "Supplement R2 Table S2",
+      "note": "the text value names the Supplement table and is not machine-readable, so the executable check fails and dev runs keep the public base sensor configuration plus an assumed feedwater sensor. Executable form: {channel: {tau_s, noise_std, dropout_p, range_min, range_max, ...}} for drum_level, drum_pressure, steam_flow, feedwater_flow."
     },
     "degradation_event": {
       "value": {

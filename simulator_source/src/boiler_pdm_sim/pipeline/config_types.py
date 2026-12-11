@@ -46,6 +46,9 @@ class SimSettings:
     controller_dt_s: float
     sensor_dt_s: float
     logger_dt_s: float
+    # fix candidate (additive): optional seed of a separate sensor random
+    # stream; None keeps the original behaviour (sensors share sim.seed).
+    sensor_seed: int | None = None
 
     @property
     def horizon_steps(self) -> int:
@@ -241,6 +244,7 @@ class RuntimeConfig:
             controller_dt_s=_as_float(timebase.get("controller_dt_s", sim.get("controller_dt_s", sim_dt)), sim_dt),
             sensor_dt_s=_as_float(timebase.get("sensor_dt_s", sim.get("sensor_dt_s", sim_dt)), sim_dt),
             logger_dt_s=_as_float(timebase.get("logger_dt_s", sim.get("logger_dt_s", sim_dt)), sim_dt),
+            sensor_seed=(None if sim.get("sensor_seed") is None else _as_int(sim.get("sensor_seed"), 0)),
         )
         boiler_settings = BoilerSettings(raw=boiler)
         sensor_settings = SensorSettings(raw=sensors)

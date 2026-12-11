@@ -97,7 +97,7 @@ class SyntheticRules(unittest.TestCase):
 
     def test_future_event_does_not_limit_first_alarm(self) -> None:
         # R2 path counted alarms only before the event; here the alarm after the event is kept
-        o = _outcome(alarms=[3500.0], event_start_s=1800.0)
+        o = _outcome(alarms=[3500.0], event_start_s=1800.0, event_confirm_s=1920.0)
         self.assertEqual(o["status"], "detected")
         self.assertEqual(o["lead_s"], -1700.0)
 
@@ -108,6 +108,146 @@ class SyntheticRules(unittest.TestCase):
         s = [r for r in fa.summarise(rows) if r["detector_or_policy"] == "F"][0]
         self.assertEqual((s["n_blocks"], s["n_detected"], s["n_not_detected"], s["n_censored_protection_trip"]), (3, 1, 1, 1))
         self.assertEqual(s["delay_median_s_detected_only"], 600.0)
+
+
+# --- effective interval (third review, item 2) --------------------------------
+
+def _syn_log(seed: int, *, t_end: float = 1200.0, trip_at: float | None = None, dom_at: float | None = None,
+             leak_from: float | None = None, event_from: float | None = None) -> dict[str, np.ndarray]:
+    rng = np.random.default_rng(seed)
+    t = np.arange(0.0, t_end + 1e-9, 2.0)
+    n = len(t)
+    q_s = 1.3 + 0.05 * np.sin(t / 37.0) + 0.002 * rng.standard_normal(n)
+    q_f = q_s + 0.003 * rng.standard_normal(n)
+    fw = 0.5 + 0.2 * (q_s - 1.3) + 0.002 * rng.standard_normal(n)
+    lvl = 0.85 + 0.002 * rng.standard_normal(n)
+    p = 7.0 + 0.005 * rng.standard_normal(n)
+    if leak_from is not None:
+        k = t >= leak_from
+        q_f = np.where(k, q_f + 0.2, q_f)
+        fw = np.where(k, fw + 0.1, fw)
+    if event_from is not None:
+        k = t >= event_from
+        fw = np.where(k, 1.0, fw)
+        lvl = np.where(k, 0.70, lvl)
+    state = np.array(["safe"] * n, dtype=object)
+    if trip_at is not None:
+        state[t >= trip_at] = "trip"
+    feas = np.ones(n)
+    if dom_at is not None:
+        feas[t >= dom_at] = 0.0
+    on = np.ones(n)
+    log = {"time": t, "meta/fw_cmd": fw, "meta/q_bd": np.zeros(n), "label/safety_state": state,
+           "truth/state_feasible": feas, "truth/drum_level": lvl, "truth/drum_pressure": p,
+           "truth/steam_flow": q_s, "truth/m_leak": np.where(t >= (leak_from or 1e9), 0.2, 0.0)}
+    for ch, v in (("drum_pressure", p), ("drum_level", lvl), ("feedwater_flow", q_f), ("steam_flow", q_s)):
+        log[f"meta/obs_held_{ch}"] = v
+        log[f"meta/obs_available_{ch}"] = on
+    return log
+
+
+def _after(log: dict[str, np.ndarray], t0: float, *, fw_shift: float = 0.0, level_shift: float = 0.0) -> dict[str, np.ndarray]:
+    out = {k: (v.copy() if isinstance(v, np.ndarray) else v) for k, v in log.items()}
+    k = out["time"] >= t0
+    out["meta/fw_cmd"] = np.where(k, out["meta/fw_cmd"] + fw_shift, out["meta/fw_cmd"])
+    for key in ("meta/obs_held_drum_level", "truth/drum_level"):
+        out[key] = np.where(k, out[key] + level_shift, out[key])
+    return out
+
+
+EPS = {"D1_normal": {"block": "D1", "split": "development", "condition": "normal", "onset_s": None},
+       "D2_normal": {"block": "D2", "split": "development", "condition": "normal", "onset_s": None},
+       "E1_normal": {"block": "E1", "split": "evaluation", "condition": "normal", "onset_s": None},
+       "E1_tube_leak": {"block": "E1", "split": "evaluation", "condition": "tube_leak", "onset_s": 150.0}}
+KW = dict(start_s=60.0, window_s=20.0, persist_s=10.0, cooldown_s=100.0)
+
+
+def _logs(**over):
+    logs = {"D1_normal": _syn_log(1, dom_at=200.0), "D2_normal": _syn_log(2),
+            "E1_normal": _syn_log(3), "E1_tube_leak": _syn_log(4, leak_from=150.0, dom_at=280.0)}
+    logs.update(over)
+    return logs
+
+
+class EffectiveInterval(unittest.TestCase):
+    def test_data_after_dev_domain_exit_does_not_change_fit_or_thresholds(self) -> None:
+        # counterexample A: dev normal leaves the domain at 200 s; commands change only after 400 s
+        base = fa.analyse_logs(_logs(), EPS, **KW)
+        logs = _logs()
+        logs["D1_normal"] = _after(logs["D1_normal"], 400.0, fw_shift=0.3)
+        moved = fa.analyse_logs(logs, EPS, **KW)
+        self.assertEqual(base["definitions"]["fit_params"], moved["definitions"]["fit_params"])
+        self.assertEqual(base["definitions"]["thresholds"], moved["definitions"]["thresholds"])
+        self.assertEqual(base["blocks"], moved["blocks"])
+        self.assertEqual(base["normals"], moved["normals"])
+        d1 = base["definitions"]["effective_interval"]["per_episode"]["D1_normal"]
+        self.assertEqual((d1["exposure_end_s"], d1["exposure_end_reason"], d1["n_rows_kept"]), (200.0, "domain_exit", 100))
+
+    def test_invariance_to_any_data_after_every_boundary(self) -> None:
+        base = fa.analyse_logs(_logs(E1_normal=_syn_log(3, trip_at=500.0)), EPS, **KW)
+        logs = _logs(E1_normal=_syn_log(3, trip_at=500.0))
+        logs["D1_normal"] = _after(logs["D1_normal"], 200.0, fw_shift=0.5, level_shift=-0.2)
+        logs["E1_normal"] = _after(logs["E1_normal"], 500.0, fw_shift=0.5, level_shift=-0.2)
+        logs["E1_tube_leak"] = _after(logs["E1_tube_leak"], 280.0, fw_shift=0.5, level_shift=-0.2)
+        moved = fa.analyse_logs(logs, EPS, **KW)
+        for key in ("fit_params", "thresholds", "fit_sample_n", "state_fit_sample_n"):
+            self.assertEqual(base["definitions"][key], moved["definitions"][key])
+        self.assertEqual(base["blocks"], moved["blocks"])
+        self.assertEqual(base["normals"], moved["normals"])
+
+    def test_normal_run_exposure_and_alarms_stop_at_trip(self) -> None:
+        # counterexample B: monitoring from 60 s, trip at 200 s, log to 1200 s; state jumps after the trip
+        trip = _after(_syn_log(3, trip_at=200.0), 200.0, level_shift=-0.3)
+        res = fa.analyse_logs(_logs(E1_normal=trip), EPS, **KW)
+        rows = {r["detector_or_policy"]: r for r in res["normals"] if r["episode"] == "E1_normal"}
+        self.assertEqual(rows["S"]["monitoring_exposure_s"], 140.0)
+        self.assertEqual(rows["S"]["exposure_end_reason"], "protection_trip")
+        same = fa.analyse_logs(_logs(E1_normal=_syn_log(3, trip_at=200.0)), EPS, **KW)
+        rows_same = {r["detector_or_policy"]: r for r in same["normals"] if r["episode"] == "E1_normal"}
+        self.assertEqual(rows["S"]["alarm_count"], rows_same["S"]["alarm_count"])  # the jump after the trip is not counted
+        full = fa.analyse_logs(_logs(E1_normal=_after(_syn_log(3), 200.0, level_shift=-0.3)), EPS, **KW)
+        rows_full = {r["detector_or_policy"]: r for r in full["normals"] if r["episode"] == "E1_normal"}
+        self.assertGreater(rows_full["S"]["alarm_count"], rows["S"]["alarm_count"])  # the same jump without a trip alarms
+        self.assertEqual(rows_full["S"]["monitoring_exposure_s"], 1140.0)
+
+    def test_event_outside_interval_gives_no_lead_but_delay_stays(self) -> None:
+        # counterexample C: alarm 204 s, domain exit 280 s, event 300 s / confirmed 420 s
+        o = _outcome(alarms=[204.0], onset_s=150.0, start_s=60.0, run_end_s=1200.0, domain_exit_s=280.0,
+                     event_start_s=300.0, event_confirm_s=420.0)
+        self.assertEqual((o["status"], o["delay_s"]), ("detected", 54.0))
+        self.assertEqual(o["event_status"], "event_not_observed")
+        self.assertIsNone(o["lead_s"])
+        o = _outcome(alarms=[204.0], onset_s=150.0, start_s=60.0, run_end_s=1200.0, domain_exit_s=280.0,
+                     event_start_s=250.0, event_confirm_s=370.0)
+        self.assertEqual(o["event_status"], "event_unconfirmed_at_exposure_end")
+        self.assertIsNone(o["lead_s"])
+        self.assertEqual(o["delay_s"], 54.0)
+        leak = _syn_log(4, leak_from=150.0, dom_at=280.0, event_from=250.0)
+        res = fa.analyse_logs(_logs(E1_tube_leak=leak), EPS, **KW)
+        for r in res["blocks"]:
+            self.assertEqual(r["event_status"], "event_unconfirmed_at_exposure_end")
+            self.assertIsNone(r["lead_s"])
+            self.assertLessEqual(r["exposure_end_s"], 280.0)
+        leak = _syn_log(4, leak_from=150.0, event_from=170.0)
+        res = fa.analyse_logs(_logs(E1_tube_leak=leak), EPS, **KW)
+        f = [r for r in res["blocks"] if r["detector_or_policy"] == "F"][0]
+        self.assertEqual((f["event_status"], f["event_start_s"], f["event_confirm_s"]), ("event_observed", 170.0, 290.0))
+        if f["status"] == "detected":
+            self.assertEqual(f["lead_s"], 170.0 - f["first_alarm_s"])
+
+    def test_boundary_row_rule(self) -> None:
+        o = _outcome(alarms=[2500.0], trip_s=2500.0)
+        self.assertEqual(o["status"], "censored_protection_trip")
+        o = _outcome(alarms=[3600.0])
+        self.assertEqual((o["status"], o["first_alarm_s"]), ("detected", 3600.0))
+        o = _outcome(alarms=[1300.0, 2400.0], onset_s=2450.0, trip_s=2400.0)
+        self.assertEqual(o["pre_onset_alarms"], 1)
+
+    def test_insufficient_development_data_stops(self) -> None:
+        with self.assertRaises(fa.InsufficientDevelopmentData):
+            fa.analyse_logs(_logs(D1_normal=_syn_log(1, trip_at=50.0)), EPS, **KW)
+        with self.assertRaises(fa.InsufficientDevelopmentData):
+            fa.analyse_logs(_logs(D1_normal=_syn_log(1, dom_at=76.0)), EPS, **KW)  # 8 monitored rows
 
 
 def _engine_available() -> bool:
