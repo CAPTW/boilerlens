@@ -2,7 +2,7 @@
 
 [Home](../README.md) · [Quick start](../REPRODUCIBILITY.md) · [Documentation](../docs/README.md)
 
-These scripts verify and reanalyse stored boiler trajectories. They do not run a new boiler simulation.
+These scripts verify and reanalyse stored boiler trajectories. They do not run a new boiler simulation. On the fix-candidate branch, `reproduce_analysis.py` refuses to replace the model drum level with the observed level unless `--event-level-source obs` is given, and then reports the run as an analysis-definition change.
 
 ## Script guide
 
@@ -13,6 +13,9 @@ These scripts verify and reanalyse stored boiler trajectories. They do not run a
 | [verify_features.py](verify_features.py) | Check reconstructed features, fitted parameters and reference traces | `feature_verification_report.json` |
 | [reproduce_analysis.py](reproduce_analysis.py) | Recompute detector results and compare keyed tables | `reproduction_comparison_report.json` |
 | [make_figures_r2.py](make_figures_r2.py) | Generate or assemble Figures 1–7 | `figure_generation_manifest.json` |
+| [posthoc_alarm_policies.py](posthoc_alarm_policies.py) · [test_posthoc_policies.py](test_posthoc_policies.py) | Post-hoc policy analysis of existing records: three alarm-combination policies from the preserved tables | [results_posthoc_r2/](../results_posthoc_r2/README.md) |
+| [rerun_study.py](rerun_study.py) · [test_rerun_plan.py](test_rerun_plan.py) | Rerun readiness check and per-episode settings overlays (fix candidate; runs no simulation) | readiness report, `rerun_overlays/` |
+| [dev_checks/repro_defects_a_to_f.py](dev_checks/repro_defects_a_to_f.py) | Development reproduction of simulator defects A–E against a given source tree | [docs/fix_candidate/](../docs/fix_candidate/CHANGE_IMPACT_REPORT_KO.md) |
 
 Use the [reproduction guide](../docs/REPRODUCTION_GUIDE.md) for installation, commands, output interpretation and recorded test results.
 
@@ -36,7 +39,7 @@ Figure 4 is rendered from an episode-results CSV in both modes. The other six fi
 
 ## Test and comparison boundaries
 
-The eight unit tests use isolated fixtures. With `iapws` installed, the forced-fallback test checks **132 passing and 12 failing arrays out of 144**, causing the overall synthetic comparison to fail as expected. Without `iapws`, that IF97-versus-fallback branch is skipped.
+The unit tests in `test_analysis.py` (eight in the frozen release; nine on the fix-candidate branch, adding the event-definition check) use isolated fixtures. With `iapws` installed, the forced-fallback test checks **132 passing and 12 failing arrays out of 144**, causing the overall synthetic comparison to fail as expected. Without `iapws`, that IF97-versus-fallback branch is skipped.
 
 CSV comparisons use defined keys, numeric tolerances and explicit allowances for provenance text or display rounding. A successful comparison does not mean byte-identical files. Likewise, successful figure generation under approximate density does not establish numerical agreement with IF97.
 

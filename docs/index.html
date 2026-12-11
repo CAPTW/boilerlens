@@ -5,11 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#172e38">
   <title>BoilerLens — Feedwater-demand residuals for early tube-leak warning</title>
-  <meta name="description" content="A research companion on feedwater-demand residuals for early tube-leak warning in a closed-loop auxiliary-boiler simulation. Explore the study, preserved R2 results, and reproduction workflows.">
+  <meta name="description" content="A research companion comparing state-deviation, flow-residual and feedwater-command-residual alarm configurations in a closed-loop auxiliary-boiler simulation, and how thresholds and persistence set alarm confirmation time.">
   <link rel="canonical" href="https://captw.github.io/boilerlens/">
   <meta property="og:type" content="website">
   <meta property="og:title" content="BoilerLens — See what control can conceal">
-  <meta property="og:description" content="Feedwater-demand residuals for early tube-leak warning. A research companion with preserved results, source provenance, and two verification workflows.">
+  <meta property="og:description" content="Comparing alarm configurations in a closed-loop boiler simulation. Preserved R2 results, a post-hoc policy analysis, and a fix candidate prepared for a rerun.">
   <meta property="og:url" content="https://captw.github.io/boilerlens/">
   <link rel="icon" href="assets/boilerlens-mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="assets/style.css">
@@ -46,7 +46,7 @@
       <div class="hero-copy">
         <p class="eyebrow"><span class="status-dot"></span> A research companion</p>
         <h1 id="hero-title">See what control<br><em>can conceal.</em></h1>
-        <p class="hero-description">Reading the effort behind regulation. Exploring feedwater-demand residuals for early tube-leak warning in a closed-loop auxiliary-boiler simulation.</p>
+        <p class="hero-description">In a closed-loop marine auxiliary-boiler simulation, how do alarms built on state deviation, flow residual and feedwater-command residual compare, and how do thresholds and persistence conditions change when an alarm is confirmed?</p>
         <div class="hero-actions">
           <a class="button button-dark" href="#findings">Explore the findings <svg class="icon" aria-hidden="true"><use href="#icon-arrow"/></svg></a>
           <a class="text-link" href="https://github.com/CAPTW/boilerlens">View the repository <svg class="icon" aria-hidden="true"><use href="#icon-external"/></svg></a>
@@ -64,14 +64,14 @@
       <div><strong>24</strong><span>deterministic episodes</span></div>
       <div><strong>6<span class="stat-unit">h</span></strong><span>per episode</span></div>
       <div><strong>12</strong><span>normal–leak pairs</span></div>
-      <div><strong>4</strong><span>warning methods</span></div>
+      <div><strong>4</strong><span>alarm configurations</span></div>
     </div>
 
     <section id="study" class="section container study-section" aria-labelledby="study-title">
       <div class="section-label"><span>01</span> The study</div>
       <div class="section-heading">
         <h2 id="study-title">Look beyond the<br>regulated state.</h2>
-        <p>Closed-loop control can compensate for a developing leak. This study asks whether feedwater demand gives an earlier warning than the specified pressure-and-level detector.</p>
+        <p>Closed-loop control can compensate for a developing tube leak, so pressure and level may move little while the controller works harder. The study compares four alarm configurations on paired normal and leak runs, each 6 h at a 2 s step with the controller fed by observed signals.</p>
       </div>
       <div class="manuscript-line">
         <span class="small-label">ASSOCIATED MANUSCRIPT</span>
@@ -81,7 +81,7 @@
       <div class="study-design">
         <div class="study-design-intro">
           <h3>One paired design.<br>Two distinct roles.</h3>
-          <p>Each block pairs a normal episode with a tube-leak episode. The development-normal episodes supply fitted references and thresholds; evaluation blocks provide the reported comparison.</p>
+          <p>Each block pairs a normal and a tube-leak episode with the same seed and inputs. Development-normal runs alone supply references and thresholds; the eight evaluation blocks give the comparison. Blocks run at a base steam-valve command of 0.55 or 0.50, a valve command rather than a share of rated load.</p>
           <a class="text-link" href="https://github.com/CAPTW/boilerlens/blob/main/data/block_design.json">Inspect the block design <svg class="icon" aria-hidden="true"><use href="#icon-external"/></svg></a>
         </div>
         <div class="block-design" aria-label="Four development blocks D1 to D4, and eight evaluation blocks E1 to E8. Each block includes one normal and one tube-leak episode.">
@@ -96,47 +96,47 @@
         </div>
       </div>
       <div class="methods" aria-label="Four methods compared">
-        <article><span class="method-number">01 / STATE</span><h3>State-only</h3><p>Smoothed pressure and drum-level deviations.</p><code>B0_state</code></article>
-        <article><span class="method-number">02 / FLOW</span><h3>Flow-only</h3><p>A residual from flow imbalance and an estimated inventory change.</p><code>Flow_only</code></article>
-        <article class="method-emphasis"><span class="method-number">03 / DEMAND</span><h3>Demand-only</h3><p>The feedwater-command residual against its fitted reference.</p><code>Command_only</code></article>
+        <article><span class="method-number">01 / STATE</span><h3>State deviation</h3><p>Pressure and drum-level deviations, two-sided 120 s EWMA.</p><code>B0_state</code></article>
+        <article><span class="method-number">02 / FLOW</span><h3>Flow residual</h3><p>Flow imbalance less estimated inventory change, 600 s mean.</p><code>Flow_only</code></article>
+        <article class="method-emphasis"><span class="method-number">03 / DEMAND</span><h3>Command residual</h3><p>600 s mean feedwater command against its fitted normal reference.</p><code>Command_only</code></article>
         <article><span class="method-number">04 / COMBINED</span><h3>Combined</h3><p>The maximum of the flow and demand scores.</p><code>B1_combined</code></article>
       </div>
-      <p class="source-note">Detector definitions: <a href="https://github.com/CAPTW/boilerlens/blob/main/code/_common.py">shared analysis implementation</a>. Models and thresholds use the development-normal data.</p>
+      <p class="source-note">Every configuration confirms an alarm after 600 s persistence and then waits 1,800 s before re-notifying. Detector definitions: <a href="https://github.com/CAPTW/boilerlens/blob/main/code/_common.py">shared analysis implementation</a>.</p>
     </section>
 
     <section id="findings" class="findings-section" aria-labelledby="findings-title">
       <div class="container">
-        <div class="section-label"><span>02</span> Preserved R2 findings</div>
-        <div class="section-heading findings-heading"><h2 id="findings-title">The signal in<br>control effort.</h2><p>Demand-only and combined detection show the same median warning lead in this evaluation. The episode-level results reveal where they differ.</p></div>
+        <div class="section-label"><span>02</span> Preserved R2 results (보존된 R2 결과)</div>
+        <div class="section-heading findings-heading"><h2 id="findings-title">The signal in<br>control effort.</h2><p>The primary metric is detection delay over all eight evaluation leak blocks. Same-block alarm times and alarms in normal runs come with it; lead before functional degradation is auxiliary. These are frozen R2 values, not rerun with the fix candidate.</p></div>
         <div class="results-layout">
           <div class="result-highlight">
-            <p class="small-label">DEMAND-ONLY &amp; COMBINED</p>
-            <p class="result-big">59.0<span>min</span></p>
-            <p class="result-description">Median strict lead before the primary functional event.</p>
-            <p class="result-scope">7 observed events in 8 evaluation leak episodes. E5 is censored at the six-hour horizon.</p>
+            <p class="small-label">COMMAND RESIDUAL &amp; COMBINED</p>
+            <p class="result-big">75.9<span>min</span></p>
+            <p class="result-description">Median detection delay from leak onset to the confirmed alarm.</p>
+            <p class="result-scope">All 8 evaluation leak blocks. State deviation 127.3 min, flow residual 86.4 min. Median lead before the functional-degradation interval (auxiliary): 59.0 min over 7 observed events.</p>
             <a class="text-link" href="https://github.com/CAPTW/boilerlens/blob/main/results/summary.csv">Read the source table <svg class="icon" aria-hidden="true"><use href="#icon-external"/></svg></a>
           </div>
           <div class="results-chart">
             <div class="chart-switch" role="group" aria-label="Result metric">
-              <button type="button" class="is-active" aria-pressed="true" data-metric="lead">Warning lead</button>
-              <button type="button" aria-pressed="false" data-metric="delay">Detection delay</button>
+              <button type="button" class="is-active" aria-pressed="true" data-metric="delay">Detection delay</button>
+              <button type="button" aria-pressed="false" data-metric="lead">Lead (auxiliary)</button>
             </div>
-            <div class="chart-caption"><h3 id="chart-title">Median strict lead</h3><span id="chart-direction">Longer is earlier warning</span></div>
-            <div class="bar-chart" role="img" aria-label="Median strict lead in minutes: state-only 34.7, flow-only 48.9, demand-only 59.0, combined 59.0. Seven observed functional events." id="result-chart">
-              <div class="bar-row"><span class="bar-label">State-only</span><div class="bar-track"><div class="bar-fill bar-state" style="--bar-width:49.619047619%"></div></div><span class="bar-value">34.7</span></div>
-              <div class="bar-row"><span class="bar-label">Flow-only</span><div class="bar-track"><div class="bar-fill bar-flow" style="--bar-width:69.857142857%"></div></div><span class="bar-value">48.9</span></div>
-              <div class="bar-row"><span class="bar-label">Demand-only</span><div class="bar-track"><div class="bar-fill bar-demand" style="--bar-width:84.333333333%"></div></div><span class="bar-value">59.0</span></div>
-              <div class="bar-row"><span class="bar-label">Combined</span><div class="bar-track"><div class="bar-fill bar-combined" style="--bar-width:84.333333333%"></div></div><span class="bar-value">59.0</span></div>
-              <div class="chart-axis" aria-hidden="true"><span>0</span><span id="chart-midpoint">35</span><span id="chart-maximum">70 min</span></div>
+            <div class="chart-caption"><h3 id="chart-title">Median post-onset delay</h3><span id="chart-direction">Shorter is earlier detection</span></div>
+            <div class="bar-chart" role="img" aria-label="Median post-onset delay in minutes: state-only 127.3, flow-only 86.4, demand-only 75.9, combined 75.9. All eight evaluation leak episodes." id="result-chart">
+              <div class="bar-row"><span class="bar-label">State</span><div class="bar-track"><div class="bar-fill bar-state" style="--bar-width:90.904761905%"></div></div><span class="bar-value">127.3</span></div>
+              <div class="bar-row"><span class="bar-label">Flow</span><div class="bar-track"><div class="bar-fill bar-flow" style="--bar-width:61.726190476%"></div></div><span class="bar-value">86.4</span></div>
+              <div class="bar-row"><span class="bar-label">Command</span><div class="bar-track"><div class="bar-fill bar-demand" style="--bar-width:54.238095238%"></div></div><span class="bar-value">75.9</span></div>
+              <div class="bar-row"><span class="bar-label">Combined</span><div class="bar-track"><div class="bar-fill bar-combined" style="--bar-width:54.238095238%"></div></div><span class="bar-value">75.9</span></div>
+              <div class="chart-axis" aria-hidden="true"><span>0</span><span id="chart-midpoint">70</span><span id="chart-maximum">140 min</span></div>
             </div>
-            <p id="chart-scope" class="chart-scope" aria-live="polite">Seven observed functional events; primary level criterion: 0.75 m.</p>
+            <p id="chart-scope" class="chart-scope" aria-live="polite">All eight evaluation leak episodes; measured from leak onset to confirmed alarm.</p>
           </div>
         </div>
-        <div class="endpoint-note"><span class="note-index">READING THE METRIC</span><p>The functional event requires applied feedwater command ≥0.95 and plant-truth drum level ≤0.75 m for 120 s. Strict lead ends at the <strong>start</strong> of that later-confirmed interval. It is not time to rupture or trip. Detector alarms require 600 s persistence. <a href="https://github.com/CAPTW/boilerlens/blob/main/code/_common.py">Definitions</a></p></div>
+        <div class="endpoint-note"><span class="note-index">READING THE METRICS</span><p>Delay runs from leak onset to the first confirmed alarm. The auxiliary lead uses a functional-degradation interval: applied feedwater command ≥0.95 and model drum level ≤0.75 m for 120 s. Lead ends at the <strong>start</strong> of that interval; “early” means before it, not before rupture or trip. <a href="https://github.com/CAPTW/boilerlens/blob/main/code/_common.py">Definitions</a></p></div>
         <div class="finding-notes">
-          <article><span>01</span><h3>Similar, not identical</h3><p>Demand-only and combined first alarms coincide in 7 of 8 leak episodes. Combined is 8 s earlier in E6.</p></article>
-          <article><span>02</span><h3>The comparison has exceptions</h3><p>Separately calibrated flow-only detection alarms earlier than demand-only in E5 and E6.</p></article>
-          <article><span>03</span><h3>A bounded normal sample</h3><p>Flow, demand, and combined record no alarms in 8 evaluation normal episodes: 45.33 h of monitoring per method. State-only records one alarm.</p></article>
+          <article><span>01</span><h3>Similar, not identical</h3><p>Command-residual and combined first alarms coincide in 7 of 8 leak blocks. Combined is 8 s earlier in E6.</p></article>
+          <article><span>02</span><h3>Conditions matter</h3><p>Flow residual alarms earlier than command residual in E5 and E6. Delays are longer at base command 0.50 than at 0.55; the 0.50 blocks also have slower leak progression.</p></article>
+          <article><span>03</span><h3>A bounded normal sample</h3><p>Flow, command and combined record no alarms in 8 evaluation normal episodes (45.33 h each); state records one. This small sample does not set a false-alarm rate.</p></article>
         </div>
         <details class="result-details">
           <summary>View all four methods and both timing metrics <span aria-hidden="true">+</span></summary>
@@ -144,6 +144,11 @@
           <p>All four methods produce a confirmed post-onset alarm in all eight evaluation leak episodes. Delay is measured from leak onset to that alarm. Lead excludes E5 because its primary functional event is not observed.</p>
         </details>
         <p class="source-note">Sources: <a href="https://github.com/CAPTW/boilerlens/blob/main/results/summary.csv">summary.csv</a> · <a href="https://github.com/CAPTW/boilerlens/blob/main/results/episode_results.csv">episode_results.csv</a> · <a href="https://github.com/CAPTW/boilerlens/blob/main/results/cutoff_leads_summary.csv">cutoff sensitivity</a>. This is a deterministic simulation study. The endpoint includes feedwater command, so the comparison depends on the chosen event definition; it does not establish field performance.</p>
+        <div class="finding-notes status-notes" aria-label="Status of the material">
+          <article><span>R2</span><h3>Preserved R2 results</h3><p>The values above, from the frozen release <a href="https://github.com/CAPTW/boilerlens/releases/tag/v1.0.6-pub053-r2">v1.0.6-pub053-r2</a>. Unchanged on every later branch.</p></article>
+          <article><span>POST-HOC</span><h3>Post-hoc policy analysis of existing records</h3><p>Recomputed from the preserved tables: per-component thresholds with OR alarm 382 s (E5) and 690 s (E6) earlier; the median delay stays 75.9 min. <a href="https://github.com/CAPTW/boilerlens/blob/main/results_posthoc_r2/README.md">Policy tables</a></p></article>
+          <article><span>CANDIDATE</span><h3>Fix candidate before rerun</h3><p>Controller, sensor and event-definition fixes with regression tests. Effect on the original study not yet confirmed; no post-fix results are published. <a href="https://github.com/CAPTW/boilerlens/blob/main/docs/fix_candidate/CHANGE_IMPACT_REPORT_KO.md">Change report</a></p></article>
+        </div>
       </div>
     </section>
 
@@ -168,7 +173,7 @@ python -B code/reproduce_analysis.py --out results_raw
 python -B code/make_figures_r2.py --results results_raw --out figures_raw</code></pre><div class="code-footnote">Outputs: <code>results_raw/</code> and <code>figures_raw/</code></div></div>
       </div>
       <div class="reproduction-notes"><p><strong>Read the reports.</strong> Use the pinned dependencies, including <code>iapws==1.5.5</code>. Missing raw files require the explicit archive flags. A complete 48-file set selects raw reconstruction even when those flags are present.</p><a class="text-link" href="https://github.com/CAPTW/boilerlens/blob/main/docs/REPRODUCTION_GUIDE.md">Commands, reports &amp; exit codes <svg class="icon" aria-hidden="true"><use href="#icon-external"/></svg></a></div>
-      <div class="scope-note"><h3>A source snapshot with a defined scope.</h3><p>The included simulator is a public base snapshot. The original study used a separately patched source tree and applied settings. Regenerating the original simulation requires that external study archive. <a href="https://github.com/CAPTW/boilerlens/blob/main/docs/SOURCE_PROVENANCE.md">Source provenance</a></p></div>
+      <div class="scope-note"><h3>A simulator with a defined scope.</h3><p>The released simulator is a public base snapshot; the fix-candidate branch carries a modified runtime. The original study used a separately patched source tree and applied settings, which are external inputs. A full rerun is prepared but not ready until those inputs are recovered. <a href="https://github.com/CAPTW/boilerlens/blob/main/docs/SOURCE_PROVENANCE.md">Source provenance</a> · <a href="https://github.com/CAPTW/boilerlens/blob/main/rerun/RERUN_GUIDE_KO.md">Rerun guide</a></p></div>
     </section>
 
     <section id="resources" class="resource-section" aria-labelledby="resources-title">
@@ -189,7 +194,7 @@ python -B code/make_figures_r2.py --results results_raw --out figures_raw</code>
 
     <section id="cite" class="section container citation-section" aria-labelledby="cite-title">
       <div class="section-label"><span>05</span> Citation &amp; responsibility</div>
-      <div class="citation-layout"><div><h2 id="cite-title">Build on the work.<br>Keep the context.</h2><p>Use the repository’s citation metadata for software and manuscript attribution. Cite the frozen research release when referring to its results.</p><div class="citation-actions"><a class="button button-dark" href="https://github.com/CAPTW/boilerlens/blob/main/CITATION.cff">Citation metadata <svg class="icon" aria-hidden="true"><use href="#icon-external"/></svg></a><a class="text-link" href="https://github.com/CAPTW/boilerlens/releases/tag/v1.0.6-pub053-r2">Frozen research release <svg class="icon" aria-hidden="true"><use href="#icon-external"/></svg></a></div><p class="citation-status">Research companion. No journal acceptance or publication DOI is asserted.</p></div><div class="responsibility"><h3>AI assistance, author responsibility</h3><p>OpenAI Codex was the principal AI coding assistant for the boiler simulator and <code>ab4</code> physical model. Google Antigravity assisted manuscript and companion preparation. The authors specified and reviewed the work and retain responsibility for its scientific claims.</p><a class="text-link" href="https://github.com/CAPTW/boilerlens/blob/main/docs/AI_USAGE_AUDIT.md">Read the AI usage statement <svg class="icon" aria-hidden="true"><use href="#icon-external"/></svg></a><p class="reuse-note">Source code: <a href="https://github.com/CAPTW/boilerlens/blob/main/LICENSE">MIT license</a>. See <a href="https://github.com/CAPTW/boilerlens/blob/main/THIRD_PARTY_NOTICES.md">reuse and third-party terms</a> for data, figures, and dependencies.</p></div></div>
+      <div class="citation-layout"><div><h2 id="cite-title">Build on the work.<br>Keep the context.</h2><p>Use the repository’s citation metadata for software and manuscript attribution. Cite the frozen research release when referring to its results.</p><div class="citation-actions"><a class="button button-dark" href="https://github.com/CAPTW/boilerlens/blob/main/CITATION.cff">Citation metadata <svg class="icon" aria-hidden="true"><use href="#icon-external"/></svg></a><a class="text-link" href="https://github.com/CAPTW/boilerlens/releases/tag/v1.0.6-pub053-r2">Frozen research release <svg class="icon" aria-hidden="true"><use href="#icon-external"/></svg></a></div><p class="citation-status">Research companion. No journal acceptance or publication DOI is asserted.</p></div><div class="responsibility"><h3>AI assistance, author responsibility</h3><p>OpenAI Codex was the principal AI coding assistant for the boiler simulator, <code>ab4</code> physical model, control logic and tests. Google Antigravity assisted manuscript and companion preparation. Anthropic Claude (Claude Code) prepared the fix-candidate branch for author review. The authors specified and reviewed the work and retain responsibility for its design, interpretation and scientific claims.</p><a class="text-link" href="https://github.com/CAPTW/boilerlens/blob/main/docs/AI_USAGE_AUDIT.md">Read the AI usage statement <svg class="icon" aria-hidden="true"><use href="#icon-external"/></svg></a><p class="reuse-note">Source code: <a href="https://github.com/CAPTW/boilerlens/blob/main/LICENSE">MIT license</a>. See <a href="https://github.com/CAPTW/boilerlens/blob/main/THIRD_PARTY_NOTICES.md">reuse and third-party terms</a> for data, figures, and dependencies.</p></div></div>
     </section>
   </main>
 
