@@ -21,7 +21,7 @@ Closed-loop control can compensate for a developing tube leak, so the regulated 
 | Simulation | Deterministic closed-loop auxiliary-boiler model; 24 episodes of 6 h, 2 s step, controller fed by observed signals |
 | Paired design | 12 normal–leak pairs sharing seed and inputs within each block: development D1–D4 (references and thresholds from normal runs only) and evaluation E1–E8. Base steam-valve command 0.55 (D1–D2, E1–E4) or 0.50 (D3–D4, E5–E8); this is a valve command, not a percentage of rated load |
 | Alarm configurations | State-only (pressure and level deviation), flow-only (flow residual), demand-only (feedwater-command residual), combined (maximum of flow and demand scores) |
-| Confirmation rule | 600 s averaging window, 600 s persistence, 1,800 s re-notification wait |
+| Detector windows and confirmation | State detector: two-sided 120 s EWMA of pressure and level deviations. Flow and command residuals: 600 s trailing window. Every configuration: 600 s persistence to confirm an alarm, then 1,800 s re-notification wait |
 | Metrics | Primary: detection delay over all eight evaluation leak blocks. Also reported: same-block alarm-time differences and alarms in normal evaluation runs. Auxiliary: lead before a defined functional-degradation interval |
 
 Sources: [episode metadata](data/episode_metadata.csv), [block design](data/block_design.json), [analysis definitions](code/_common.py).
@@ -32,7 +32,7 @@ Sources: [episode metadata](data/episode_metadata.csv), [block design](data/bloc
 
 **Post-hoc policy analysis of existing records (기존 기록의 사후 정책 분석)** ([results_posthoc_r2](results_posthoc_r2/README.md)): three combination policies are recomputed from the preserved tables to separate the threshold effect from the combination-order effect. Per-component thresholds with OR alarm 382 s earlier in E5 and 690 s earlier in E6 than the preserved combined rule; the median delay is unchanged at 75.9 min. This is an analysis of stored records, not a new simulation.
 
-**Fix candidate before rerun (재실험 전 수정 후보)** ([change and impact report](docs/fix_candidate/CHANGE_IMPACT_REPORT_KO.md)): this branch fixes controller, sensor and event-definition defects in the public simulator snapshot and adds regression tests. The effect on the original study is not yet confirmed, and the full rerun is not ready because parts of the original applied configuration are missing ([rerun guide](rerun/RERUN_GUIDE_KO.md)). No post-fix results are published.
+**Fix candidate before rerun (재실험 전 수정 후보)** ([change and impact report](docs/fix_candidate/CHANGE_IMPACT_REPORT_KO.md)): this branch fixes controller, sensor and event-definition defects in the public simulator snapshot and adds regression tests. It also adds a rerun runner and a follow-up analysis whose execution path is checked on short development runs only. The effect on the original study is not yet confirmed, and the full rerun is not executable because the original study materials were not obtained and parts of the applied configuration are missing ([rerun guide](rerun/RERUN_GUIDE_KO.md)). No post-fix study results are published.
 
 These findings apply to this deterministic simulation. They do not establish field performance, small-leak detection limits, crack growth or remaining life. The cited research version is [v1.0.6-pub053-r2](https://github.com/CAPTW/boilerlens/releases/tag/v1.0.6-pub053-r2); later branches do not change that tag.
 

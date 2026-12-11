@@ -96,12 +96,15 @@ def load_csv(path: Path) -> list[dict[str, str]]:
         return list(csv.DictReader(f))
 
 
-def write_csv(path: Path, rows: list[dict[str, Any]], fieldnames: list[str] | None = None) -> None:
+def write_csv(path: Path, rows: list[dict[str, Any]], fieldnames: list[str] | None = None,
+              lineterminator: str = "\r\n") -> None:
+    """Write rows as UTF-8 (BOM) CSV.  ``lineterminator="\n"`` gives files whose
+    working-tree bytes equal the committed bytes under ``* text=auto eol=lf``."""
     path.parent.mkdir(parents=True, exist_ok=True)
     if fieldnames is None:
         fieldnames = list(rows[0].keys()) if rows else []
     with path.open("w", encoding="utf-8-sig", newline="") as f:
-        w = csv.DictWriter(f, fieldnames=fieldnames)
+        w = csv.DictWriter(f, fieldnames=fieldnames, lineterminator=lineterminator)
         w.writeheader()
         w.writerows(rows)
 
@@ -500,8 +503,43 @@ def validate_physical_ranges(label: str, arrays: Mapping[str, np.ndarray]) -> No
             )
 
 
-def extract_observation_channels(obs_npz: Mapping[str, np.ndarray]) -> dict[str, np.ndarray]:
-    """Extract canonical time, conditioned sensor, command, blowdown, and availability arrays."""
+CONDITIONED_CHANNELS = ("drum_pressure", "drum_level", "feedwater_flow", "steam_flow")
+
+
+def extract_observation_channels(
+    obs_npz: Mapping[str, np.ndarray],
+    *,
+    require_conditioned: bool = False,
+) -> dict[str, np.ndarray]:
+    """Extract canonical time, conditioned sensor, command, blowdown, and availability arrays.
+
+    Monitor input definition (fix candidate): the value used for monitoring at
+    row time t is the conditioned observation ``meta/obs_held_<ch>`` with its
+    availability flag ``meta/obs_available_<ch>``, both produced causally at t
+    by the simulator's monitor conditioner (see
+    ``simulator_source/src/boiler_pdm_sim/pipeline/step_loop.py``).
+
+    ``require_conditioned=True`` (used by the follow-up analysis of new runs)
+    raises ``KeyError`` when any conditioned value or availability column is
+    absent, so raw ``obs/*`` plus finiteness is never silently used instead.
+    With the default ``False`` (R2 path) the raw-observation fallback stays
+    available for archived inputs, and the result records which source was
+    used in ``observation_source``.
+    """
+    if require_conditioned:
+        missing = [
+            k
+            for ch in CONDITIONED_CHANNELS
+            for k in (f"meta/obs_held_{ch}", f"meta/obs_available_{ch}")
+            if k not in obs_npz
+        ]
+        if missing:
+            raise KeyError(f"conditioned observation columns missing (no raw fallback in this mode): {missing}")
+    observation_source = (
+        "conditioned(meta/obs_held_*, meta/obs_available_*)"
+        if all(f"meta/obs_held_{ch}" in obs_npz and f"meta/obs_available_{ch}" in obs_npz for ch in CONDITIONED_CHANNELS)
+        else "raw_or_partial(obs/* with finiteness where meta/obs_* is absent)"
+    )
     t = _pick_npz_array(obs_npz, ("time", "t", "time_s"))
     p_obs = _pick_npz_array(obs_npz, ("meta/obs_held_drum_pressure", "obs/drum_pressure", "drum_pressure_obs"))
     l_obs = _pick_npz_array(obs_npz, ("meta/obs_held_drum_level", "obs/drum_level", "drum_level_obs"))
@@ -550,6 +588,7 @@ def extract_observation_channels(obs_npz: Mapping[str, np.ndarray]) -> dict[str,
         "fc_point_valid": fc_point,
         "explicit_av_fc": explicit_av_fc,
         "q_bd_source": q_bd_source,
+        "observation_source": observation_source,
     }
 
 
@@ -666,11 +705,17 @@ def reconstruct_features_from_observations(
     dev_blocks: Sequence[str] = DEV_BLOCKS,
     window_s: float = 600.0,
     start_s: float = 1200.0,
+    require_conditioned: bool = False,
 ) -> dict[str, Any]:
-    """Reconstruct B0 EWMA and 600 s EWLS/OLS detector scores directly from raw observation NPZs."""
+    """Reconstruct B0 EWMA and 600 s EWLS/OLS detector scores directly from raw observation NPZs.
+
+    Rows whose conditioned inputs are unavailable get NaN scores and
+    ``available_* = False``; :func:`detect_sequential_alarms` treats such a
+    row as breaking the persistence run.
+    """
     raw_ep: dict[str, dict[str, np.ndarray]] = {}
     for ep in episodes:
-        ch = extract_observation_channels(obs_by_ep[ep])
+        ch = extract_observation_channels(obs_by_ep[ep], require_conditioned=require_conditioned)
         e_l, e_p = _compute_causal_b0_ewma(ch["time"], ch["p_obs"], ch["l_obs"], ch["available_state"])
         fc = _compute_episode_flow_features(ch, window_s=window_s)
         raw_ep[ep] = {

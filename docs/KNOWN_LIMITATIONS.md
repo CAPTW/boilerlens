@@ -75,8 +75,16 @@ items. Paths that were checked but left unchanged:
 
 - **Auto three-element mode:** with the public configuration the feedwater command saturates at 1.0.
   The study used manual start then cascade, so this mode was not changed.
-- **Truth channels in sensor output:** unconfigured truth channels still pass through the sensor model
-  for logging. The controller receives only the four conditioned observation channels.
+- **Truth channels in sensor output:** unconfigured truth channels (for example `obs/m_leak`) still pass
+  through the sensor model for logging. The controller and the monitor receive only the four conditioned
+  observation channels, each row records whether that channel's sensor is configured
+  (`meta/obs_sensor_configured_*`), and the rerun runner refuses a control channel without a sensor
+  configuration. The feedwater-flow sensor used by the runner is an assumption (the public base config
+  has none).
+- **Invalid-input transfer policy:** when the level input is unavailable at a manual-to-cascade
+  transfer, the transfer is deferred, the valve is held at its position and the level and flow PI
+  states are preserved until valid inputs return. This is an explicit control behaviour of the fix
+  candidate, not a certified safe-stop policy.
 - **Feedwater temperature:** the ab4 backend uses the configured temperature for rated calibration but
   60 °C in the dynamics unless a boundary input is given. The study value is 60 °C; other values are
   unverified.
@@ -85,8 +93,10 @@ items. Paths that were checked but left unchanged:
 - **Uncompensated DP installation, fouling and incomplete combustion:** not on the leak-experiment path;
   unverified.
 
-No post-fix simulation results are published. The full rerun is not ready; see the
-[rerun guide](../rerun/RERUN_GUIDE_KO.md).
+No post-fix study results are published. The rerun runner and follow-up analysis were run only on
+short development runs with overridden horizon and leak timing, which are reconstructed-configuration
+runs, not reproductions. The full rerun is not executable until the original materials are obtained;
+see the [rerun guide](../rerun/RERUN_GUIDE_KO.md).
 
 ## Manuscript and citation evidence
 

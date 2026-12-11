@@ -41,6 +41,12 @@ class SensorModel:
         self._filter_time: dict[str, float] = {}
         self._dead_time_queue: dict[str, deque[tuple[float, float]]] = {}
         self._last_quality: dict[str, str] = {}
+        # Acquisition bookkeeping (fix candidate): time at which the value now
+        # being delivered was acquired, and whether the current call acquired a
+        # new sample.  Between sample instants the model re-delivers the held
+        # value; that retransmission is not a new measurement.
+        self._sample_time: dict[str, float] = {}
+        self._sample_fresh: dict[str, bool] = {}
 
         for key, raw in self.cfg.items():
             self._base_terms[key] = {
@@ -64,6 +70,25 @@ class SensorModel:
 
     def last_quality_flags(self) -> dict[str, str]:
         return dict(self._last_quality)
+
+    def last_sample_info(self) -> dict[str, dict[str, float | bool]]:
+        """Per channel: acquisition time of the delivered value and freshness.
+
+        ``sample_t`` is the time of the sample instant that produced the value
+        delivered by the last :meth:`observe` call (the call time itself for a
+        newly acquired sample, the earlier sample instant for a re-delivered
+        held value).  ``fresh`` is True only when that call acquired a new
+        sample.  ``configured`` is False for channels without a sensor
+        configuration, which the model passes through from plant truth.
+        """
+        return {
+            ch: {
+                "sample_t": float(self._sample_time.get(ch, float("nan"))),
+                "fresh": bool(self._sample_fresh.get(ch, False)),
+                "configured": ch in self.cfg,
+            }
+            for ch in self._sample_time
+        }
 
     @staticmethod
     def _block_len(rng: np.random.Generator, cfg: dict[str, Any]) -> int:
@@ -124,10 +149,14 @@ class SensorModel:
                 obs[ch] = float(held)
                 self._last_quality[ch] = self._last_quality.get(ch, "stale")
                 sample_flags[ch] = False
+                self._sample_fresh[ch] = False
+                self._sample_time.setdefault(ch, float(last_sample_time))
                 continue
 
             self._last_sample_time[ch] = float(t)
             sample_flags[ch] = True
+            self._sample_fresh[ch] = True
+            self._sample_time[ch] = float(t)
 
             remaining = self._block_remaining.get(ch, 0)
             if remaining > 0:
@@ -219,5 +248,9 @@ class SensorModel:
                     obs["drum_level_radar"] = float(dp.level_radar)
                     self._held_values["drum_level_radar"] = float(dp.level_radar)
                     self._last_quality["drum_level_radar"] = "good" if str(dp.quality) == "good" else str(dp.quality)
+            for key in ("drum_level_dp_raw", "drum_level_compensated", "drum_level_radar"):
+                if key in obs and "drum_level" in self._sample_time:
+                    self._sample_time[key] = self._sample_time["drum_level"]
+                    self._sample_fresh[key] = self._sample_fresh.get("drum_level", False)
 
         return obs

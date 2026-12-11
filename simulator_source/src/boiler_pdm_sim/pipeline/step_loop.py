@@ -44,16 +44,35 @@ def execute_step_loop(
     safety_source = str((cfg.get("safety") or {}).get("evaluation_source", "truth")).strip().lower()
     obs_prev = y  # init = truth at t0 (§4 initialization)
     obs_quality_prev: dict[str, str] = {}
+    obs_sample_prev: dict[str, dict[str, Any]] | None = None
     # Fix candidate: in obs mode the controller reads conditioned observations
-    # (finite-sample hold <= max_hold_s, then unavailable) restricted to the
-    # configured control channels; see sensors/conditioner.py.  Truth mode is
-    # unchanged.
+    # (new valid sample -> accepted; invalid or re-delivered sample -> last
+    # valid value held while its sample age <= max_hold_s; then unavailable)
+    # restricted to the configured control channels; see
+    # sensors/conditioner.py.  Truth mode is unchanged.
+    #
+    # Time alignment (written to every row as meta/obs_alignment):
+    #   row time t, obs/<ch>      = sensor output observed at t (raw)
+    #   meta/obs_held_<ch>        = monitor input: obs/<ch> of this row,
+    #                               conditioned at t (causal, no look-ahead)
+    #   meta/control_input_<ch>   = controller input used at t: obs/<ch> of the
+    #                               previous row (t - dt), conditioned at t
+    # The monitor conditioner and the controller conditioner see the same
+    # sample sequence; they differ only by the one-step measurement delay of
+    # the control loop.
     conditioner = None
+    monitor_conditioner = None
     cond_cfg = ((cfg.get("control") or {}).get("obs_conditioner") or {})
     if control_source == "obs" and not (isinstance(cond_cfg, dict) and cond_cfg.get("enabled") is False):
         from ..sensors.conditioner import ObservationConditioner
 
         conditioner = ObservationConditioner.from_config(cfg.get("control") or {})
+        monitor_conditioner = ObservationConditioner.from_config(cfg.get("control") or {})
+    obs_alignment = (
+        "monitor=obs(t) conditioned at t; control=obs(t-dt) conditioned at t; hold by sample age"
+        if conditioner is not None
+        else "no conditioning (closed_loop_source != obs)"
+    )
     prev_cond_status: dict[str, str] = {}
     prev_load_cmd: float | None = None
     safety_lockout = False
@@ -74,7 +93,7 @@ def execute_step_loop(
 
         control_events: list[str] = []
         if conditioner is not None:
-            control_y = conditioner.condition(t, obs_prev, obs_quality_prev)
+            control_y = conditioner.condition(t, obs_prev, obs_quality_prev, obs_sample_prev)
             for ch, st in conditioner.status.items():
                 if st != prev_cond_status.get(ch) and (st == "unavailable" or prev_cond_status.get(ch) == "unavailable"):
                     control_events.append(f"control_input_{ch}_{st}_t={t:.1f}")
@@ -140,6 +159,23 @@ def execute_step_loop(
         obs = sensor_model.observe(t, y_truth, params_faulted)
         obs_prev = obs  # feed the next step's obs-based control/safety (1-step delay)
         obs_quality_prev = sensor_model.last_quality_flags()
+        obs_sample_prev = sensor_model.last_sample_info()
+        conditioning_meta: dict[str, Any] = {}
+        if monitor_conditioner is not None and conditioner is not None:
+            monitor_conditioner.condition(t, obs, obs_quality_prev, obs_sample_prev)
+            for ch, rec in monitor_conditioner.record().items():
+                conditioning_meta[f"obs_held_{ch}"] = float(rec["value"])
+                conditioning_meta[f"obs_available_{ch}"] = float(1.0 if rec["available"] else 0.0)
+                conditioning_meta[f"obs_status_{ch}"] = str(rec["status"])
+                conditioning_meta[f"obs_quality_{ch}"] = str(rec["quality"])
+                conditioning_meta[f"obs_sample_time_{ch}"] = float(rec["sample_t"])
+                conditioning_meta[f"obs_last_valid_time_{ch}"] = float(rec["last_valid_t"])
+                conditioning_meta[f"obs_sensor_configured_{ch}"] = float(1.0 if rec["configured"] else 0.0)
+            for ch, rec in conditioner.record().items():
+                conditioning_meta[f"control_input_{ch}"] = float(rec["value"])
+                conditioning_meta[f"control_input_status_{ch}"] = str(rec["status"])
+            conditioning_meta["control_input_obs_time_s"] = float(max(0.0, t - dt) if i > 0 else 0.0)
+            conditioning_meta["obs_alignment"] = obs_alignment
         control_fuel_cmd = float(control.get("fuel_cmd", 0.0))
         control_fw_cmd = float(control.get("fw_cmd", 0.0))
         control_steam_cmd = float(control.get("steam_demand", load_cmd))
@@ -234,6 +270,7 @@ def execute_step_loop(
                     "fuel_position_feedback": float(control_snapshot.get("fuel_position", control_fuel_cmd)),
                     "feedwater_position_feedback": float(control_snapshot.get("feedwater_position", control_fw_cmd)),
                     "steam_position_feedback": float(control_snapshot.get("steam_position", control_steam_cmd)),
+                    **conditioning_meta,
                 },
             )
             if strict_schema:

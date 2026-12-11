@@ -2,16 +2,21 @@
 
 # 전체 재실험 안내 (재실험 전 수정 후보)
 
-**준비 상태: 미완료.** 실행 계획과 진입점은 고정했지만, 원실험의 적용 설정 일부가 이 저장소에
-없다. 아래 §3의 부족 자료가 채워지기 전에는 이 계획으로 실행한 결과를 "원실험의 정확한 재현"이라고
-부르지 않는다. 이 문서는 평가 결과를 보기 전에 실행 계획을 고정하기 위한 것이다.
+**준비 상태: 미완료.** 실행 계획, 실행기, 후속 분석은 고정했고 짧은 개발 운전으로 실행 경로를
+확인했다. 그러나 원실험 자료(study `source_copy/`, 적용 설정, 원본 `block_design.json`)를 검토
+시점(2026-12-11)에 확보하지 못했고, 적용 설정 일부가 이 저장소에 없다. 실행 가능 판정(§3)이 통과하기
+전에는 이 계획으로 실행한 결과를 "원실험의 정확한 재현"이라고 부르지 않고 **설정을 재구성한 새
+실험**으로 표시한다. 실행 가능 판정이 통과해도 그것은 입력이 완전하고 일관적이라는 뜻이며, 원래 출력과
+같다는 뜻은 아니다. 이 문서는 평가 결과를 보기 전에 실행 계획을 고정하기 위한 것이다.
 
 ## 1. 하나의 설정과 하나의 진입점
 
 | 파일 | 역할 |
 |---|---|
 | [rerun_plan.json](rerun_plan.json) | 재실험 설정 전체. 각 값에 `confirmed`(저장소의 기계 판독 기록), `documented`(R2 원고·보충자료 본문), `assumed`(공개 스냅샷 값이나 이번 선택), `missing` 표시 |
-| [code/rerun_study.py](../code/rerun_study.py) | 준비 상태 점검과 episode별 설정 overlay 작성. 논문용 운전을 실행하지 않는다 |
+| [code/rerun_study.py](../code/rerun_study.py) | 준비 판정(문서 목록 점검과 실행 가능 판정을 분리)과 episode별 설정 overlay 작성 |
+| [code/rerun_runner.py](../code/rerun_runner.py) | 계획 + overlay → 엔진 설정 → 운전 → 파일. 블록별 정상·누설 쌍을 같은 외생 입력으로 실행하고 관측·truth·사건·명령과 해시 manifest를 `rerun_outputs/`에 쓴다. 경보는 계산하지 않는다(기록 전용) |
+| [code/followup_analysis.py](../code/followup_analysis.py) | 새 운전 기록의 후속 실험 분석(§4 규칙 1–8). R2 경로(`reproduce_analysis.py`)와 별도 |
 | `simulator_source/` | 수정 후보 실행본(엔진은 이 한 곳에만 있다) |
 | [data/episode_metadata.csv](../data/episode_metadata.csv) | 12개 정상–누설 쌍의 시드, 기저 명령, 누설 시작, 진행시간, 누설계수 |
 
@@ -22,18 +27,31 @@ python3.12 -m venv .venv && . .venv/bin/activate
 python -m pip install -r requirements-lock.txt
 python -c "import iapws; print(iapws.__version__)"   # 1.5.5 확인
 
-# 준비 상태 점검 (부족 항목이 있으면 종료 코드 2)
+# 준비 판정 (실행 가능 판정이 실패하면 종료 코드 2, 실패 사유 목록 출력)
 python -B code/rerun_study.py --plan rerun/rerun_plan.json --check
+
+# 짧은 개발 운전 (설정 재구성 개발 운전; 재정의 값은 manifest에 기록)
+python -B code/rerun_runner.py --profile dev --blocks D1,E1 --horizon-s 600 \
+    --onset-s 200 --progression-s 300 --out rerun_outputs/dev/smoke
+# 후속 분석 (창·지속조건을 짧은 운전에 맞춰 축소한 개발 확인용 값)
+python -B code/followup_analysis.py --runs rerun_outputs/dev/smoke --out rerun_outputs/dev/smoke/analysis \
+    --start-s 120 --window-s 60 --persist-s 60 --renotify-s 180
+
+# 논문용 24개 운전 (실행 가능 판정이 통과할 때만 실행됨; 이 PR에서는 실행하지 않음)
+# python -B code/rerun_runner.py --profile study --blocks D1,...,E8 --out rerun_outputs/study/<run>
 
 # episode별 overlay 24개와 readiness.json 작성 (보존 디렉터리에는 쓰지 않음)
 python -B code/rerun_study.py --plan rerun/rerun_plan.json --emit-overlays --out rerun_overlays
 
 # 수정 후보 회귀시험
-cd simulator_source && PYTHONPATH=src python -m pytest -q tests/test_fix_candidate_regressions.py tests/test_fix_candidate_transfer.py
+cd simulator_source && PYTHONPATH=src python -m pytest -q tests/test_fix_candidate_regressions.py tests/test_fix_candidate_transfer.py tests/test_fix_candidate_review2.py
 ```
 
-출력 경로 약속: 재실험 궤적은 `rerun_outputs/observations/`, `rerun_outputs/traces/`, 분석은
-`rerun_outputs/analysis/`에 쓴다. `results/`, `results_archived/`, `figures/`, `data/`에는 쓰지
+출력 경로 약속: 실행기는 `rerun_outputs/` 아래에만 쓰며(그 밖의 경로는 거부), episode마다
+`<episode>.parquet`(time, truth/*, obs/*, meta/*, label/*), `<episode>.engine_config.json`,
+`<episode>.provenance.json`(설정값별 상태: confirmed/documented/assumed/base_config/dev_override)과
+`run_manifest.json`(코드 커밋과 작업트리 상태, 엔진·분석 코드 해시, 계획 해시, 재정의, 파일 해시)을
+쓴다. `rerun_outputs/`와 `private_inputs/`는 `.gitignore`에 있어 공개 커밋에 들어가지 않는다. `results/`, `results_archived/`, `figures/`, `data/`에는 쓰지
 않는다. 기존 R2 통계는 덮어쓰지 않는다.
 
 ## 3. 부족 자료 (준비 미완료의 이유)
@@ -46,6 +64,22 @@ cd simulator_source && PYTHONPATH=src python -m pytest -q tests/test_fix_candida
 | 압력·수위 보호 한계 | 없음 | 적용 설정 |
 | 센서 채널별 갱신 주기 | 가정(2 s) | 적용 센서 설정 |
 | 관측·trace NPZ 48개 | 없음 | `data/observations/`, `data/traces/` |
+
+원자료 확보 상태: **검토 시점(2026-12-11)에 얻지 못함**. 이 문구는 `rerun_plan.json`의
+`original_materials_status`에도 기록되어 준비 판정 출력에 나온다.
+
+### 문서 목록 점검과 실행 가능 판정
+
+- 문서 목록 점검(`document_check`): 설정마다 상태가 무엇인지 나열한다. 모두 confirmed/documented여도
+  실행 가능하다는 뜻이 아니다.
+- 실행 가능 판정(`executable_check`): 다음이 모두 성립해야 통과한다. assumed·missing 없음; confirmed와
+  documented 설정의 출처가 저장소의 실제 문서로 해석됨; 값이 null이 아님; 형식·범위 검사(보호 한계의
+  수치·수위 범위, 블록별 stream ID, 블록별 부하 테이프 경로와 SHA-256, study 엔진 파일 해시); 메타자료와
+  계획의 dt·운전시간 일치; `data/episode_metadata.csv`와 `data/block_design.json`의 시드·누설 시작·진행시간·
+  누설계수 일치; 원자료 ZIP이 존재하고 비어 있지 않으며 읽을 수 있고 필요한 구성원을 담고 기록된
+  SHA-256과 같음. 빈 파일, null 값, 없는 출처, 메타자료 불일치는 실패한다(`code/test_rerun_plan.py`).
+- 판정 결과의 `reproduction_class`는 통과 시 "원래 설정을 회수한 PUB053 설계의 재실행", 실패 시
+  "PUB053 재실행으로 실행할 수 없음; 모든 운전은 설정 재구성 새 실험"이다.
 
 study 실행본에 이번 수정과 같은 패치가 이미 있는지 먼저 비교한다. 이미 패치된 실행본에 같은
 패치를 다시 적용하지 않는다. 자료를 얻으면 `rerun_plan.json`의 해당 항목을 `confirmed`로 바꾸고
@@ -86,6 +120,17 @@ study 실행본에 이번 수정과 같은 패치가 이미 있는지 먼저 비
 8. 사후 경보 정책(P1·P2·P3)은 최초 경보 분석으로 한정한다. 반복 경보와 통합 cooldown은 별도 검증 전까지
    보고하지 않는다.
 
+구현: `code/followup_analysis.py`. 블록·감시기/정책별 `followup_blocks.csv`에 상태(detected,
+not_detected, censored_protection_trip, censored_domain_exit), 노출 끝과 사유, 첫 경보, 지연, 사건
+시작·확정, 선행시간(음수 허용), 사건 관측 여부, 누설 시작 전 경보 수, 그리고 경보 시각 행에서 읽은
+`truth/m_leak`(kg/s), `truth/steam_flow`(kg/s), 그 비, `truth/drum_pressure`(bar)를 쓴다. 기록 시각과
+경보 시각은 같은 격자이므로 근사하지 않는다. `followup_summary.csv`는 블록 수·탐지 수·미탐지 수·중도절단
+수를 함께 쓰고 지연 통계는 "탐지 블록만"으로 표시한다. 정상 경보는 개발·평가를 나눠
+`followup_normal_summary.csv`에 쓴다. 감시 입력은 조건화된 관측(`meta/obs_held_*`, `meta/obs_available_*`)만
+쓰며 이 열이 없으면 원시 관측으로 대체하지 않고 멈춘다. 사용 불가 행은 점수가 NaN이고 지속조건을
+끊는다. 세 정책의 임계값과 조합 순서는 `followup_definitions.json`에 따로 적는다: P1은 max(zF, zD)에
+θ_C 후 지속, P2는 zF·zD에 각각 θ_C·지속 후 OR, P3은 zF에 θ_F, zD에 θ_D·각각 지속 후 OR.
+
 기존 E5의 중도절단이나 기존 8/8 탐지가 재실험에서 그대로 나와야 한다는 조건은 없다.
 
 ## 5. 결과를 본 뒤 바꾸지 않는 것
@@ -99,6 +144,8 @@ study 실행본에 이번 수정과 같은 패치가 이미 있는지 먼저 비
    들어 있는지 판정한다.
 2. `rerun_plan.json`의 `assumed`·`missing` 항목을 적용 설정으로 채우고 `--check`가 종료 코드 0을 내는지
    확인한다.
-3. 개발 블록 D1의 정상 1개로 짧은 개발 운전을 하고, 사건·경보 로그 형식만 확인한다(결과 비교 금지).
-4. 24개 운전을 한 번에 실행하고 `rerun_outputs/`에 저장한다.
+3. `rerun_runner.py --profile dev`로 짧은 개발 운전을 하고 `followup_analysis.py`로 로그 형식과 분석
+   경로만 확인한다(결과 비교 금지).
+4. `rerun_runner.py --profile study`로 24개 운전을 한 번에 실행하고 `rerun_outputs/`에 저장한다
+   (실행 가능 판정 실패 시 실행기가 거부한다).
 5. D1–D4 정상으로 보정 후 E1–E8 평가. 결과는 "수정 후보 재실험 결과"로 표시하고 R2와 나란히 둔다.
