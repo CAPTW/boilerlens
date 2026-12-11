@@ -27,6 +27,17 @@ Start with the [project page](https://captw.github.io/boilerlens/) for the resea
 
 Public-only runs check preserved tables and assets. Reconstruction from stored trajectories needs all 48 NPZ files; simulation regeneration also needs the original study source, settings, and run inputs. The quick start explains how to choose between these levels.
 
+## Fix candidate and rerun preparation
+
+These materials belong to the branch `claude/boilerlens-fix-candidate` and are kept apart from the preserved R2 results.
+
+| Guide | What you will find |
+|---|---|
+| [Change and impact report (Korean)](fix_candidate/CHANGE_IMPACT_REPORT_KO.md) | Defects A–F: problem, reproduction, fix, tests, and the unconfirmed effect on the original study |
+| [Post-hoc policy analysis](../results_posthoc_r2/README.md) | Three alarm-combination policies recomputed from the preserved tables |
+| [Rerun guide (Korean)](../rerun/RERUN_GUIDE_KO.md) · [Rerun plan](../rerun/rerun_plan.json) | Fixed settings with their provenance, readiness check, analysis definitions and missing inputs |
+| [Literature and claim table (Korean)](../references/KO_MANUSCRIPT_LITERATURE_TABLE.md) | Candidate references for the Korean manuscript, checked locations and the claims they support |
+
 ## Inspect the manuscript evidence
 
 | Guide | What you will find |

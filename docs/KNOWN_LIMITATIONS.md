@@ -40,7 +40,7 @@ Archive flags do not force archive mode when all 48 raw files are present. See t
 
 ## Synthetic-test scope
 
-The eight companion tests use isolated synthetic fixtures. With `iapws` available,
+The companion tests in `code/test_analysis.py` (eight in the frozen release, nine on the fix-candidate branch) use isolated synthetic fixtures. With `iapws` available,
 the forced-fallback test expects 132 array comparisons to pass and 12 to fail.
 When it is unavailable, that IF97 comparison branch is skipped. A passing
 synthetic suite alone does not prove reproduction of the external study data.
@@ -64,6 +64,29 @@ entire simulator suite passes or that the slow gate was rerun.
 
 Evidence: [fresh-clone log](execution_logs/fresh_clone_reproduction_log.json)
 and [non-slow integration log](execution_logs/pytest_ab4_integration_log.txt).
+
+## Fix-candidate branch (재실험 전 수정 후보)
+
+The fix-candidate runtime changes controller and sensor behaviour. Its regression tests show that the
+listed defects are fixed in the public code; they do not show how the original study results would
+change, because the study source, applied configurations and NPZ files are not available here. The
+[change and impact report](fix_candidate/CHANGE_IMPACT_REPORT_KO.md) gives the evidence and the open
+items. Paths that were checked but left unchanged:
+
+- **Auto three-element mode:** with the public configuration the feedwater command saturates at 1.0.
+  The study used manual start then cascade, so this mode was not changed.
+- **Truth channels in sensor output:** unconfigured truth channels still pass through the sensor model
+  for logging. The controller receives only the four conditioned observation channels.
+- **Feedwater temperature:** the ab4 backend uses the configured temperature for rated calibration but
+  60 °C in the dynamics unless a boundary input is given. The study value is 60 °C; other values are
+  unverified.
+- **Blowdown:** the physics uses absolute time (first 60 s of each 1,800 s). When a raw file has no
+  blowdown channel, analysis reconstructs the schedule from t = 0 and labels that source.
+- **Uncompensated DP installation, fouling and incomplete combustion:** not on the leak-experiment path;
+  unverified.
+
+No post-fix simulation results are published. The full rerun is not ready; see the
+[rerun guide](../rerun/RERUN_GUIDE_KO.md).
 
 ## Manuscript and citation evidence
 

@@ -1,0 +1,52 @@
+{
+  "plan_id": "pub053-post-fix-rerun-plan",
+  "stage": "재실험 전 수정 후보 (fix candidate before rerun); fixed before any evaluation output is seen",
+  "status_legend": {
+    "confirmed": "value read from a preserved machine-readable record in this repository",
+    "documented": "value stated in the preserved R2 manuscript/supplement text; the applied configuration file itself is not available",
+    "assumed": "value taken from the public simulator snapshot or chosen here; NOT known to equal the original applied setting",
+    "missing": "no value available; must be recovered from the original applied configurations"
+  },
+  "environment": {
+    "python": "3.12",
+    "requirements": "requirements-lock.txt (iapws==1.5.5, numpy 1.26.4, scipy 1.13.1, pandas 2.2.2, pyarrow 16.1.0, PyYAML 6.0.1)",
+    "engine": "simulator_source/ (fix-candidate runtime of branch claude/boilerlens-fix-candidate)"
+  },
+  "required_original_files": [
+    {"path": "private_inputs/observable_baseline_study_20260915T215200Z_be142b32.zip", "why": "study source_copy and applied configurations"},
+    {"path": "private_inputs/PUB053_Manuscript_Package_R2.zip", "why": "data/block_design.json with full stream IDs, 24 observation NPZ, 24 trace NPZ"}
+  ],
+  "settings": {
+    "dt_s": {"value": 2.0, "status": "confirmed", "source": "data/episode_metadata.csv dt_s; Supplement S2 'All main periods are 2 s'"},
+    "horizon_s": {"value": 21600.0, "status": "confirmed", "source": "data/episode_metadata.csv duration_s"},
+    "controller_sensor_logger_period_s": {"value": 2.0, "status": "documented", "source": "Supplement R2 S2 parameter table 'Outer controller/sensor/logger periods 2 s each'"},
+    "sensor_sample_period_s": {"value": 2.0, "status": "assumed", "source": "", "note": "public config uses 1.0 s per channel; whether the study overrode it is not recorded here"},
+    "manual_hot_start_s": {"value": 60.0, "status": "documented", "source": "Supplement R2 S2 and S2.3"},
+    "mode_after_hot_start": {"value": "cascade", "status": "documented", "source": "Supplement R2 S2.3"},
+    "manual_fuel_cmd_by_base_command": {"value": {"0.55": 0.66, "0.50": 0.61}, "status": "documented", "source": "Supplement R2 S2.3"},
+    "manual_feedwater_opening": {"value": 0.03, "status": "documented", "source": "Supplement R2 S2.3"},
+    "pressure_pi": {"value": {"kp": 0.7, "ki": 0.02, "limits": [0.0, 1.0], "antiwindup_gain": 1.0}, "status": "documented", "source": "Supplement R2 S2.3"},
+    "level_pi": {"value": {"kp": 3.0, "ki": 0.01, "limits": [-1.0, 1.0], "antiwindup_gain": 1.0}, "status": "documented", "source": "Supplement R2 S2.3 (public config uses kp 0.8, ki 0.02, limits [0,1])"},
+    "flow_pi": {"value": {"kp": 0.3, "ki": 0.03, "limits": [0.0, 1.0], "antiwindup_gain": 1.0}, "status": "documented", "source": "Supplement R2 S2.3"},
+    "flow_setpoint_trim_gain": {"value": "q_f,sp = q_s,obs + 0.5 * (1.4 kg/s) * v_l", "status": "documented", "source": "Supplement R2 eq. (S5)"},
+    "actuators": {"value": {"lag_s": {"fuel": 2, "feedwater": 3, "steam": 0.5}, "rate_per_s": {"fuel": 0.8, "feedwater": 0.7, "steam": 1.2}, "deadband": {"fuel": 0.002, "feedwater": 0.003, "steam": 0.0}}, "status": "documented", "source": "Supplement R2 S2.3"},
+    "obs_feedback": {"value": "controller uses previous-step conditioned observations", "status": "documented", "source": "Supplement R2 S2.3"},
+    "obs_hold_policy": {"value": {"max_hold_s": 10.0, "after_expiry": "unavailable; PID holds last output"}, "status": "documented", "source": "Supplement R2 S2 (hold <= 10 s then unavailable); post-expiry controller policy is the fix candidate's explicit choice"},
+    "monitoring_start_s": {"value": 1200.0, "status": "confirmed", "source": "data/episode_metadata.csv analysis_start_s"},
+    "persistence_and_window_s": {"value": 600.0, "status": "confirmed", "source": "code/_common.py detect_sequential_alarms; manuscript R2"},
+    "renotify_s": {"value": 1800.0, "status": "confirmed", "source": "code/_common.py detect_sequential_alarms cooldown_s"},
+    "state_detector_ewma_s": {"value": 120.0, "status": "documented", "source": "Manuscript R2 (two-sided 120 s EWMA vs one-sided 600 s residual features)"},
+    "calibration": {"value": "thresholds from D1-D4 normal monitoring rows; applied unchanged to E1-E8", "status": "confirmed", "source": "code/_common.py calibrate_thresholds_from_traces"},
+    "blowdown": {"value": "0.05 kg/s for the first 60 s of each 1800 s period", "status": "documented", "source": "Supplement R2 S2"},
+    "feedwater_temperature_C": {"value": 60.0, "status": "documented", "source": "Manuscript R2 model section"},
+    "leak_law": {"value": "q_l = k * s(t) * sqrt(max(p_bar - 1, 0)), s linear 0->1 after onset over the progression duration", "status": "documented", "source": "Manuscript R2 model section"},
+    "protection": {"value": "idealised process protection on plant truth; alarm command cap 0.95; trip commands zero with lockout; no oracle severity actuation", "status": "documented", "source": "Supplement R2 S2.3", "note": "pressure/level limits remain in the applied configuration, which is missing"},
+    "pressure_level_protection_limits": {"value": null, "status": "missing", "source": ""},
+    "exogenous_stream_ids": {"value": null, "status": "missing", "source": "", "note": "load, sensor and fault stream IDs are in the primary block_design.json, which is not in this repository"},
+    "load_realization": {"value": null, "status": "missing", "source": "", "note": "physical-time steam-valve command tape around the base command"},
+    "study_engine_patches": {"value": null, "status": "missing", "source": "", "note": "the original runs used the study source_copy, not this public snapshot"},
+    "sensor_table": {"value": "Supplement Table S2 noise/lag/dropout/range values", "status": "documented", "source": "Supplement R2 Table S2"},
+    "degradation_event": {"value": {"rule": "applied feedwater command >= 0.95 and model internal drum level <= 0.75 m sustained 120 s", "start": "first timestamp of the qualifying run", "confirm": "start + 120 s"}, "status": "confirmed", "source": "code/_common.py detect_functional_event; Supplement S1 endpoint definitions"},
+    "post_fix_primary_delay_rule": {"value": "see rerun/RERUN_GUIDE_KO.md section 4 (분석 정의의 변경)", "status": "documented", "source": "rerun/RERUN_GUIDE_KO.md (fixed before the rerun)"}
+  }
+}

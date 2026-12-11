@@ -15,9 +15,11 @@ evidence a reader can inspect in the public repository.
 | Original simulation | The deterministic simulator generated the paired study episodes. | Authors controlled the study settings and evaluated the outputs. |
 | R2 reanalysis | Scripts read the frozen trajectories; separate AI-session attribution for this stage is unverified. | Authors selected and checked the analysis and reported results. |
 | Manuscript and companion preparation | **Google Antigravity** and Python scripts supported template assembly, citations, numerical checks and public-repository packaging. | Authors reviewed the manuscript, data statements and final scientific claims. |
+| Fix-candidate branch (`claude/boilerlens-fix-candidate`, December 2026) | **Anthropic Claude (Claude Code)** reproduced the listed controller, sensor and analysis defects, wrote the fixes and regression tests, the post-hoc policy script, the rerun plan and readiness check, the literature and claim table, and these documentation updates. It ran the tests recorded in the [change and impact report](fix_candidate/CHANGE_IMPACT_REPORT_KO.md). It did not run the 24 study episodes or write the manuscript. | The author specified the scope and decides whether to merge after independent review. |
+| ChatGPT | The author named ChatGPT among the tools used in the project. This repository holds no record of its specific role, so no contribution is attributed to it here. | The author states its role in the manuscript. |
 
-The reported Codex work includes software structure, IF97 property integration,
-closed-loop wiring and test development. This assistance does not transfer
+The reported Codex work includes software structure, the physical model, IF97 property integration,
+closed-loop control wiring and test development. This assistance does not transfer
 responsibility for model assumptions, interpretation or scientific claims to an
 AI tool.
 
@@ -54,7 +56,8 @@ does not supply that missing session evidence.
 The original disclosure also records a **Claude Code attribution footer** in the
 upstream Phase A pull-request body. That footer supports the stated attribution
 of the PR text; it does not by itself establish additional model-design or code
-authorship. No further Claude contribution is inferred from it.
+authorship. No further Claude contribution to the original study is inferred from it;
+the separate fix-candidate branch role is listed in the table above.
 
 The fuller historical chronology is retained in the
 [frozen v1.0.6 disclosure](https://github.com/CAPTW/boilerlens/blob/v1.0.6-pub053-r2/docs/AI_USAGE_AUDIT.md).
