@@ -75,6 +75,13 @@ def tree_sha256(paths: list[Path]) -> str:
     return h.hexdigest()
 
 
+def engine_files_identity() -> list[dict[str, str]]:
+    """Per-file sha256 of the engine source that this run imports (version pin in the manifest)."""
+    src = ROOT / "simulator_source" / "src"
+    return [{"path": str(p.relative_to(ROOT)).replace("\\", "/"), "sha256": hashlib.sha256(p.read_bytes()).hexdigest()}
+            for p in sorted(src.rglob("*.py"))]
+
+
 def code_identity() -> dict[str, Any]:
     def git(*args: str) -> str:
         try:
@@ -102,6 +109,7 @@ def build_engine_config(
     *,
     horizon_s: float | None = None,
     leak_override: dict[str, float] | None = None,
+    root_dir: Path | None = None,
 ) -> tuple[dict[str, Any], list[dict[str, Any]]]:
     """Return (engine config, provenance list).
 
@@ -137,20 +145,68 @@ def build_engine_config(
     for key in ("controller_dt_s", "sensor_dt_s", "logger_dt_s"):
         from_plan(f"sim.timebase.{key}", "controller_sensor_logger_period_s", period)
     seed = int(eps["plant_seed"]["value"])
-    put("sim.seed", seed, "confirmed", "data/episode_metadata.csv plant_seed (plant and sensor random stream)")
-    # load realization: the study tape is missing; a seeded load-follow profile
-    # around the base command is used and is the same for both branches
-    put("scenario.type", "load_follow", "assumed", "load_realization missing; public load_follow profile")
-    put("scenario.seed", seed, "assumed", "load stream ID missing; plant seed reused for both branches of the block")
-    put("scenario.load_follow.base", float(eps["base_valve_command"]["value"]), "confirmed", "data/episode_metadata.csv base_regime")
+    put("sim.seed", seed, "confirmed", "data/episode_metadata.csv plant_seed (plant randomization stream)")
+    block = overlay["block"]
+    root = Path(root_dir) if root_dir is not None else ROOT
+    # exogenous random streams: used when the plan gives machine-readable seeds
+    streams_item = plan["settings"].get("exogenous_stream_ids", {})
+    streams = streams_item.get("value")
+    ids = streams.get(block) if isinstance(streams, dict) else None
+    stream_errs = rerun_study._validate_streams({block: ids}, [block]) if ids is not None else ["not given"]
+    if ids is not None and stream_errs:
+        raise ValueError(f"{block}: exogenous_stream_ids not usable: {stream_errs}")
+    # load realization: a recorded tape when the plan provides one, otherwise
+    # a seeded load-follow profile around the base command (assumed)
+    load_item = plan["settings"].get("load_realization", {})
+    tape_entry = load_item.get("value").get(block) if isinstance(load_item.get("value"), dict) else None
+    if tape_entry is not None:
+        hz_run = float(horizon_s) if horizon_s is not None else float(_value(plan, "horizon_s"))
+        errs = rerun_study.validate_load_entry(tape_entry, root, hz_run)
+        if errs:
+            raise ValueError(f"{block}: load tape not usable: {errs}")
+        times, vals = rerun_study.load_tape(tape_entry, root)
+        put("scenario.type", "tape", load_item["status"], "plan:load_realization")
+        put("scenario.tape", {"time_s": times, "value": vals, "interpolation": tape_entry["interpolation"]},
+            load_item["status"], f"plan:load_realization {tape_entry['path']} sha256={tape_entry['sha256']}")
+        if ids is not None:
+            prov.append({"config_path": "scenario.seed", "value": ids["load"], "status": "not_used",
+                         "source": "load tape given; the load stream ID is recorded only"})
+    else:
+        put("scenario.type", "load_follow", "assumed", "load_realization missing; public load_follow profile")
+        put("scenario.load_follow.base", float(eps["base_valve_command"]["value"]), "confirmed", "data/episode_metadata.csv base_regime")
+        if ids is not None:
+            put("scenario.seed", rerun_study._int_seed(ids["load"]), streams_item["status"], "plan:exogenous_stream_ids load")
+        else:
+            put("scenario.seed", seed, "assumed", "load stream ID missing; plant seed reused for both branches of the block")
+    if ids is not None:
+        put("sim.sensor_seed", rerun_study._int_seed(ids["sensor"]), streams_item["status"], "plan:exogenous_stream_ids sensor")
+        prov.append({"config_path": "(fault stream)", "value": ids["fault"], "status": "not_used",
+                     "source": "the tube-leak law has no random draws; fault stream ID recorded only"})
+    else:
+        prov.append({"config_path": "sim.sensor_seed", "value": None, "status": "assumed",
+                     "source": "sensor stream ID missing; sensors share the plant seed stream"})
     # sensors: every control channel gets an explicit configuration
-    sens_period = float(_value(plan, "sensor_sample_period_s"))
-    for ch in ("drum_pressure", "drum_level", "steam_flow"):
-        from_plan(f"sensors.{ch}.sample_period_s", "sensor_sample_period_s", sens_period)
-        prov.append({"config_path": f"sensors.{ch}.*", "value": "public base config noise/lag/dropout/range",
-                     "status": "base_config", "source": "simulator_source/configs/ab4_marine_aux.yaml"})
-    fw = dict(ASSUMED_FEEDWATER_SENSOR, sample_period_s=sens_period)
-    put("sensors.feedwater_flow", fw, "assumed", "no feedwater_flow sensor in the base config; mirrors steam_flow")
+    table_item = plan["settings"].get("sensor_table", {})
+    table = table_item.get("value")
+    if isinstance(table, dict):
+        errs = rerun_study.validate_sensor_table(table)
+        if errs:
+            raise ValueError(f"sensor_table not usable: {errs}")
+        for ch in CONTROL_CHANNELS:
+            node = dict(cfg.get("sensors", {}).get(ch) or {}) if ch != "feedwater_flow" else {}
+            node.update({k: float(v) for k, v in table[ch].items()})
+            node.setdefault("quality_flag_logic", "good")
+            if "sample_period_s" not in table[ch]:
+                node["sample_period_s"] = float(_value(plan, "sensor_sample_period_s"))
+            put(f"sensors.{ch}", node, table_item["status"], "plan:sensor_table")
+    else:
+        sens_period = float(_value(plan, "sensor_sample_period_s"))
+        for ch in ("drum_pressure", "drum_level", "steam_flow"):
+            from_plan(f"sensors.{ch}.sample_period_s", "sensor_sample_period_s", sens_period)
+            prov.append({"config_path": f"sensors.{ch}.*", "value": "public base config noise/lag/dropout/range",
+                         "status": "base_config", "source": "sensor_table not machine-readable; simulator_source/configs/ab4_marine_aux.yaml"})
+        fw = dict(ASSUMED_FEEDWATER_SENSOR, sample_period_s=sens_period)
+        put("sensors.feedwater_flow", fw, "assumed", "no feedwater_flow sensor in the base config; mirrors steam_flow")
     # control structure and gains (Supplement R2 S2.3)
     put("control.closed_loop_source", "obs", plan["settings"]["obs_feedback"]["status"], "plan:obs_feedback")
     hold = _value(plan, "obs_hold_policy")
@@ -191,6 +247,11 @@ def build_engine_config(
     else:
         put("safety.process", limits, plan["settings"]["pressure_level_protection_limits"]["status"], "plan:pressure_level_protection_limits")
     put("validation.schema_strict", True, "fix_candidate", "strict event schema in every rerun")
+    # Protection acts on plant truth (pressure/level limits) only.  The fault
+    # progression alarm/trip thresholds (progress 0.7 / 1.0 by default) are an
+    # oracle of the leak schedule; they are recorded but never act on commands.
+    put("safety.fault_progress_actuation", False, "documented",
+        "plan:protection (process protection on plant truth only; no oracle severity actuation)")
     # leak fault (plant model only)
     if eps["condition"]["value"] == "tube_leak":
         onset = float(eps["onset_s"]["value"])
@@ -214,6 +275,62 @@ def build_engine_config(
     return cfg, prov
 
 
+class _DigestRNG:
+    """Wraps the sensor random generator and hashes every draw (exogenous-input audit)."""
+
+    def __init__(self, rng: Any) -> None:
+        self._rng = rng
+        self._h = hashlib.sha256()
+        self.n_draws = 0
+
+    def _rec(self, name: str, out: Any) -> Any:
+        import numpy as np
+
+        self._h.update(name.encode())
+        self._h.update(np.asarray(out, dtype=float).tobytes())
+        self.n_draws += 1
+        return out
+
+    def random(self, *a: Any, **k: Any) -> Any:
+        return self._rec("random", self._rng.random(*a, **k))
+
+    def normal(self, *a: Any, **k: Any) -> Any:
+        return self._rec("normal", self._rng.normal(*a, **k))
+
+    def uniform(self, *a: Any, **k: Any) -> Any:
+        return self._rec("uniform", self._rng.uniform(*a, **k))
+
+    def integers(self, *a: Any, **k: Any) -> Any:
+        return self._rec("integers", self._rng.integers(*a, **k))
+
+    def hexdigest(self) -> str:
+        return self._h.hexdigest()
+
+
+def run_engine(cfg: dict[str, Any]) -> tuple[list[dict[str, Any]], dict[str, Any]]:
+    """Run the simulator and audit the sensor random stream (draw count and hash of every draw)."""
+    import boiler_pdm_sim.simulator as simmod
+
+    base = simmod.SensorModel
+    holder: dict[str, _DigestRNG] = {}
+
+    class AuditedSensorModel(base):  # type: ignore[misc, valid-type]
+        def __init__(self, sensor_cfg: Any, rng: Any) -> None:
+            holder["rng"] = _DigestRNG(rng)
+            super().__init__(sensor_cfg, holder["rng"])
+
+    simmod.SensorModel = AuditedSensorModel
+    try:
+        rows = simmod.Simulator(seed=int(cfg["sim"]["seed"])).run(cfg)
+    finally:
+        simmod.SensorModel = base
+    d = holder["rng"]
+    return rows, {"sensor_draws": d.n_draws, "sensor_draws_sha256": d.hexdigest()}
+
+
+EXOGENOUS_COLUMNS = ("meta/load_cmd", "truth/T_fw_C", "truth/blowdown_flow", "meta/q_bd")
+
+
 LOG_PREFIXES = ("time", "truth/", "obs/", "meta/", "label/")
 
 
@@ -226,9 +343,8 @@ def rows_to_table(rows: list[dict[str, Any]]):
 
 
 def run_block(plan: dict[str, Any], overlays: dict[str, dict[str, Any]], block: str, out_dir: Path, *,
-              horizon_s: float | None, leak_override: dict[str, float] | None) -> list[dict[str, Any]]:
-    from boiler_pdm_sim.simulator import Simulator
-
+              horizon_s: float | None, leak_override: dict[str, float] | None,
+              root_dir: Path | None = None) -> list[dict[str, Any]]:
     eps = [ep for ep, ov in overlays.items() if ov["block"] == block]
     if sorted(o["episode_settings"]["condition"]["value"] for o in (overlays[e] for e in eps)) != ["normal", "tube_leak"]:
         raise ValueError(f"block {block}: expected one normal and one tube_leak episode, got {eps}")
@@ -236,15 +352,17 @@ def run_block(plan: dict[str, Any], overlays: dict[str, dict[str, Any]], block: 
     loads: dict[str, Any] = {}
     for ep in sorted(eps):
         ov = overlays[ep]
-        cfg, prov = build_engine_config(plan, ov, horizon_s=horizon_s,
+        cfg, prov = build_engine_config(plan, ov, horizon_s=horizon_s, root_dir=root_dir,
                                         leak_override=leak_override if ov["episode_settings"]["condition"]["value"] == "tube_leak" else None)
-        rows = Simulator(seed=int(cfg["sim"]["seed"])).run(cfg)
+        rows, audit = run_engine(cfg)
         table = rows_to_table(rows)
         path = out_dir / f"{ep}.parquet"
         table.to_parquet(path, index=False)
         write_json(out_dir / f"{ep}.engine_config.json", cfg)
         write_json(out_dir / f"{ep}.provenance.json", prov)
-        loads[ep] = table["meta/load_cmd"].to_numpy()
+        loads[ep] = {"time": table["time"].to_numpy(),
+                     **{c: table[c].to_numpy() for c in EXOGENOUS_COLUMNS if c in table.columns},
+                     "sensor_draws_sha256": audit["sensor_draws_sha256"], "sensor_draws": audit["sensor_draws"]}
         records.append({
             "episode": ep, "block": block, "split": ov["episode_settings"]["split"]["value"],
             "condition": ov["episode_settings"]["condition"]["value"],
@@ -255,14 +373,33 @@ def run_block(plan: dict[str, Any], overlays: dict[str, dict[str, Any]], block: 
             "log_file": path.name, "log_sha256": sha256_file(path),
             "engine_config_sha256": sha256_obj(cfg), "overlay_sha256": sha256_obj(ov),
             "status_counts": {s: sum(1 for p in prov if p["status"] == s) for s in sorted({p["status"] for p in prov})},
+            "sensor_random_draws": audit["sensor_draws"], "sensor_random_draws_sha256": audit["sensor_draws_sha256"],
         })
-    a, b = (loads[e] for e in sorted(eps))
-    same = len(a) == len(b) and bool((a == b).all())
+    check = compare_exogenous(*(loads[e] for e in sorted(eps)))
     for r in records:
-        r["exogenous_load_identical_in_pair"] = same
-    if not same:
-        raise RuntimeError(f"block {block}: load command differs between the normal and leak branch")
+        r["exogenous_inputs_in_pair"] = check
+        r["exogenous_load_identical_in_pair"] = check["load_identical"]
+    if not check["identical"]:
+        raise RuntimeError(f"block {block}: exogenous inputs differ between the normal and leak branch: {check}")
     return records
+
+
+def compare_exogenous(a: dict[str, Any], b: dict[str, Any]) -> dict[str, Any]:
+    """Same physical-time exogenous inputs in a pair: row times, load command, feedwater temperature and
+    blowdown where logged, and the complete sequence of sensor random draws (hash and count)."""
+    import numpy as np
+
+    out: dict[str, Any] = {"time_grid_identical": len(a["time"]) == len(b["time"]) and bool(np.array_equal(a["time"], b["time"]))}
+    cols = [c for c in EXOGENOUS_COLUMNS if c in a and c in b]
+    for c in cols:
+        out[f"{c}_identical"] = out["time_grid_identical"] and bool(np.array_equal(a[c], b[c]))
+    out["load_identical"] = out.get("meta/load_cmd_identical", False)
+    out["sensor_random_draws_identical"] = (a["sensor_draws"] == b["sensor_draws"]
+                                            and a["sensor_draws_sha256"] == b["sensor_draws_sha256"])
+    out["columns_compared"] = cols
+    out["identical"] = bool(out["time_grid_identical"] and out["load_identical"] and out["sensor_random_draws_identical"]
+                            and all(out[f"{c}_identical"] for c in cols))
+    return out
 
 
 def main() -> int:
@@ -290,6 +427,10 @@ def main() -> int:
             raise SystemExit("study profile refused: executable readiness check failed")
         if any(v is not None for v in (args.horizon_s, args.onset_s, args.progression_s, args.leak_k)):
             raise SystemExit("study profile takes no overrides")
+        perrs, prel = rerun_study.check_engine_patches(plan["settings"]["study_engine_patches"]["value"], ROOT)
+        if perrs or not prel or any(r["relation"] != "identical" for r in prel):
+            raise SystemExit(f"study profile refused: study engine files not pinned to the candidate engine: {perrs}")
+    engine_pin = engine_files_identity()
     leak_override = {k: v for k, v in (("onset_s", args.onset_s), ("progression_duration_s", args.progression_s),
                                        ("leak_severity_k", args.leak_k)) if v is not None} or None
     out.mkdir(parents=True, exist_ok=True)
@@ -297,7 +438,8 @@ def main() -> int:
     blocks = [b.strip() for b in args.blocks.split(",") if b.strip()]
     episodes: list[dict[str, Any]] = []
     for block in blocks:
-        episodes += run_block(plan, overlays, block, out, horizon_s=args.horizon_s, leak_override=leak_override)
+        episodes += run_block(plan, overlays, block, out, horizon_s=args.horizon_s, leak_override=leak_override,
+                              root_dir=ROOT)
     manifest = {
         "label": ("reconstructed-configuration development run; not a reproduction of the original runs"
                   if args.profile == "dev" else "reconstructed-configuration study run"),
@@ -307,11 +449,12 @@ def main() -> int:
         "plan_file": str(plan_path.relative_to(ROOT)) if plan_path.is_relative_to(ROOT) else str(plan_path),
         "plan_sha256": sha256_file(plan_path),
         "readiness_executable_passed": rep["rerun_ready"],
+        "engine_files": engine_pin,
         "overrides": {"horizon_s": args.horizon_s, "leak": leak_override},
         "episodes": episodes,
     }
     write_json(out / "run_manifest.json", manifest)
-    print(json.dumps({k: v for k, v in manifest.items() if k != "episodes"}, indent=2, ensure_ascii=False))
+    print(json.dumps({k: v for k, v in manifest.items() if k not in ("episodes", "engine_files")}, indent=2, ensure_ascii=False))
     return 0
 
 

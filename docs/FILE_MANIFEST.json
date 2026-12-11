@@ -1,15 +1,15 @@
 {
   "repository": "CAPTW/boilerlens",
-  "total_files_excluding_self_manifest": 316,
-  "total_bytes_excluding_self_manifest": 4948117,
+  "total_files_excluding_self_manifest": 321,
+  "total_bytes_excluding_self_manifest": 5031171,
   "summary_by_top_level": {
     "(root)": {
       "files": 10,
       "bytes": 23478
     },
     "code": {
-      "files": 16,
-      "bytes": 276096
+      "files": 20,
+      "bytes": 334192
     },
     "data": {
       "files": 11,
@@ -17,7 +17,7 @@
     },
     "docs": {
       "files": 23,
-      "bytes": 234712
+      "bytes": 246072
     },
     "figures": {
       "files": 16,
@@ -29,11 +29,11 @@
     },
     "references": {
       "files": 8,
-      "bytes": 94166
+      "bytes": 96026
     },
     "rerun": {
       "files": 2,
-      "bytes": 19786
+      "bytes": 24057
     },
     "results": {
       "files": 13,
@@ -48,8 +48,8 @@
       "bytes": 11669
     },
     "simulator_source": {
-      "files": 160,
-      "bytes": 725956
+      "files": 161,
+      "bytes": 733423
     }
   },
   "files": [
@@ -97,8 +97,8 @@
     },
     {
       "path": "code/README.md",
-      "bytes": 6095,
-      "sha256": "02d2e12fb757ae399dfaa22ac51c53da11108e58e290b2a77acf5f4c34eefde6",
+      "bytes": 7121,
+      "sha256": "3f9f45994955c01fb8cfcf1df7abec0438fbbf1a81965df0936e6d39346e6ad5",
       "top_dir": "code"
     },
     {
@@ -120,6 +120,24 @@
       "top_dir": "code"
     },
     {
+      "path": "code/dev_checks/repro_review3_inputs.py",
+      "bytes": 4108,
+      "sha256": "5fcfc8a7fe77858a6948c4c1c09a279d60e34b965444876289189dc8284c01d4",
+      "top_dir": "code"
+    },
+    {
+      "path": "code/dev_checks/repro_review3_interval.py",
+      "bytes": 4512,
+      "sha256": "79db68589cd47f605d09c287d5e00aa3d3787ef920c6089d8960193fada33765",
+      "top_dir": "code"
+    },
+    {
+      "path": "code/dev_checks/repro_review3_protection.py",
+      "bytes": 3573,
+      "sha256": "687ed5379ef00671a79a75ea567a0ff30ed1d689420dcc2f2f79580e032951de",
+      "top_dir": "code"
+    },
+    {
       "path": "code/dev_checks/repro_review_findings.py",
       "bytes": 6371,
       "sha256": "bf024550aa0e5ff4e39b7377e9101841e5dcef909f87f67ec9051f898a148ae0",
@@ -127,8 +145,8 @@
     },
     {
       "path": "code/followup_analysis.py",
-      "bytes": 16270,
-      "sha256": "5714956cb79ed9b79ebfe6a9acb255cf86af32c83f63630171a61e15a0389ac5",
+      "bytes": 23925,
+      "sha256": "f1c832287cb614274360361a20ae54e3b2203dca8b6a37c61f09a7d5bde85f90",
       "top_dir": "code"
     },
     {
@@ -151,14 +169,14 @@
     },
     {
       "path": "code/rerun_runner.py",
-      "bytes": 17466,
-      "sha256": "dcdf12dc8fa31dee29530e59a595a984038b003343628864984e5de1124095e0",
+      "bytes": 25276,
+      "sha256": "6fd852a74076b1b3cfa685c91440c81bc8654b972be2b13ceae05280b33f6d01",
       "top_dir": "code"
     },
     {
       "path": "code/rerun_study.py",
-      "bytes": 15363,
-      "sha256": "4ecfbb6972ffe08b86dab39f1a82ee1ad64b81ae6ca9ff6c25a8ab8ebefae2d4",
+      "bytes": 22969,
+      "sha256": "d851e11e1042e367d40d5118a9a06d88ca7d7b2f7e43cab8058cca99c8da453c",
       "top_dir": "code"
     },
     {
@@ -169,8 +187,8 @@
     },
     {
       "path": "code/test_followup_analysis.py",
-      "bytes": 11377,
-      "sha256": "36f86b187c2c674846a6e98cb659e8c030df2c8826d87a2f5b31282b138ba5c8",
+      "bytes": 19765,
+      "sha256": "56c9c54a7b7636ab834c420c221a633b6c9a1edf0b1b404adbcff949254662e0",
       "top_dir": "code"
     },
     {
@@ -181,8 +199,14 @@
     },
     {
       "path": "code/test_rerun_plan.py",
-      "bytes": 8734,
-      "sha256": "1d1d4eae5622aa6a57ab803fb5fe90cc853da6f2403d8ddf9a046197e2b8000a",
+      "bytes": 13394,
+      "sha256": "e8d387a877b635aac304984eee60cd1b9d6820e7fbfc98e15736a4cfc9145a85",
+      "top_dir": "code"
+    },
+    {
+      "path": "code/test_rerun_runner.py",
+      "bytes": 8758,
+      "sha256": "bb7d862ccc8660c68122763295ad2e0a6f73f5a957e5a64e1067a81088aea82a",
       "top_dir": "code"
     },
     {
@@ -277,8 +301,8 @@
     },
     {
       "path": "docs/KNOWN_LIMITATIONS.md",
-      "bytes": 7604,
-      "sha256": "1cfa881992f7b4048cc672a68ac2245b470465d9ade4b5cbec2a42ece6b7629c",
+      "bytes": 8498,
+      "sha256": "65a5c598c1ad83cabc2eafd1ef59ba39517c06bf5b69008106ad39361f629b8b",
       "top_dir": "docs"
     },
     {
@@ -361,8 +385,8 @@
     },
     {
       "path": "docs/fix_candidate/CHANGE_IMPACT_REPORT_KO.md",
-      "bytes": 29201,
-      "sha256": "265bbf5ac88c0c743d98a4b097c4867246ceeec0f343ba05f8d303ba509fc79f",
+      "bytes": 39667,
+      "sha256": "8d0925e187cfc8c33689ae54044a6252f03baaaa253aacf97cd7249a2af3764e",
       "top_dir": "docs"
     },
     {
@@ -631,8 +655,8 @@
     },
     {
       "path": "references/KO_MANUSCRIPT_LITERATURE_TABLE.md",
-      "bytes": 9254,
-      "sha256": "4462034e08c748eefaf6b6aab7d20c9454f205b9767ac928eaf3b21107ffc6c0",
+      "bytes": 11114,
+      "sha256": "e7a25d49e4b5336e5fb4320cadc5d868f76da45321bb9a0cd119032acf7dfacf",
       "top_dir": "references"
     },
     {
@@ -679,14 +703,14 @@
     },
     {
       "path": "rerun/RERUN_GUIDE_KO.md",
-      "bytes": 11712,
-      "sha256": "4e781171a56337dd392a92e62cebd634995d52789611e03d363d45a7df85887e",
+      "bytes": 14905,
+      "sha256": "7e5fe1df5c7f32ce9b3d6d8cf3022f2fc5c822a9830260e845e4fa3534b5a340",
       "top_dir": "rerun"
     },
     {
       "path": "rerun/rerun_plan.json",
-      "bytes": 8074,
-      "sha256": "494a8aba804a7ec5bc2e06d05179810c3428516bec29cec8f43b494a2f060ee5",
+      "bytes": 9152,
+      "sha256": "86e71d69cc681a3b29d6b4ddd2af526b53e19d1bfdfd7b68e9fcd3750fc57c7d",
       "top_dir": "rerun"
     },
     {
@@ -1399,8 +1423,8 @@
     },
     {
       "path": "simulator_source/src/boiler_pdm_sim/degradation/scheduler.py",
-      "bytes": 16190,
-      "sha256": "542d11711cbda6d29a94cc16c7e332f1d0b20521d70762d5f47a74a912e17cad",
+      "bytes": 17492,
+      "sha256": "64e6f3b7c987cfd6df3f1064d0c523e8295a594acc950cabc78ec38a237a6c84",
       "top_dir": "simulator_source"
     },
     {
@@ -1441,8 +1465,8 @@
     },
     {
       "path": "simulator_source/src/boiler_pdm_sim/pipeline/config_types.py",
-      "bytes": 13684,
-      "sha256": "e8fbb30cb87467a477e14bf380462d04edf672b6a4e1986219f4fdf8e49cb5bc",
+      "bytes": 13973,
+      "sha256": "1f162fb76a270a5995e82d43721dc838f72002fdda8fd02e62a54959a7e80284",
       "top_dir": "simulator_source"
     },
     {
@@ -1573,8 +1597,8 @@
     },
     {
       "path": "simulator_source/src/boiler_pdm_sim/scenarios/profile.py",
-      "bytes": 2809,
-      "sha256": "8e43890cf3c29721683065845bd093f30ff2f261638adef1e935257c6ed0276d",
+      "bytes": 4157,
+      "sha256": "e2b0beb2d0d68e39be34659d49a7b1a9d68e90241140d4b5767ce739d89b8352",
       "top_dir": "simulator_source"
     },
     {
@@ -1585,8 +1609,8 @@
     },
     {
       "path": "simulator_source/src/boiler_pdm_sim/scenarios/scenario.py",
-      "bytes": 487,
-      "sha256": "07504509aa0ca878e72d8f8a907e9ba8170d440159f96f30c1649fa2be50a07b",
+      "bytes": 573,
+      "sha256": "74da5b68ece01a4e844bdbfcd4ab6a81c697ac795f44c831f6dfa3423b9a98ad",
       "top_dir": "simulator_source"
     },
     {
@@ -1633,8 +1657,8 @@
     },
     {
       "path": "simulator_source/src/boiler_pdm_sim/simulator.py",
-      "bytes": 49137,
-      "sha256": "e7677ef105e31662840df7d9f9b1f537b537d65dd793a223fe52d6fbf6cdc930",
+      "bytes": 50121,
+      "sha256": "51433e13f3b1af0dc48fe742dfff4725aba6bdf9cb41a6f647baedfe3257c42b",
       "top_dir": "simulator_source"
     },
     {
@@ -1809,6 +1833,12 @@
       "path": "simulator_source/tests/test_fix_candidate_review2.py",
       "bytes": 9572,
       "sha256": "de27af39f61c121160bb331f469858b3648e3b5bfa559225e05e72f8e0c8d578",
+      "top_dir": "simulator_source"
+    },
+    {
+      "path": "simulator_source/tests/test_fix_candidate_review3.py",
+      "bytes": 3458,
+      "sha256": "1ad4b12778e0032bafc34bc939e9fd6cae19d09c2dc846d4b3d5ce41244a8306",
       "top_dir": "simulator_source"
     },
     {

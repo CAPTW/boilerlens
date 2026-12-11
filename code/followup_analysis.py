@@ -5,19 +5,37 @@ The R2 reproduction path (code/reproduce_analysis.py) is unchanged and keeps
 its own first-alarm rule.  This module implements rules 1-8 of
 rerun/RERUN_GUIDE_KO.md section 4 for logs written by code/rerun_runner.py.
 
+Effective interval (every episode, computed BEFORE feature reconstruction):
+  exposure end  earliest of: run end (last log row), first row in the
+                process-protection trip state (label/safety_state == trip), first
+                row outside the model domain (truth/state_feasible <= 0).
+  rows kept     a trip or domain-exit row and every later row are removed
+                (that row is already in the post-boundary state); for run end all
+                rows are kept.  Features, the development-normal fit (sigmas and
+                regression coefficients), threshold calibration, alarm streams,
+                normal-run alarm counts and exposure, pre-onset alarm counts and
+                the functional event are all computed on the kept rows only, so
+                data after the boundary cannot change any of them.
+  exposure_s    exposure end - monitoring start (0 when the boundary comes
+                before the monitoring start).
+  insufficient  a development normal run with fewer than MIN_DEV_FIT_ROWS
+                available monitored rows (state or flow/command) after the cut
+                stops the analysis (InsufficientDevelopmentData).
+
 Per tube-leak block and per detector/policy:
-  exposure      [monitoring start, exposure end], exposure end = earliest of
-                run end, process-protection trip (label/safety_state == trip)
-                and model-domain exit (truth/state_feasible <= 0)
-  first alarm   first confirmed alarm at or after leak onset and not after the
-                exposure end.  It is NOT limited by the functional event or any
-                other future time.
+  first alarm   first confirmed alarm at or after leak onset within the kept
+                rows.  It is NOT limited by the functional event or any other
+                future time.
   status        detected | not_detected (censored at run end) |
                 censored_protection_trip | censored_domain_exit
   delay_s       first alarm - onset (detected only)
   lead_s        event start - first alarm (negative when the alarm comes after
-                the event start); event_status = event_not_observed when the
-                functional event does not occur (lead not computed)
+                the event start), only when event_status = event_observed, i.e.
+                the full dwell condition is confirmed within the kept rows.
+                event_unconfirmed_at_exposure_end: the condition is active at
+                the exposure end but its dwell is not complete (no lead);
+                event_not_observed: no such condition in the kept rows (no lead).
+                Detection delay does not depend on the event.
   at the alarm  truth/m_leak, truth/steam_flow, their ratio and
                 truth/drum_pressure read from the log row at the alarm time
                 (row times and alarm times are the same grid; no approximation)
@@ -61,6 +79,56 @@ from _common import (  # noqa: E402
 
 DETECTORS = ("S", "F", "D", "C")
 POLICIES = ("P1", "P2", "P3")
+MIN_DEV_FIT_ROWS = 10
+EVENT_LEVEL_CUTOFF_M = 0.75
+EVENT_DWELL_S = 120.0
+
+
+class InsufficientDevelopmentData(ValueError):
+    """Development normal data inside the effective interval is too short to fit or calibrate."""
+
+
+def exposure_bounds(log: Mapping[str, np.ndarray], start_s: float) -> dict[str, Any]:
+    """Effective interval of one episode, from the full log, before any feature is computed.
+
+    Returns the exposure end, its reason, the number of rows kept (rows before
+    a trip/domain-exit row; all rows when the run ends first) and the sources.
+    """
+    t = np.asarray(log["time"], dtype=float)
+    trip_t, dom_t, src = extract_raw_trip_and_domain_exit(log, t, {})
+    ends = [("run_end", float(t[-1]))]
+    if trip_t is not None:
+        ends.append(("protection_trip", float(trip_t)))
+    if dom_t is not None:
+        ends.append(("domain_exit", float(dom_t)))
+    reason, end = min(ends, key=lambda x: (x[1], x[0] != "run_end"))
+    n_keep = len(t) if reason == "run_end" else int(np.searchsorted(t, end - 1e-9))
+    return {"exposure_end_s": end, "exposure_end_reason": reason, "n_rows_kept": n_keep,
+            "n_rows_total": int(len(t)), "trip_s": trip_t, "domain_exit_s": dom_t,
+            "exposure_s": max(0.0, end - start_s), **src}
+
+
+def truncate_log(log: Mapping[str, np.ndarray], n_keep: int) -> dict[str, np.ndarray]:
+    return {k: (v[:n_keep] if isinstance(v, np.ndarray) and v.ndim >= 1 and len(v) == len(log["time"]) else v)
+            for k, v in log.items()}
+
+
+def functional_event(log: Mapping[str, np.ndarray]) -> tuple[str, float | None, float | None]:
+    """Functional event on the kept rows: (status, start, confirmation)."""
+    t = np.asarray(log["time"], dtype=float)
+    if t.size == 0:
+        return "event_not_observed", None, None
+    ev_start, ev_conf = detect_functional_event(t, log["meta/fw_cmd"], log["truth/drum_level"],
+                                                level_cutoff=EVENT_LEVEL_CUTOFF_M, dwell_s=EVENT_DWELL_S)
+    if ev_start is not None:
+        return "event_observed", ev_start, ev_conf
+    cond = (np.asarray(log["meta/fw_cmd"], dtype=float) >= 0.95) & (np.asarray(log["truth/drum_level"], dtype=float) <= EVENT_LEVEL_CUTOFF_M)
+    if cond[-1]:
+        a = len(cond) - 1
+        while a > 0 and cond[a - 1]:
+            a -= 1
+        return "event_unconfirmed_at_exposure_end", float(t[a]), None
+    return "event_not_observed", None, None
 
 
 def load_run_log(path: Path) -> dict[str, np.ndarray]:
@@ -131,28 +199,43 @@ def _row_at(log: Mapping[str, np.ndarray], t_alarm: float) -> int:
 
 def block_outcome(*, alarms: Sequence[float], onset_s: float, start_s: float, run_end_s: float,
                   trip_s: float | None, domain_exit_s: float | None, event_start_s: float | None,
-                  event_confirm_s: float | None) -> dict[str, Any]:
-    """Classify one leak run for one detector/policy (rules 1-6)."""
+                  event_confirm_s: float | None, event_status: str | None = None) -> dict[str, Any]:
+    """Classify one leak run for one detector/policy (rules 1-6).
+
+    Boundary rule: an alarm at a trip or domain-exit time is outside the
+    interval (that row is already in the post-boundary state); an alarm at the
+    run end is inside.  The functional event counts (and lead is computed) only
+    when event_status is event_observed and its confirmation lies inside the
+    interval.
+    """
     ends = [("run_end", run_end_s)]
     if trip_s is not None:
         ends.append(("protection_trip", float(trip_s)))
     if domain_exit_s is not None:
         ends.append(("domain_exit", float(domain_exit_s)))
-    end_reason, exposure_end = min(ends, key=lambda x: x[1])
-    post = [a for a in alarms if a >= onset_s - 1e-9 and a <= exposure_end + 1e-9]
-    pre = [a for a in alarms if a < onset_s - 1e-9 and a >= start_s - 1e-9]
+    end_reason, exposure_end = min(ends, key=lambda x: (x[1], x[0] != "run_end"))
+
+    def inside(x: float) -> bool:
+        return x <= exposure_end + 1e-9 if end_reason == "run_end" else x < exposure_end - 1e-9
+
+    post = [a for a in alarms if a >= onset_s - 1e-9 and inside(a)]
+    pre = [a for a in alarms if a < onset_s - 1e-9 and a >= start_s - 1e-9 and inside(a)]
+    if event_status is None:
+        event_status = "event_observed" if event_start_s is not None else "event_not_observed"
+    if event_status == "event_observed" and (event_confirm_s is None or not inside(float(event_confirm_s))):
+        event_status = "event_unconfirmed_at_exposure_end" if event_start_s is not None and inside(float(event_start_s)) else "event_not_observed"
     out: dict[str, Any] = {
         "onset_s": onset_s, "exposure_start_s": start_s, "exposure_end_s": exposure_end,
         "exposure_end_reason": end_reason, "pre_onset_alarms": len(pre),
-        "event_start_s": event_start_s, "event_confirm_s": event_confirm_s,
-        "event_status": "event_observed" if event_start_s is not None else "event_not_observed",
+        "event_start_s": event_start_s, "event_confirm_s": event_confirm_s if event_status == "event_observed" else None,
+        "event_status": event_status,
         "first_alarm_s": None, "delay_s": None, "lead_s": None,
     }
     if post:
         a = float(post[0])
         out.update(status="detected", first_alarm_s=a, delay_s=a - onset_s,
                    censor_s=None, censor_reason=None)
-        if event_start_s is not None:
+        if event_status == "event_observed":
             out["lead_s"] = float(event_start_s) - a
     elif end_reason == "run_end":
         out.update(status="not_detected", censor_s=exposure_end, censor_reason="no alarm before run end")
@@ -165,37 +248,72 @@ def block_outcome(*, alarms: Sequence[float], onset_s: float, start_s: float, ru
 def analyse(runs_dir: Path, *, start_s: float, window_s: float, persist_s: float, cooldown_s: float) -> dict[str, Any]:
     manifest = json.loads((runs_dir / "run_manifest.json").read_text(encoding="utf-8"))
     eps = {e["episode"]: e for e in manifest["episodes"]}
-    logs = {ep: load_run_log(runs_dir / e["log_file"]) for ep, e in eps.items()}
+    full_logs = {ep: load_run_log(runs_dir / e["log_file"]) for ep, e in eps.items()}
+    return analyse_logs(full_logs, eps, start_s=start_s, window_s=window_s, persist_s=persist_s, cooldown_s=cooldown_s)
+
+
+def _empty_trace(log: Mapping[str, np.ndarray]) -> dict[str, np.ndarray]:
+    n = len(log["time"])
+    nan = np.full(n, np.nan)
+    off = np.zeros(n, dtype=bool)
+    return {"time": np.asarray(log["time"], dtype=float), "state_score": nan, "flow_z": nan, "command_z": nan,
+            "combined_score": nan, "available_state": off, "available_flow_command": off}
+
+
+def analyse_logs(full_logs: Mapping[str, Mapping[str, np.ndarray]], eps: Mapping[str, Mapping[str, Any]], *,
+                 start_s: float, window_s: float, persist_s: float, cooldown_s: float) -> dict[str, Any]:
+    """Analysis on in-memory logs (``eps``: episode -> block, split, condition, onset_s)."""
+    bounds = {ep: exposure_bounds(full_logs[ep], start_s) for ep in eps}
+    logs = {ep: truncate_log(full_logs[ep], bounds[ep]["n_rows_kept"]) for ep in eps}
     dev_normals = [ep for ep, e in eps.items() if e["split"] == "development" and e["condition"] == "normal"]
     if not dev_normals:
-        raise ValueError("no development normal run: thresholds cannot be calibrated")
+        raise InsufficientDevelopmentData("no development normal run: thresholds cannot be calibrated")
+    for ep in dev_normals:
+        if bounds[ep]["n_rows_kept"] < 2 or bounds[ep]["exposure_s"] <= 0.0:
+            raise InsufficientDevelopmentData(
+                f"{ep}: effective interval ends at {bounds[ep]['exposure_end_s']} s "
+                f"({bounds[ep]['exposure_end_reason']}), before the monitoring start {start_s} s")
     dev_blocks = sorted({eps[ep]["block"] for ep in dev_normals})
-    rec = reconstruct_features_from_observations(logs, list(eps), dev_blocks=dev_blocks, window_s=window_s,
+    usable = [ep for ep in eps if bounds[ep]["n_rows_kept"] >= 2]
+    rec = reconstruct_features_from_observations(logs, usable, dev_blocks=dev_blocks, window_s=window_s,
                                                  start_s=start_s, require_conditioned=True)
-    traces = rec["traces"]
+    traces = dict(rec["traces"])
+    for ep in eps:
+        if ep not in traces:
+            traces[ep] = _empty_trace(logs[ep])
+    for ep in dev_normals:
+        tr = traces[ep]
+        mon = tr["time"] >= start_s
+        n_state = int(np.count_nonzero(mon & tr["available_state"]))
+        n_fc = int(np.count_nonzero(mon & tr["available_flow_command"]))
+        if min(n_state, n_fc) < MIN_DEV_FIT_ROWS:
+            raise InsufficientDevelopmentData(
+                f"{ep}: {n_state} state rows and {n_fc} flow/command rows available inside the effective "
+                f"interval (minimum {MIN_DEV_FIT_ROWS}); fit and thresholds not computed")
     th = calibrate(traces, dev_normals, start_s=start_s, persist_s=persist_s, cooldown_s=cooldown_s)
     blocks: list[dict[str, Any]] = []
     normals: list[dict[str, Any]] = []
     for ep, e in sorted(eps.items()):
-        log, tr = logs[ep], traces[ep]
+        log, tr, bd = logs[ep], traces[ep], bounds[ep]
         streams = alarm_streams(tr, th, start_s=start_s, persist_s=persist_s, cooldown_s=cooldown_s)
-        t = np.asarray(log["time"], dtype=float)
         if e["condition"] == "normal":
-            exposure = float(t[-1] - start_s)
+            exposure = bd["exposure_s"]
             for name in DETECTORS + POLICIES:
                 normals.append({"episode": ep, "block": e["block"], "split": e["split"], "detector_or_policy": name,
                                 "alarm_count": len(streams[name]) if name not in ("P2", "P3") else None,
                                 "first_alarm_exists": bool(streams[name]),
                                 "monitoring_exposure_s": exposure,
+                                "exposure_end_s": bd["exposure_end_s"], "exposure_end_reason": bd["exposure_end_reason"],
                                 "note": "" if name not in ("P2", "P3") else "OR-policy repeat count/cooldown not defined; existence only"})
             continue
-        trip_t, dom_t, src = extract_raw_trip_and_domain_exit(log, t, {})
-        ev_start, ev_conf = detect_functional_event(t, log["meta/fw_cmd"], log["truth/drum_level"])
+        ev_status, ev_start, ev_conf = functional_event(log)
+        run_end = float(np.asarray(full_logs[ep]["time"], dtype=float)[-1])
         for name in DETECTORS + POLICIES:
-            o = block_outcome(alarms=streams[name], onset_s=float(e["onset_s"]), start_s=start_s, run_end_s=float(t[-1]),
-                              trip_s=trip_t, domain_exit_s=dom_t, event_start_s=ev_start, event_confirm_s=ev_conf)
+            o = block_outcome(alarms=streams[name], onset_s=float(e["onset_s"]), start_s=start_s, run_end_s=run_end,
+                              trip_s=bd["trip_s"], domain_exit_s=bd["domain_exit_s"], event_start_s=ev_start,
+                              event_confirm_s=ev_conf, event_status=ev_status)
             row = {"block": e["block"], "split": e["split"], "episode": ep, "detector_or_policy": name, **o,
-                   "trip_source": src["trip_source"], "domain_exit_source": src["domain_exit_source"]}
+                   "trip_source": bd["trip_source"], "domain_exit_source": bd["domain_exit_source"]}
             if o["first_alarm_s"] is not None:
                 i = _row_at(log, o["first_alarm_s"])
                 leak = float(log["truth/m_leak"][i])
@@ -233,6 +351,18 @@ def analyse(runs_dir: Path, *, start_s: float, window_s: float, persist_s: float
         "units": {"delay_s": "s", "lead_s": "s (event start - alarm; negative = after event start)",
                   "leak_flow_at_alarm_kg_s": "kg/s (truth/m_leak)", "steam_flow_at_alarm_kg_s": "kg/s (truth/steam_flow)"},
         "fit_params": rec["fit_params"],
+        "fit_sample_n": rec["fit_sample_n"],
+        "state_fit_sample_n": rec["state_fit_sample_n"],
+        "effective_interval": {
+            "rule": ("exposure end = earliest of run end, first protection-trip row, first domain-exit row; "
+                     "the trip/domain-exit row and later rows are removed before feature reconstruction, "
+                     "fitting, calibration, alarm counting and event detection; run end keeps every row"),
+            "min_dev_fit_rows": MIN_DEV_FIT_ROWS,
+            "per_episode": {ep: {k: bounds[ep][k] for k in ("exposure_end_s", "exposure_end_reason", "n_rows_kept",
+                                                            "n_rows_total", "exposure_s")} for ep in sorted(eps)},
+        },
+        "functional_event": {"rule": f"meta/fw_cmd >= 0.95 and truth/drum_level <= {EVENT_LEVEL_CUTOFF_M} m for "
+                                     f"{EVENT_DWELL_S} s, confirmed inside the effective interval"},
     }
     return {"blocks": blocks, "summary": summary, "normals": normals, "normal_summary": normal_summary, "definitions": definitions}
 

@@ -79,12 +79,21 @@ items. Paths that were checked but left unchanged:
   through the sensor model for logging. The controller and the monitor receive only the four conditioned
   observation channels, each row records whether that channel's sensor is configured
   (`meta/obs_sensor_configured_*`), and the rerun runner refuses a control channel without a sensor
-  configuration. The feedwater-flow sensor used by the runner is an assumption (the public base config
-  has none).
+  configuration. Unless the plan gives a machine-readable sensor table, the feedwater-flow sensor used by
+  the runner is an assumption (the public base config has none).
 - **Invalid-input transfer policy:** when the level input is unavailable at a manual-to-cascade
   transfer, the transfer is deferred, the valve is held at its position and the level and flow PI
-  states are preserved until valid inputs return. This is an explicit control behaviour of the fix
+  states are preserved until valid inputs return. During normal cascade operation an expired level input
+  is different: the outer level PI holds its last output and the inner flow PI keeps updating while the
+  steam-flow and feedwater-flow inputs are valid. Both are explicit control behaviours of the fix
   candidate, not a certified safe-stop policy.
+- **Fault-progress protection:** the engine default still lets the fault-progress alarm and trip
+  (progress 0.7 and 1.0, an oracle of the leak schedule) act on the commands. The rerun runner turns
+  this off (`safety.fault_progress_actuation: false`), so in rerun logs only pressure and level process
+  protection acts and the progress events are recorded only.
+- **Exogenous inputs:** integer stream IDs are used as numpy seeds; whether they reproduce the original
+  generator states cannot be checked without the study source. A recovered study engine file that
+  differs from the candidate engine is reported, never copied in.
 - **Feedwater temperature:** the ab4 backend uses the configured temperature for rated calibration but
   60 °C in the dynamics unless a boundary input is given. The study value is 60 °C; other values are
   unverified.

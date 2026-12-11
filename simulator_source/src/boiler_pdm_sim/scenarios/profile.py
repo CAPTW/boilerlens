@@ -71,3 +71,29 @@ class StepProfile(ScenarioProfile):
         event = self._pending_event
         self._pending_event = None
         return event
+
+
+class TapeProfile(ScenarioProfile):
+    """Load command read from a recorded tape (fix candidate, additive).
+
+    cfg: {"time_s": [...], "value": [...], "interpolation": "previous" | "linear"}.
+    Times must be strictly increasing and start at or before 0 s; the value is
+    held after the last time.  No random draws.
+    """
+
+    def __init__(self, cfg: dict) -> None:
+        self.t = np.asarray(cfg["time_s"], dtype=float)
+        self.v = np.asarray(cfg["value"], dtype=float)
+        self.interp = str(cfg.get("interpolation", "previous"))
+        if self.t.ndim != 1 or self.t.size == 0 or self.t.size != self.v.size:
+            raise ValueError("tape: time_s and value must be equal-length non-empty lists")
+        if np.any(np.diff(self.t) <= 0.0) or not np.all(np.isfinite(self.t)) or not np.all(np.isfinite(self.v)):
+            raise ValueError("tape: times must be finite and strictly increasing, values finite")
+        if self.interp not in ("previous", "linear"):
+            raise ValueError("tape: interpolation must be 'previous' or 'linear'")
+
+    def value(self, t: float) -> float:
+        if self.interp == "linear":
+            return float(np.clip(np.interp(t, self.t, self.v), 0.0, 1.0))
+        i = int(np.searchsorted(self.t, t + 1e-9, side="right")) - 1
+        return float(np.clip(self.v[max(i, 0)], 0.0, 1.0))
