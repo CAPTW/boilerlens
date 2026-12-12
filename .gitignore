@@ -12,3 +12,8 @@ figures_reproduced/
 *.pdf
 .DS_Store
 Thumbs.db
+rerun_overlays/
+rerun_outputs/
+
+# original study inputs obtained from the authors are never committed
+private_inputs/

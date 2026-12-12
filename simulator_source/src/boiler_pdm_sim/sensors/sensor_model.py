@@ -34,8 +34,19 @@ class SensorModel:
         self._held_values: dict[str, float] = {}
         self._last_sample_time: dict[str, float] = {}
         self._filter_state: dict[str, float] = {}
+        # time of the last filter update per channel: the first-order lag is
+        # advanced by the time actually elapsed between delivered samples, so
+        # skipped (unsampled), repeated and dropped-out calls neither lose nor
+        # double-count time.
+        self._filter_time: dict[str, float] = {}
         self._dead_time_queue: dict[str, deque[tuple[float, float]]] = {}
         self._last_quality: dict[str, str] = {}
+        # Acquisition bookkeeping (fix candidate): time at which the value now
+        # being delivered was acquired, and whether the current call acquired a
+        # new sample.  Between sample instants the model re-delivers the held
+        # value; that retransmission is not a new measurement.
+        self._sample_time: dict[str, float] = {}
+        self._sample_fresh: dict[str, bool] = {}
 
         for key, raw in self.cfg.items():
             self._base_terms[key] = {
@@ -60,6 +71,25 @@ class SensorModel:
     def last_quality_flags(self) -> dict[str, str]:
         return dict(self._last_quality)
 
+    def last_sample_info(self) -> dict[str, dict[str, float | bool]]:
+        """Per channel: acquisition time of the delivered value and freshness.
+
+        ``sample_t`` is the time of the sample instant that produced the value
+        delivered by the last :meth:`observe` call (the call time itself for a
+        newly acquired sample, the earlier sample instant for a re-delivered
+        held value).  ``fresh`` is True only when that call acquired a new
+        sample.  ``configured`` is False for channels without a sensor
+        configuration, which the model passes through from plant truth.
+        """
+        return {
+            ch: {
+                "sample_t": float(self._sample_time.get(ch, float("nan"))),
+                "fresh": bool(self._sample_fresh.get(ch, False)),
+                "configured": ch in self.cfg,
+            }
+            for ch in self._sample_time
+        }
+
     @staticmethod
     def _block_len(rng: np.random.Generator, cfg: dict[str, Any]) -> int:
         min_len = max(1, int(cfg.get("block_dropout_len_min", 3)))
@@ -77,14 +107,13 @@ class SensorModel:
     def _filter_and_delay(self, channel: str, t: float, raw_value: float, terms: dict[str, Any]) -> float:
         tau = max(0.0, _as_float(terms.get("tau_s", 0.0), 0.0))
         filtered = float(raw_value)
-        if tau > 1e-6:
-            prev = self._filter_state.get(channel, filtered)
-            sample_dt = max(1e-6, _as_float(terms.get("sample_period_s", 0.0), 0.0) or 1e-6)
-            alpha = 1.0 - float(np.exp(-sample_dt / tau))
+        if tau > 1e-6 and channel in self._filter_state:
+            prev = self._filter_state[channel]
+            elapsed = max(0.0, float(t) - self._filter_time.get(channel, float(t)))
+            alpha = 1.0 - float(np.exp(-elapsed / tau))
             filtered = float(prev + alpha * (filtered - prev))
-            self._filter_state[channel] = filtered
-        else:
-            self._filter_state[channel] = filtered
+        self._filter_state[channel] = filtered
+        self._filter_time[channel] = float(t)
 
         dead_time = max(0.0, _as_float(terms.get("dead_time_s", 0.0), 0.0))
         if dead_time <= 1e-9:
@@ -120,10 +149,14 @@ class SensorModel:
                 obs[ch] = float(held)
                 self._last_quality[ch] = self._last_quality.get(ch, "stale")
                 sample_flags[ch] = False
+                self._sample_fresh[ch] = False
+                self._sample_time.setdefault(ch, float(last_sample_time))
                 continue
 
             self._last_sample_time[ch] = float(t)
             sample_flags[ch] = True
+            self._sample_fresh[ch] = True
+            self._sample_time[ch] = float(t)
 
             remaining = self._block_remaining.get(ch, 0)
             if remaining > 0:
@@ -181,6 +214,19 @@ class SensorModel:
                 key in level_override
                 for key in ("reference_leg_temp_shift_C", "wet_leg_density_scale", "impulse_line_plugging", "reverse_action", "freeze_after_s")
             ))
+            base_quality = self._last_quality.get("drum_level", "good")
+            if dp_enabled and bool(sample_flags.get("drum_level", True)) and (
+                not np.isfinite(float(obs.get("drum_level", float("nan")))) or base_quality == "bad"
+            ):
+                # Base level sample is missing (dropout/block dropout) or out of
+                # range: the derived DP channels inherit that state instead of
+                # being recomputed (previously NaN was clipped to range_max and
+                # reported as quality "good").
+                base_val = float(obs.get("drum_level", float("nan")))
+                for key in ("drum_level", "drum_level_dp_raw", "drum_level_compensated"):
+                    obs[key] = base_val
+                    self._last_quality[key] = "bad"
+                dp_enabled = False
             if dp_enabled:
                 dp = self._drum_level_dp.observe(
                     t,
@@ -202,5 +248,9 @@ class SensorModel:
                     obs["drum_level_radar"] = float(dp.level_radar)
                     self._held_values["drum_level_radar"] = float(dp.level_radar)
                     self._last_quality["drum_level_radar"] = "good" if str(dp.quality) == "good" else str(dp.quality)
+            for key in ("drum_level_dp_raw", "drum_level_compensated", "drum_level_radar"):
+                if key in obs and "drum_level" in self._sample_time:
+                    self._sample_time[key] = self._sample_time["drum_level"]
+                    self._sample_fresh[key] = self._sample_fresh.get("drum_level", False)
 
         return obs

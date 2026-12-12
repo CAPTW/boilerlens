@@ -2,30 +2,39 @@
 
 # BoilerLens
 
-**Early tube-leak warning in closed-loop boilers.**
+**Comparing alarm configurations in a closed-loop boiler simulation.**
 
 [Project page](https://captw.github.io/boilerlens/) · [Research guide](docs/README.md) · [Reproduce](REPRODUCIBILITY.md) · [Figures](figures/FIGURE_MAP.md) · [Citation](CITATION.cff)
 
-BoilerLens is the research companion for:
+BoilerLens is the research companion for the registered manuscript:
 
 > **Feedwater-Demand Residuals for Early Tube-Leak Warning in a Closed-Loop Auxiliary-Boiler Simulation**
 
-Closed-loop control can compensate for a developing leak and conceal its effect on the regulated state. This study asks whether feedwater-demand residuals provide earlier warning than the specified pressure-and-level detector. It compares state-only, flow-only, demand-only, and combined detection in a marine auxiliary-boiler simulation.
+**Research question.** In a closed-loop marine auxiliary-boiler simulation, how do alarm configurations built on state deviation, flow residual and feedwater-command residual compare, and how do thresholds and persistence conditions change when an alarm is confirmed?
+
+Closed-loop control can compensate for a developing tube leak, so the regulated pressure and drum level may move little while the controller works harder. The study compares four alarm configurations on paired normal and leak runs of the same simulator.
 
 ## Study at a glance
 
 | Study element | Scope |
 |---|---|
-| Simulation episodes | **24 deterministic episodes**, each **6 h** long |
-| Paired design | **12 normal–leak pairs**: 4 development blocks and 8 evaluation blocks |
-| Warning methods | **4 methods**, with fitted references and thresholds based on development-normal data |
-| Analysis version | **R2**, a reanalysis of stored outputs; no new trajectories were generated |
+| Simulation | Deterministic closed-loop auxiliary-boiler model; 24 episodes of 6 h, 2 s step, controller fed by observed signals |
+| Paired design | 12 normal–leak pairs sharing seed and inputs within each block: development D1–D4 (references and thresholds from normal runs only) and evaluation E1–E8. Base steam-valve command 0.55 (D1–D2, E1–E4) or 0.50 (D3–D4, E5–E8); this is a valve command, not a percentage of rated load |
+| Alarm configurations | State-only (pressure and level deviation), flow-only (flow residual), demand-only (feedwater-command residual), combined (maximum of flow and demand scores) |
+| Detector windows and confirmation | State detector: two-sided 120 s EWMA of pressure and level deviations. Flow and command residuals: 600 s trailing window. Every configuration: 600 s persistence to confirm an alarm, then 1,800 s re-notification wait |
+| Metrics | Primary: detection delay over all eight evaluation leak blocks. Also reported: same-block alarm-time differences and alarms in normal evaluation runs. Auxiliary: lead before a defined functional-degradation interval |
 
-Sources: [block design](data/block_design.json), [data provenance](docs/DATA_PROVENANCE.md), and [analysis definitions](code/_common.py).
+Sources: [episode metadata](data/episode_metadata.csv), [block design](data/block_design.json), [analysis definitions](code/_common.py).
 
-**Preserved result:** demand-only and combined detection both have a **59.0 min median strict lead** across the seven observed functional events in eight evaluation leak episodes. E5 has no observed primary functional event within the six-hour horizon. Strict lead ends at the start of the defined functional-event interval; it is not time to rupture or trip. Flow-only detection alarms earlier than demand-only in E5 and E6. See the [full comparison and event definition](https://captw.github.io/boilerlens/#findings), [source summary](results/summary.csv), and [episode results](results/episode_results.csv).
+## Results and their status
 
-These findings apply to this deterministic simulation study. They do not establish field performance. The manuscript's frozen research version is [v1.0.6-pub053-r2](https://github.com/CAPTW/boilerlens/releases/tag/v1.0.6-pub053-r2); maintained documentation on the default branch does not change that tag.
+**Preserved R2 results (보존된 R2 결과)** (frozen release, not rerun on this branch): median detection delay over the eight evaluation leak blocks is 127.3 min (state-only), 86.4 min (flow-only), 75.9 min (demand-only) and 75.9 min (combined). Flow-only alarms earlier than demand-only in E5 and E6. In the eight evaluation normal runs, state-only records one alarm and the others none. As an auxiliary metric, the median lead before the functional-degradation interval is 59.0 min for demand-only and combined over seven observed events; E5 has no observed event within 6 h. "Early" here means before that defined interval; it is not time to rupture or trip. See [summary.csv](results/summary.csv) and [episode_results.csv](results/episode_results.csv).
+
+**Post-hoc policy analysis of existing records (기존 기록의 사후 정책 분석)** ([results_posthoc_r2](results_posthoc_r2/README.md)): three combination policies are recomputed from the preserved tables to separate the threshold effect from the combination-order effect. Per-component thresholds with OR alarm 382 s earlier in E5 and 690 s earlier in E6 than the preserved combined rule; the median delay is unchanged at 75.9 min. This is an analysis of stored records, not a new simulation.
+
+**Fix candidate before rerun (재실험 전 수정 후보)** ([change and impact report](docs/fix_candidate/CHANGE_IMPACT_REPORT_KO.md)): this branch fixes controller, sensor and event-definition defects in the public simulator snapshot and adds regression tests. It also adds a rerun runner and a follow-up analysis whose execution path is checked on short development runs only. The effect on the original study is not yet confirmed, and the full rerun is not executable because the original study materials were not obtained and parts of the applied configuration are missing ([rerun guide](rerun/RERUN_GUIDE_KO.md)). No post-fix study results are published.
+
+These findings apply to this deterministic simulation. They do not establish field performance, small-leak detection limits, crack growth or remaining life. The cited research version is [v1.0.6-pub053-r2](https://github.com/CAPTW/boilerlens/releases/tag/v1.0.6-pub053-r2); later branches do not change that tag.
 
 ## Quick start: verify the public materials
 
@@ -49,7 +58,7 @@ Run `python -B code/test_analysis.py` for the isolated synthetic tests. Their re
 | **Public repository + 48 original NPZ files** | Reconstruct features and analysis from 24 observation files and 24 score-trace files, then compare with the reference outputs. |
 | **Original study archive** | Regenerate the simulation with its study-patched source, applied configurations, and run inputs. These are external to this repository. |
 
-The public simulator is a **base source snapshot**, with settings that differ from the study-time copy. The original NPZ files, applied per-episode configurations, study-patched source, and formatted manuscript DOCX/PDF are not bundled. The [data provenance](docs/DATA_PROVENANCE.md) describes the corresponding-author request arrangement; [source provenance](docs/SOURCE_PROVENANCE.md) explains the source differences.
+The public simulator began as a **base source snapshot** with settings that differ from the study-time copy. On the fix-candidate branch it is a **fix-candidate runtime** (수정 후보 실행본), not the preserved snapshot. The original NPZ files, applied per-episode configurations, study-patched source, and formatted manuscript DOCX/PDF are not bundled. The [data provenance](docs/DATA_PROVENANCE.md) describes the corresponding-author request arrangement; [source provenance](docs/SOURCE_PROVENANCE.md) explains the source differences.
 
 Without archive flags, incomplete raw inputs produce an error. A complete set of 48 NPZ files selects raw reconstruction even when archive flags are supplied. Use the [workflow guide](REPRODUCIBILITY.md) to select the mode that matches your inputs.
 
@@ -66,7 +75,7 @@ Without archive flags, incomplete raw inputs produce an error. A complete set of
 
 ## AI assistance and responsibility
 
-OpenAI Codex was the principal AI coding tool for the boiler simulator and `ab4` physical model under author specification and review. Google Antigravity assisted with manuscript preparation, citation automation, and companion-repository assembly. The [AI usage statement](docs/AI_USAGE_AUDIT.md) records these roles and distinguishes them from unverified private session details. The authors retain responsibility for the work and its scientific claims.
+OpenAI Codex was the principal AI coding tool for the boiler simulator, the `ab4` physical model, control logic and test code, under author specification and review. Google Antigravity assisted with manuscript preparation, citation automation and companion-repository assembly. On the fix-candidate branch, Anthropic Claude (Claude Code) reproduced and fixed the listed controller, sensor and analysis defects, wrote their regression tests, the post-hoc policy script, the rerun plan, the literature table and these documentation updates; the authors review that branch before any merge. The [AI usage statement](docs/AI_USAGE_AUDIT.md) records each role and what remains unverified. The authors retain responsibility for the design, interpretation and scientific claims.
 
 ## Citation and reuse
 

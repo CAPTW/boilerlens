@@ -85,6 +85,21 @@ SCHEMA_LOCK = {
         "control_mode_*_to_*_t=*",
         "control_strategy_*_to_*_t=*",
         "trip_reset_condition*_t=*",
+        # fix candidate (additive; schema_version unchanged): observation
+        # conditioning and bumpless-transfer events.  Each carries the step
+        # time t of the controller step that produced it.
+        #   control_input_<channel>_<valid|held|unavailable>_t=<t>
+        #     emitted when a controller input channel enters or leaves
+        #     "unavailable" (hold expired / recovered)
+        #   <loop>_transfer_output_clamped_t=<t>
+        #   <loop>_transfer_deferred_invalid_input_t=<t>
+        #   <loop>_transfer_completed_t=<t>
+        "control_input_*_valid_t=*",
+        "control_input_*_held_t=*",
+        "control_input_*_unavailable_t=*",
+        "*_transfer_output_clamped_t=*",
+        "*_transfer_deferred_invalid_input_t=*",
+        "*_transfer_completed_t=*",
     ],
     "core_columns": ["time", "scenario_id", "truth/*", "obs/*", "meta/*"],
 }
@@ -141,6 +156,11 @@ _EVENT_ALLOWED_LITERALS = {
     "steam_actuator_saturation",
     "steam_actuator_rate_limit",
     "steam_actuator_stiction",
+    # fix candidate: actuator chain received a non-finite target and held its
+    # last command (step-local literal, like the other actuator events)
+    "fuel_actuator_hold_invalid_command",
+    "feedwater_actuator_hold_invalid_command",
+    "steam_actuator_hold_invalid_command",
     "safety_alarm_limited",
     "safety_trip_hard_stop",
     "sat_feedwater_flow_pid_lower",
