@@ -9,9 +9,15 @@ Effective interval (every episode, computed BEFORE feature reconstruction):
   exposure end  earliest of: run end (last log row), first row in the
                 process-protection trip state (label/safety_state == trip), first
                 row outside the model domain (truth/state_feasible <= 0).
+  same time     when ends coincide, protection_trip comes first, then
+                domain_exit, then run_end.  A trip or domain exit on the last
+                log row is therefore a trip/domain-exit end, not a run end.
   rows kept     a trip or domain-exit row and every later row are removed
-                (that row is already in the post-boundary state); for run end all
-                rows are kept.  Features, the development-normal fit (sigmas and
+                (that row is already in the post-boundary state), also when it
+                is the last row; for a run end with neither, all rows are kept.
+                Log truncation and block_outcome use the same rule
+                (exposure_end / inside_interval).  An alarm or an event
+                confirmation on a trip or domain-exit row is outside.  Features, the development-normal fit (sigmas and
                 regression coefficients), threshold calibration, alarm streams,
                 normal-run alarm counts and exposure, pre-onset alarm counts and
                 the functional event are all computed on the kept rows only, so
@@ -88,21 +94,45 @@ class InsufficientDevelopmentData(ValueError):
     """Development normal data inside the effective interval is too short to fit or calibrate."""
 
 
+# Order used when two exposure ends fall on the same time.  A trip or domain
+# exit at the last log time still ends the interval *before* that row (the row
+# is already in the post-boundary state); run_end wins only when no trip or
+# domain exit happens at or before the last row.
+_END_PRIORITY = {"protection_trip": 0, "domain_exit": 1, "run_end": 2}
+_TIME_EPS = 1e-9
+
+
+def exposure_end(run_end_s: float, trip_s: float | None, domain_exit_s: float | None) -> tuple[str, float]:
+    """(reason, time) of the exposure end.  Earliest time wins; on equal times
+    protection_trip, then domain_exit, then run_end (see _END_PRIORITY)."""
+    ends = [("run_end", float(run_end_s))]
+    if trip_s is not None:
+        ends.append(("protection_trip", float(trip_s)))
+    if domain_exit_s is not None:
+        ends.append(("domain_exit", float(domain_exit_s)))
+    t_min = min(x[1] for x in ends)
+    tied = [x for x in ends if x[1] <= t_min + _TIME_EPS]
+    return min(tied, key=lambda x: _END_PRIORITY[x[0]])
+
+
+def inside_interval(x: float, reason: str, end_s: float) -> bool:
+    """Boundary rule shared by log truncation and block_outcome: the run_end row
+    is inside; a trip or domain-exit row is outside."""
+    return x <= end_s + _TIME_EPS if reason == "run_end" else x < end_s - _TIME_EPS
+
+
 def exposure_bounds(log: Mapping[str, np.ndarray], start_s: float) -> dict[str, Any]:
     """Effective interval of one episode, from the full log, before any feature is computed.
 
-    Returns the exposure end, its reason, the number of rows kept (rows before
-    a trip/domain-exit row; all rows when the run ends first) and the sources.
+    Returns the exposure end, its reason, the number of rows kept and the
+    sources.  Rows kept are exactly the rows with inside_interval() true: rows
+    before a trip/domain-exit row, or all rows when the run ends with neither
+    (a trip or domain exit on the last row excludes that row).
     """
     t = np.asarray(log["time"], dtype=float)
     trip_t, dom_t, src = extract_raw_trip_and_domain_exit(log, t, {})
-    ends = [("run_end", float(t[-1]))]
-    if trip_t is not None:
-        ends.append(("protection_trip", float(trip_t)))
-    if dom_t is not None:
-        ends.append(("domain_exit", float(dom_t)))
-    reason, end = min(ends, key=lambda x: (x[1], x[0] != "run_end"))
-    n_keep = len(t) if reason == "run_end" else int(np.searchsorted(t, end - 1e-9))
+    reason, end = exposure_end(float(t[-1]), trip_t, dom_t)
+    n_keep = int(np.count_nonzero([inside_interval(float(x), reason, end) for x in t]))
     return {"exposure_end_s": end, "exposure_end_reason": reason, "n_rows_kept": n_keep,
             "n_rows_total": int(len(t)), "trip_s": trip_t, "domain_exit_s": dom_t,
             "exposure_s": max(0.0, end - start_s), **src}
@@ -202,21 +232,18 @@ def block_outcome(*, alarms: Sequence[float], onset_s: float, start_s: float, ru
                   event_confirm_s: float | None, event_status: str | None = None) -> dict[str, Any]:
     """Classify one leak run for one detector/policy (rules 1-6).
 
-    Boundary rule: an alarm at a trip or domain-exit time is outside the
-    interval (that row is already in the post-boundary state); an alarm at the
-    run end is inside.  The functional event counts (and lead is computed) only
-    when event_status is event_observed and its confirmation lies inside the
+    Boundary rule (same as exposure_bounds, via exposure_end/inside_interval):
+    an alarm at a trip or domain-exit time is outside the interval (that row is
+    already in the post-boundary state), also when that time is the run end;
+    an alarm at the run end is inside only when no trip or domain exit falls on
+    it.  The functional event counts (and lead is computed) only when
+    event_status is event_observed and its confirmation lies inside the
     interval.
     """
-    ends = [("run_end", run_end_s)]
-    if trip_s is not None:
-        ends.append(("protection_trip", float(trip_s)))
-    if domain_exit_s is not None:
-        ends.append(("domain_exit", float(domain_exit_s)))
-    end_reason, exposure_end = min(ends, key=lambda x: (x[1], x[0] != "run_end"))
+    end_reason, end_s = exposure_end(run_end_s, trip_s, domain_exit_s)
 
     def inside(x: float) -> bool:
-        return x <= exposure_end + 1e-9 if end_reason == "run_end" else x < exposure_end - 1e-9
+        return inside_interval(x, end_reason, end_s)
 
     post = [a for a in alarms if a >= onset_s - 1e-9 and inside(a)]
     pre = [a for a in alarms if a < onset_s - 1e-9 and a >= start_s - 1e-9 and inside(a)]
@@ -225,7 +252,7 @@ def block_outcome(*, alarms: Sequence[float], onset_s: float, start_s: float, ru
     if event_status == "event_observed" and (event_confirm_s is None or not inside(float(event_confirm_s))):
         event_status = "event_unconfirmed_at_exposure_end" if event_start_s is not None and inside(float(event_start_s)) else "event_not_observed"
     out: dict[str, Any] = {
-        "onset_s": onset_s, "exposure_start_s": start_s, "exposure_end_s": exposure_end,
+        "onset_s": onset_s, "exposure_start_s": start_s, "exposure_end_s": end_s,
         "exposure_end_reason": end_reason, "pre_onset_alarms": len(pre),
         "event_start_s": event_start_s, "event_confirm_s": event_confirm_s if event_status == "event_observed" else None,
         "event_status": event_status,
@@ -238,9 +265,9 @@ def block_outcome(*, alarms: Sequence[float], onset_s: float, start_s: float, ru
         if event_status == "event_observed":
             out["lead_s"] = float(event_start_s) - a
     elif end_reason == "run_end":
-        out.update(status="not_detected", censor_s=exposure_end, censor_reason="no alarm before run end")
+        out.update(status="not_detected", censor_s=end_s, censor_reason="no alarm before run end")
     else:
-        out.update(status=f"censored_{end_reason}", censor_s=exposure_end,
+        out.update(status=f"censored_{end_reason}", censor_s=end_s,
                    censor_reason=f"{end_reason.replace('_', ' ')} before any post-onset alarm")
     return out
 

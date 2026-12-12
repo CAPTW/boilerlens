@@ -43,7 +43,7 @@ import rerun_study  # noqa: E402
 
 ROOT = resolve_repo_root()
 sys.path.insert(0, str(ROOT / "simulator_source" / "src"))
-BASE_CONFIG = ROOT / "simulator_source" / "configs" / "ab4_marine_aux.yaml"
+BASE_CONFIG = rerun_study.BASE_CONFIG  # same file readiness merges sensor_table into
 CONTROL_CHANNELS = ("drum_level", "drum_pressure", "steam_flow", "feedwater_flow")
 PRESERVED = ("results", "results_archived", "figures", "data", "results_posthoc_r2", "manuscript_verification")
 
@@ -189,16 +189,17 @@ def build_engine_config(
     table_item = plan["settings"].get("sensor_table", {})
     table = table_item.get("value")
     if isinstance(table, dict):
-        errs = rerun_study.validate_sensor_table(table)
+        # same merge and check as readiness (rerun_study.executable_check)
+        sp_item = plan["settings"].get("sensor_sample_period_s", {})
+        nodes, sprov, errs = rerun_study.effective_sensor_config(
+            table, table_status=table_item["status"], sample_period_s=sp_item.get("value"),
+            sample_period_status=sp_item.get("status", ""), base_nodes=dict(cfg.get("sensors") or {}))
         if errs:
-            raise ValueError(f"sensor_table not usable: {errs}")
+            raise ValueError(f"sensor_table not usable (effective sensor configuration): {errs}")
+        cfg.setdefault("sensors", {})
         for ch in CONTROL_CHANNELS:
-            node = dict(cfg.get("sensors", {}).get(ch) or {}) if ch != "feedwater_flow" else {}
-            node.update({k: float(v) for k, v in table[ch].items()})
-            node.setdefault("quality_flag_logic", "good")
-            if "sample_period_s" not in table[ch]:
-                node["sample_period_s"] = float(_value(plan, "sensor_sample_period_s"))
-            put(f"sensors.{ch}", node, table_item["status"], "plan:sensor_table")
+            cfg["sensors"][ch] = nodes[ch]
+        prov.extend(sprov)
     else:
         sens_period = float(_value(plan, "sensor_sample_period_s"))
         for ch in ("drum_pressure", "drum_level", "steam_flow"):
@@ -207,6 +208,9 @@ def build_engine_config(
                          "status": "base_config", "source": "sensor_table not machine-readable; simulator_source/configs/ab4_marine_aux.yaml"})
         fw = dict(ASSUMED_FEEDWATER_SENSOR, sample_period_s=sens_period)
         put("sensors.feedwater_flow", fw, "assumed", "no feedwater_flow sensor in the base config; mirrors steam_flow")
+        errs = rerun_study.check_sensor_nodes(cfg["sensors"])
+        if errs:
+            raise ValueError(f"effective sensor configuration not usable: {errs}")
     # control structure and gains (Supplement R2 S2.3)
     put("control.closed_loop_source", "obs", plan["settings"]["obs_feedback"]["status"], "plan:obs_feedback")
     hold = _value(plan, "obs_hold_policy")
@@ -247,11 +251,14 @@ def build_engine_config(
     else:
         put("safety.process", limits, plan["settings"]["pressure_level_protection_limits"]["status"], "plan:pressure_level_protection_limits")
     put("validation.schema_strict", True, "fix_candidate", "strict event schema in every rerun")
-    # Protection acts on plant truth (pressure/level limits) only.  The fault
-    # progression alarm/trip thresholds (progress 0.7 / 1.0 by default) are an
-    # oracle of the leak schedule; they are recorded but never act on commands.
+    # The fault progression alarm/trip thresholds (progress 0.7 / 1.0 by
+    # default) are an oracle of the leak schedule; they are recorded but never
+    # act on actuator commands.  ProcessSafetyMonitor (level/pressure limits,
+    # low feedwater flow, controller saturation timeout, sensor bad-quality
+    # alarm) is unchanged and stays in force.
     put("safety.fault_progress_actuation", False, "documented",
-        "plan:protection (process protection on plant truth only; no oracle severity actuation)")
+        "plan:protection (no oracle severity actuation; progress thresholds recorded only; "
+        "existing process, controller-state and sensor-state protection unchanged)")
     # leak fault (plant model only)
     if eps["condition"]["value"] == "tube_leak":
         onset = float(eps["onset_s"]["value"])

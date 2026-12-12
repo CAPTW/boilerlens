@@ -226,6 +226,19 @@ class ReadinessFailureCases(unittest.TestCase):
         self.plan["settings"]["sensor_table"]["value"] = table
         self._fails("dropout_p")
 
+    def test_sensor_table_is_checked_after_merging_with_the_base_config(self) -> None:
+        # fourth review, item 2: only range_min given; range_max 20.0 would be inherited from the base config
+        table = json.loads(json.dumps(SENSOR_TABLE))
+        table["drum_pressure"] = {"range_min": 30.0}
+        self.plan["settings"]["sensor_table"]["value"] = table
+        fails = self._fails("drum_pressure: effective range_min 30.0")
+        self.assertTrue(any("range_max 20.0" in f and "ab4_marine_aux.yaml" in f for f in fails), fails)
+        self.assertFalse(rerun_study.readiness(self.plan, self.root)["rerun_ready"])
+        # a partial entry whose merged node is valid still passes
+        table["drum_pressure"] = {"noise_std": 0.03}
+        exe = rerun_study.executable_check(self.plan, self.root)
+        self.assertTrue(exe["passed"], exe["failures"])
+
     def test_stream_ids_must_be_integer_seeds(self) -> None:
         self.plan["settings"]["exogenous_stream_ids"]["value"]["D1"]["sensor"] = "S-D1"
         self._fails("D1.sensor")

@@ -1,5 +1,6 @@
 """Tests that the inputs checked by the readiness entrypoint are the inputs the runner applies
-(code/rerun_runner.py), and that study runs keep only process protection."""
+(code/rerun_runner.py), and that in study runs the leak-progress thresholds are recorded only
+while the existing ProcessSafetyMonitor protection stays in force."""
 from __future__ import annotations
 
 import hashlib
@@ -91,7 +92,10 @@ class InputsReachTheRun(unittest.TestCase):
         for ch, vals in TABLE.items():
             for k, v in vals.items():
                 self.assertEqual(_cfg_get(cfg, f"sensors.{ch}.{k}"), v)
-        self.assertTrue(any(p["config_path"] == "sensors.feedwater_flow" and p["status"] == "confirmed" for p in prov))
+        for ch, vals in TABLE.items():
+            for k in vals:
+                self.assertTrue(any(p["config_path"] == f"sensors.{ch}.{k}" and p["status"] == "confirmed"
+                                    and p["source"] == "plan:sensor_table" for p in prov), (ch, k))
         table = json.loads(json.dumps(TABLE))
         table["drum_level"]["noise_std"] = 0.01
         self.plan["settings"]["sensor_table"]["value"] = table
@@ -99,6 +103,35 @@ class InputsReachTheRun(unittest.TestCase):
         cfg2, _ = self._cfg()
         self.assertEqual(cfg2["sensors"]["drum_level"]["noise_std"], 0.01)
         self.assertEqual(cfg2["sim"]["sensor_seed"], 23)
+
+    def test_merged_sensor_config_is_checked_before_the_run(self) -> None:
+        # fourth review, item 2: drum_pressure gives only range_min 30; base range_max is 20
+        table = json.loads(json.dumps(TABLE))
+        table["drum_pressure"] = {"range_min": 30.0}
+        self.plan["settings"]["sensor_table"] = {"status": "confirmed", "source": "synthetic", "value": table}
+        with self.assertRaises(ValueError) as cm:
+            self._cfg()
+        self.assertIn("drum_pressure: effective range_min 30.0", str(cm.exception))
+        self.assertIn("range_max 20.0", str(cm.exception))
+
+    def test_inherited_sensor_values_keep_their_own_source(self) -> None:
+        table = json.loads(json.dumps(TABLE))
+        table["drum_pressure"] = {"noise_std": 0.03}
+        self.plan["settings"]["sensor_table"] = {"status": "confirmed", "source": "synthetic", "value": table}
+        cfg, prov = self._cfg()
+        by = {p["config_path"]: p for p in prov if p["config_path"].startswith("sensors.drum_pressure.")}
+        self.assertEqual(cfg["sensors"]["drum_pressure"]["noise_std"], 0.03)
+        self.assertEqual((by["sensors.drum_pressure.noise_std"]["status"], by["sensors.drum_pressure.noise_std"]["source"]),
+                         ("confirmed", "plan:sensor_table"))
+        for k, v in (("range_min", 0.0), ("range_max", 20.0), ("tau_s", 0.2), ("spike_p", 0.0002)):
+            self.assertEqual(cfg["sensors"]["drum_pressure"][k], v)
+            self.assertEqual(by[f"sensors.drum_pressure.{k}"]["status"], "base_config", k)
+            self.assertIn("ab4_marine_aux.yaml", by[f"sensors.drum_pressure.{k}"]["source"])
+        sp = self.plan["settings"]["sensor_sample_period_s"]
+        self.assertEqual(by["sensors.drum_pressure.sample_period_s"]["status"], sp["status"])
+        self.assertEqual(by["sensors.drum_pressure.sample_period_s"]["source"], "plan:sensor_sample_period_s (not in sensor_table)")
+        self.assertFalse(any(p["status"] == "confirmed" and p["source"] != "plan:sensor_table"
+                             for p in by.values()))
 
     def test_load_stream_seed_is_used_without_a_tape(self) -> None:
         self.plan["settings"]["load_realization"] = {"status": "missing", "source": "", "value": None}

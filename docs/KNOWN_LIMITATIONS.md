@@ -89,8 +89,10 @@ items. Paths that were checked but left unchanged:
   candidate, not a certified safe-stop policy.
 - **Fault-progress protection:** the engine default still lets the fault-progress alarm and trip
   (progress 0.7 and 1.0, an oracle of the leak schedule) act on the commands. The rerun runner turns
-  this off (`safety.fault_progress_actuation: false`), so in rerun logs only pressure and level process
-  protection acts and the progress events are recorded only.
+  this off (`safety.fault_progress_actuation: false`): in rerun logs the progress thresholds are recorded
+  only and do not act on actuator commands. The existing process protection and the controller- and
+  sensor-state protection of `ProcessSafetyMonitor` (level and pressure limits, low feedwater flow,
+  controller saturation timeout, sensor bad-quality alarm) stay in force; the protection logic is unchanged.
 - **Exogenous inputs:** integer stream IDs are used as numpy seeds; whether they reproduce the original
   generator states cannot be checked without the study source. A recovered study engine file that
   differs from the candidate engine is reported, never copied in.

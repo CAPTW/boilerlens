@@ -92,7 +92,7 @@ cd simulator_source && PYTHONPATH=src python -m pytest -q tests/test_fix_candida
 |---|---|---|
 | `load_realization` | `{블록: {path, sha256, time_column, value_column, interpolation}}`. CSV, 0 s부터 운전시간 이상, 시간 순증가, 값 0–1, interpolation은 `previous` 또는 `linear` | `scenario.type: tape`. 테이프가 있으면 부하 stream ID는 기록만 |
 | `exogenous_stream_ids` | `{블록: {load, sensor, fault}}`, 음이 아닌 정수 | load → 테이프가 없을 때 부하 시드, sensor → `sim.sensor_seed`, fault → 기록만(누설 법칙에 난수 없음). 원 생성기 상태와 같은지는 확인하지 않음 |
-| `sensor_table` | `{채널: {tau_s, noise_std, dropout_p, range_min, range_max, ...}}`, 채널은 drum_level, drum_pressure, steam_flow, feedwater_flow | `sensors.<채널>`에 그대로 적용 |
+| `sensor_table` | `{채널: {tau_s, noise_std, dropout_p, range_min, range_max, ...}}`, 채널은 drum_level, drum_pressure, steam_flow, feedwater_flow | 공개 기본 설정의 `sensors.<채널>`에 병합해 적용. 준비 검사와 실행기는 같은 함수(`effective_sensor_config`)로 병합 뒤 실제 설정(범위 관계, 값 범위, 샘플 주기)을 검사한다. 표에 없는 값은 기본 설정에서 상속되며 출처에 `base_config`로 남는다 |
 | `study_engine_patches` | `[{path, sha256, target}]`, target은 `simulator_source/src` 아래 파일 | 후보 엔진 파일과 바이트 단위로 같아야 study 프로필 실행. 다르면 실행 불가로 보고하고 자동으로 덮어쓰지 않음 |
 
 값이 없으면 개발 운전은 가정 값(공개 load-follow 부하와 plant 시드, 공개 기본 센서와 가정 급수 센서)을 쓰고
@@ -114,8 +114,9 @@ study 실행본에 이번 수정과 같은 패치가 이미 있는지 먼저 비
   점을 결과 표에 함께 적는다.
 - 기준과 임계값은 개발 D1–D4 정상 운전의 감시 구간만으로 보정하고, 평가 E1–E8에는 그대로 적용한다.
 - 정상과 누설 운전은 블록 안에서 같은 외생 입력(부하·센서 stream)을 공유한다.
-- 보호 동작은 모델 truth 기반 공정 보호(압력·수위 한계)만 쓴다. 누설 진행도 경보·정지(진행도 0.7·1.0)는
-  누설 일정에서 나온 값이므로 실행기가 `safety.fault_progress_actuation: false`로 두어 명령에 작용하지 않게 하고
+- 누설 진행도 임계값은 기록만 하며 구동기 명령에는 작용하지 않는다. 기존 공정 보호와 제어기·센서 상태 관련 보호(`ProcessSafetyMonitor`: 수위·압력 한계, 급수 저유량, 제어기 포화 시간 초과, 센서 품질 불량 경보)는 유지한다.
+  센서 품질 불량은 기본 설정에서 경보(명령 0.95 제한)이며 정지 조건은 아니다(`trip_on_sensor_bad_quality` 기본값 false).
+  누설 진행도 경보·정지(진행도 0.7·1.0)는 누설 일정에서 나온 값이므로 실행기가 `safety.fault_progress_actuation: false`로 두어 명령에 작용하지 않게 하고
   기록(`*_progress_alarm_t=`, `*_progress_trip_t=`, `meta/fault_progress_*_count`)만 남긴다.
 
 ### 기능 저하 사건
@@ -140,6 +141,9 @@ study 실행본에 이번 수정과 같은 패치가 이미 있는지 먼저 비
 6a. 노출 끝은 모든 운전(개발 정상 포함)에 대해 특징 재구성 전에 계산하고, 기록을 그 시각에서 자른 뒤 기준 적합,
    분산 추정, 임계값, 정상 경보 수와 노출시간, 감시 시작 전 경보 수를 계산한다. 노출 끝 뒤의 자료는 어떤 값에도
    들어가지 않는다. 경계 행: 보호 정지·적용영역 이탈 시각의 행은 제외(t < 끝), 운전 종료이면 마지막 행 포함.
+   같은 시각이면 보호 정지, 적용영역 이탈, 운전 종료 순으로 우선한다. 따라서 마지막 행에서 정지나 이탈이 처음
+   생기면 그 행은 제외되고, 그 행의 경보는 탐지가 아니며, 그 행에서 끝나는 사건 지속 확인은 미확정이다. 기록
+   절단과 블록 판정은 같은 규칙(`exposure_end`, `inside_interval`)을 쓴다.
 6b. 개발 정상 운전의 감시 가능 행이 10개 미만이면 분석을 명시적으로 멈춘다(`InsufficientDevelopmentData`).
 6c. 기능 사건은 120 s 지속 전체가 노출 구간 안에서 확인될 때만 관측으로 본다. 구간 밖에 있거나 확인 전에
    구간이 끝나면 사건 미관측(`event_not_observed` 또는 `event_unconfirmed_at_exposure_end`)이고 선행시간을 내지 않는다.
