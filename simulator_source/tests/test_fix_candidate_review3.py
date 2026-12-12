@@ -1,8 +1,8 @@
 """Fix-candidate tests added after the third review (candidate 7fde337).
 
 Item 1: leak progression thresholds must not act on commands in study reruns
-(safety.fault_progress_actuation = False); process protection on plant truth
-stays in force.  Short development runs (16 s at dt = 2 s); not study runs.
+(safety.fault_progress_actuation = False); the existing ProcessSafetyMonitor
+protection (process, controller-state and sensor-state) stays in force.  Short development runs (16 s at dt = 2 s); not study runs.
 """
 
 from __future__ import annotations

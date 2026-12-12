@@ -250,6 +250,82 @@ class EffectiveInterval(unittest.TestCase):
             fa.analyse_logs(_logs(D1_normal=_syn_log(1, dom_at=76.0)), EPS, **KW)  # 8 monitored rows
 
 
+
+# --- same-time exposure ends (fourth review, item 1) ---------------------------
+
+class LastRowTie(unittest.TestCase):
+    """A trip or domain exit on the last log row ends the interval before that row."""
+
+    def test_last_row_trip_is_excluded(self) -> None:
+        b = fa.exposure_bounds(_syn_log(4, trip_at=1200.0), 60.0)
+        self.assertEqual((b["exposure_end_reason"], b["exposure_end_s"], b["n_rows_kept"], b["n_rows_total"]),
+                         ("protection_trip", 1200.0, 600, 601))
+
+    def test_last_row_domain_exit_is_excluded(self) -> None:
+        b = fa.exposure_bounds(_syn_log(4, dom_at=1200.0), 60.0)
+        self.assertEqual((b["exposure_end_reason"], b["exposure_end_s"], b["n_rows_kept"]), ("domain_exit", 1200.0, 600))
+
+    def test_trip_before_domain_exit_on_the_same_row(self) -> None:
+        self.assertEqual(fa.exposure_end(1200.0, 1200.0, 1200.0), ("protection_trip", 1200.0))
+        self.assertEqual(fa.exposure_end(1200.0, None, 1200.0), ("domain_exit", 1200.0))
+        self.assertEqual(fa.exposure_end(1200.0, 1300.0, 1250.0), ("run_end", 1200.0))
+
+    def test_normal_run_end_keeps_the_last_row(self) -> None:
+        b = fa.exposure_bounds(_syn_log(4), 60.0)
+        self.assertEqual((b["exposure_end_reason"], b["exposure_end_s"], b["n_rows_kept"]), ("run_end", 1200.0, 601))
+
+    def test_last_invalid_dev_normal_row_does_not_change_fit_or_thresholds(self) -> None:
+        def with_last_row(log):
+            out = {k: (v.copy() if isinstance(v, np.ndarray) else v) for k, v in log.items()}
+            out["meta/fw_cmd"][-1] += 0.5
+            for key in ("meta/obs_held_drum_level", "truth/drum_level", "meta/obs_held_feedwater_flow"):
+                out[key][-1] -= 0.2
+            return out
+
+        trip = _syn_log(2, trip_at=1200.0)
+        base = fa.analyse_logs(_logs(D2_normal=trip), EPS, **KW)
+        moved = fa.analyse_logs(_logs(D2_normal=with_last_row(trip)), EPS, **KW)
+        for key in ("fit_params", "thresholds", "fit_sample_n", "state_fit_sample_n"):
+            self.assertEqual(base["definitions"][key], moved["definitions"][key])
+        self.assertEqual(base["blocks"], moved["blocks"])
+        self.assertEqual(base["normals"], moved["normals"])
+        # the same change on a valid last row (no trip) does reach the fit, so the check above is not vacuous
+        free = fa.analyse_logs(_logs(), EPS, **KW)
+        free_moved = fa.analyse_logs(_logs(D2_normal=with_last_row(_syn_log(2))), EPS, **KW)
+        self.assertNotEqual(free["definitions"]["fit_params"], free_moved["definitions"]["fit_params"])
+
+    def test_event_dwell_on_last_invalid_row_is_unconfirmed(self) -> None:
+        # review counterexample: 2 s rows, last row 1200 s, event condition from 1080 s (120 s dwell ends at 1200 s)
+        for kw in ({"trip_at": 1200.0}, {"dom_at": 1200.0}):
+            leak = _syn_log(4, leak_from=150.0, event_from=1080.0, **kw)
+            self.assertEqual(fa.functional_event(fa.truncate_log(leak, fa.exposure_bounds(leak, 60.0)["n_rows_kept"])),
+                             ("event_unconfirmed_at_exposure_end", 1080.0, None))
+            res = fa.analyse_logs(_logs(E1_tube_leak=leak), EPS, **KW)
+            for r in res["blocks"]:
+                self.assertEqual(r["event_status"], "event_unconfirmed_at_exposure_end", (kw, r["detector_or_policy"]))
+                self.assertIsNone(r["lead_s"])
+                self.assertIsNone(r["event_confirm_s"])
+                self.assertEqual(r["exposure_end_s"], 1200.0)
+                if r["status"] == "detected":
+                    self.assertLess(r["first_alarm_s"], 1200.0)
+                    self.assertEqual(r["delay_s"], r["first_alarm_s"] - 150.0)  # delay before the trip/exit is kept
+        leak = _syn_log(4, leak_from=150.0, event_from=1080.0)  # same log, plain run end: the last row is valid
+        res = fa.analyse_logs(_logs(E1_tube_leak=leak), EPS, **KW)
+        for r in res["blocks"]:
+            self.assertEqual((r["event_status"], r["event_confirm_s"], r["exposure_end_reason"]),
+                             ("event_observed", 1200.0, "run_end"))
+
+    def test_alarm_at_trip_or_exit_on_the_run_end_is_not_a_detection(self) -> None:
+        for kw, status in (({"trip_s": 3600.0}, "censored_protection_trip"), ({"domain_exit_s": 3600.0}, "censored_domain_exit")):
+            o = _outcome(alarms=[3600.0], **kw)
+            self.assertEqual((o["status"], o["first_alarm_s"], o["exposure_end_s"]), (status, None, 3600.0))
+            o = _outcome(alarms=[3000.0, 3600.0], **kw)
+            self.assertEqual((o["status"], o["first_alarm_s"], o["delay_s"]), ("detected", 3000.0, 1800.0))
+            o = _outcome(alarms=[2000.0], event_start_s=3480.0, event_confirm_s=3600.0, **kw)
+            self.assertEqual((o["event_status"], o["lead_s"]), ("event_unconfirmed_at_exposure_end", None))
+        o = _outcome(alarms=[3600.0])
+        self.assertEqual((o["status"], o["first_alarm_s"]), ("detected", 3600.0))
+
 def _engine_available() -> bool:
     try:
         import iapws  # noqa: F401

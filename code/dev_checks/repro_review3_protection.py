@@ -6,7 +6,8 @@ runs three variants:
 
   progress_actuation  safety.fault_progress_actuation = True (original engine
                       default; the behaviour of the runner before this fix)
-  runner              the runner's configuration (process protection only)
+  runner              the runner's configuration (progress thresholds recorded
+                      only; ProcessSafetyMonitor unchanged)
   process_limit       the runner's configuration with the pressure trip limit
                       lowered below the operating pressure, so that the
                       process protection itself must trip

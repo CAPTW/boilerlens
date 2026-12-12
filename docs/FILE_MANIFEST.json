@@ -1,15 +1,15 @@
 {
   "repository": "CAPTW/boilerlens",
-  "total_files_excluding_self_manifest": 321,
-  "total_bytes_excluding_self_manifest": 5031171,
+  "total_files_excluding_self_manifest": 323,
+  "total_bytes_excluding_self_manifest": 5063681,
   "summary_by_top_level": {
     "(root)": {
       "files": 10,
       "bytes": 23478
     },
     "code": {
-      "files": 20,
-      "bytes": 334192
+      "files": 22,
+      "bytes": 358245
     },
     "data": {
       "files": 11,
@@ -17,7 +17,7 @@
     },
     "docs": {
       "files": 23,
-      "bytes": 246072
+      "bytes": 253435
     },
     "figures": {
       "files": 16,
@@ -33,7 +33,7 @@
     },
     "rerun": {
       "files": 2,
-      "bytes": 24057
+      "bytes": 25095
     },
     "results": {
       "files": 13,
@@ -49,7 +49,7 @@
     },
     "simulator_source": {
       "files": 161,
-      "bytes": 733423
+      "bytes": 733479
     }
   },
   "files": [
@@ -97,8 +97,8 @@
     },
     {
       "path": "code/README.md",
-      "bytes": 7121,
-      "sha256": "3f9f45994955c01fb8cfcf1df7abec0438fbbf1a81965df0936e6d39346e6ad5",
+      "bytes": 7298,
+      "sha256": "f9b50339ba102c814bab8156e95cc2deaefd09bf2824c45c6eced0828c37b84a",
       "top_dir": "code"
     },
     {
@@ -133,8 +133,20 @@
     },
     {
       "path": "code/dev_checks/repro_review3_protection.py",
-      "bytes": 3573,
-      "sha256": "687ed5379ef00671a79a75ea567a0ff30ed1d689420dcc2f2f79580e032951de",
+      "bytes": 3637,
+      "sha256": "0c3213076adb3cb82a3b9a3f5b2401e5e71f799d81b0af95b80f2187b7691c46",
+      "top_dir": "code"
+    },
+    {
+      "path": "code/dev_checks/repro_review4_sensor.py",
+      "bytes": 4216,
+      "sha256": "d38175684a37256b95c76dd8c31fdadf95debfaedc477d968b6b1e5d70214ca3",
+      "top_dir": "code"
+    },
+    {
+      "path": "code/dev_checks/repro_review4_tie.py",
+      "bytes": 4135,
+      "sha256": "2d205118b5e42febecd61b95bb37e44e8e2142ea015f03a9551f639112d61d7f",
       "top_dir": "code"
     },
     {
@@ -145,8 +157,8 @@
     },
     {
       "path": "code/followup_analysis.py",
-      "bytes": 23925,
-      "sha256": "f1c832287cb614274360361a20ae54e3b2203dca8b6a37c61f09a7d5bde85f90",
+      "bytes": 25492,
+      "sha256": "ac746a1c483b8bbe518fdbc4d8bbd71bdb6233d5f0a839b231f8e2292cb0f7af",
       "top_dir": "code"
     },
     {
@@ -169,14 +181,14 @@
     },
     {
       "path": "code/rerun_runner.py",
-      "bytes": 25276,
-      "sha256": "6fd852a74076b1b3cfa685c91440c81bc8654b972be2b13ceae05280b33f6d01",
+      "bytes": 25689,
+      "sha256": "e77eb35724f9f04c9ba0100df5ae9ed853296bae36faacc8af468e0fa59f3ded",
       "top_dir": "code"
     },
     {
       "path": "code/rerun_study.py",
-      "bytes": 22969,
-      "sha256": "d851e11e1042e367d40d5118a9a06d88ca7d7b2f7e43cab8058cca99c8da453c",
+      "bytes": 28305,
+      "sha256": "782a6fefb5c11a81caa5b568d0d0d23e52dfd5f6cbfe4fb970cca5148c374c0c",
       "top_dir": "code"
     },
     {
@@ -187,8 +199,8 @@
     },
     {
       "path": "code/test_followup_analysis.py",
-      "bytes": 19765,
-      "sha256": "56c9c54a7b7636ab834c420c221a633b6c9a1edf0b1b404adbcff949254662e0",
+      "bytes": 24733,
+      "sha256": "e8ecb059ea6003d3b529c9996fcd9b880743bc12b4b83d896bb305f74192dbd6",
       "top_dir": "code"
     },
     {
@@ -199,14 +211,14 @@
     },
     {
       "path": "code/test_rerun_plan.py",
-      "bytes": 13394,
-      "sha256": "e8d387a877b635aac304984eee60cd1b9d6820e7fbfc98e15736a4cfc9145a85",
+      "bytes": 14262,
+      "sha256": "d924e63a8ea59021079e6431909671b14bf88008e6dddf9dac8c022bb258cd9a",
       "top_dir": "code"
     },
     {
       "path": "code/test_rerun_runner.py",
-      "bytes": 8758,
-      "sha256": "bb7d862ccc8660c68122763295ad2e0a6f73f5a957e5a64e1067a81088aea82a",
+      "bytes": 11067,
+      "sha256": "eb61a9d3bb107a3ff289c9b0335d68b5559d32c792f6d4f94d8ef22da5eefb18",
       "top_dir": "code"
     },
     {
@@ -301,8 +313,8 @@
     },
     {
       "path": "docs/KNOWN_LIMITATIONS.md",
-      "bytes": 8498,
-      "sha256": "65a5c598c1ad83cabc2eafd1ef59ba39517c06bf5b69008106ad39361f629b8b",
+      "bytes": 8748,
+      "sha256": "bb091229c6a6beec7134fe0f7c6b2214d628b806e81fa372c705b26b9f5635fd",
       "top_dir": "docs"
     },
     {
@@ -385,8 +397,8 @@
     },
     {
       "path": "docs/fix_candidate/CHANGE_IMPACT_REPORT_KO.md",
-      "bytes": 39667,
-      "sha256": "8d0925e187cfc8c33689ae54044a6252f03baaaa253aacf97cd7249a2af3764e",
+      "bytes": 46780,
+      "sha256": "4a73394816386b9c7da821c7dfd629942863972020c24e5edda7f6dbd1df3e65",
       "top_dir": "docs"
     },
     {
@@ -703,8 +715,8 @@
     },
     {
       "path": "rerun/RERUN_GUIDE_KO.md",
-      "bytes": 14905,
-      "sha256": "7e5fe1df5c7f32ce9b3d6d8cf3022f2fc5c822a9830260e845e4fa3534b5a340",
+      "bytes": 15943,
+      "sha256": "0afe3961a64fbc990c53ee9fc48e8a2c4e3fed14319ea89c77af68a18d85976b",
       "top_dir": "rerun"
     },
     {
@@ -1837,8 +1849,8 @@
     },
     {
       "path": "simulator_source/tests/test_fix_candidate_review3.py",
-      "bytes": 3458,
-      "sha256": "1ad4b12778e0032bafc34bc939e9fd6cae19d09c2dc846d4b3d5ce41244a8306",
+      "bytes": 3514,
+      "sha256": "f3f2a8897f943f2a2bedc1bc3199c8c3b883227820546a1c56d5374ee88766fb",
       "top_dir": "simulator_source"
     },
     {

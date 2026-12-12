@@ -27,6 +27,8 @@ import zipfile
 from pathlib import Path
 from typing import Any
 
+import yaml
+
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from _common import load_csv, resolve_repo_root, sha256_file, write_json  # noqa: E402
 
@@ -113,7 +115,9 @@ _HEX64 = re.compile(r"^[0-9a-f]{64}$")
 #                         default_rng; whether they equal the original
 #                         generator states is not checked here.
 #   sensor_table          {channel: {key: number}} for every control channel,
-#                         keys from SENSOR_KEYS.
+#                         keys from SENSOR_KEYS.  Keys left out are inherited
+#                         from the public base config (BASE_CONFIG_REL); the
+#                         merged node is what is checked (effective_sensor_config).
 #   study_engine_patches  [{"path", "sha256", "target"}]: a recovered engine file
 #                         and the file of simulator_source/src it corresponds to.
 #                         It must be byte-identical to the candidate's target;
@@ -124,6 +128,11 @@ SENSOR_KEYS = {"tau_s": (0.0, None), "noise_std": (0.0, None), "drift_per_hour":
                "block_dropout_p": (0.0, 1.0)}
 CONTROL_CHANNELS = ("drum_level", "drum_pressure", "steam_flow", "feedwater_flow")
 ENGINE_SRC = Path("simulator_source") / "src"
+# Public base config that code/rerun_runner.py starts every engine config from.
+# A sensor_table entry is merged into its sensors.<channel> node; readiness and
+# the runner both check the merged (effective) node, not only the table.
+BASE_CONFIG_REL = Path("simulator_source") / "configs" / "ab4_marine_aux.yaml"
+BASE_CONFIG = Path(__file__).resolve().parents[1] / BASE_CONFIG_REL
 
 
 def _is_hex64(v: Any) -> bool:
@@ -250,6 +259,102 @@ def validate_sensor_table(v: Any) -> list[str]:
     return errs
 
 
+def base_sensor_nodes(path: Path = BASE_CONFIG) -> dict[str, dict[str, Any]]:
+    """sensors section of the public base config (the runner's starting point)."""
+    cfg = yaml.safe_load(Path(path).read_text(encoding="utf-8")) or {}
+    return dict(cfg.get("sensors") or {})
+
+
+def check_sensor_nodes(nodes: dict[str, dict[str, Any]], origin: dict[tuple[str, str], str] | None = None) -> list[str]:
+    """Check the effective sensor configuration of every control channel, i.e.
+    after the plan's table has been merged into the base config.  ``origin``
+    names where each value came from, for the messages."""
+    origin = origin or {}
+    errs: list[str] = []
+    for ch in CONTROL_CHANNELS:
+        node = nodes.get(ch)
+        if not isinstance(node, dict) or not node:
+            errs.append(f"{ch}: no effective sensor configuration")
+            continue
+        for k, lim in SENSOR_KEYS.items():
+            if k not in node:
+                continue
+            x = node[k]
+            if not _num(x):
+                errs.append(f"{ch}.{k}: effective value {x!r} is not a finite number ({origin.get((ch, k), '?')})")
+                continue
+            lo, hi = lim
+            if (lo is not None and float(x) < lo) or (hi is not None and float(x) > hi):
+                errs.append(f"{ch}.{k}: effective value {x} out of range ({origin.get((ch, k), '?')})")
+        if not _num(node.get("sample_period_s")):
+            errs.append(f"{ch}: no effective sample_period_s")
+        lo_v, hi_v = node.get("range_min"), node.get("range_max")
+        if _num(lo_v) and _num(hi_v) and float(lo_v) >= float(hi_v):
+            errs.append(f"{ch}: effective range_min {lo_v} ({origin.get((ch, 'range_min'), '?')}) >= "
+                        f"range_max {hi_v} ({origin.get((ch, 'range_max'), '?')})")
+    return errs
+
+
+def effective_sensor_config(
+    table: Any,
+    *,
+    table_status: str,
+    sample_period_s: Any,
+    sample_period_status: str,
+    base_nodes: dict[str, dict[str, Any]] | None = None,
+) -> tuple[dict[str, dict[str, Any]], list[dict[str, Any]], list[str]]:
+    """Merge the plan's sensor_table into the base config and check the result.
+
+    Shared by executable_check (readiness) and code/rerun_runner.py, so that a
+    plan passes readiness only if the configuration the engine will receive is
+    valid.  Returns (nodes per control channel, provenance per value, errors).
+    Provenance keeps the real origin of each value: table values carry the
+    sensor_table status, a sample period taken from sensor_sample_period_s
+    carries that setting's status, and values inherited unchanged from the
+    base config are "base_config" (not known to equal the study
+    configuration), never the table's status.
+    """
+    errs = validate_sensor_table(table)
+    if errs:
+        return {}, [], errs
+    base_nodes = base_sensor_nodes() if base_nodes is None else base_nodes
+    base_src = BASE_CONFIG_REL.as_posix()
+    nodes: dict[str, dict[str, Any]] = {}
+    prov: list[dict[str, Any]] = []
+    origin: dict[tuple[str, str], str] = {}
+
+    def record(ch: str, k: str, v: Any, status: str, source: str) -> None:
+        nodes[ch][k] = v
+        origin[(ch, k)] = source
+        prov.append({"config_path": f"sensors.{ch}.{k}", "value": v, "status": status, "source": source})
+
+    for ch in CONTROL_CHANNELS:
+        base = dict(base_nodes.get(ch) or {}) if ch != "feedwater_flow" else {}
+        nodes[ch] = {}
+        given = {k: float(v) for k, v in table[ch].items()}
+        for k, v in base.items():
+            if k in given or (k == "sample_period_s" and _num(sample_period_s)):
+                continue
+            record(ch, k, v, "base_config", f"{base_src} sensors.{ch}.{k} (inherited; not in sensor_table)")
+        for k, v in given.items():
+            record(ch, k, v, table_status, "plan:sensor_table")
+        if "sample_period_s" not in given and _num(sample_period_s):
+            record(ch, "sample_period_s", float(sample_period_s), sample_period_status,
+                   "plan:sensor_sample_period_s (not in sensor_table)")
+        if "quality_flag_logic" not in nodes[ch]:
+            record(ch, "quality_flag_logic", "good", "assumed",
+                   "runner default 'good' (no value in sensor_table or base config)")
+    return nodes, prov, check_sensor_nodes(nodes, origin)
+
+
+def _validate_sensor_setting(plan: dict[str, Any]) -> list[str]:
+    s = plan["settings"]
+    sp = s.get("sensor_sample_period_s", {})
+    _, _, errs = effective_sensor_config(s["sensor_table"].get("value"), table_status=s["sensor_table"].get("status", ""),
+                                         sample_period_s=sp.get("value"), sample_period_status=sp.get("status", ""))
+    return errs
+
+
 def check_engine_patches(v: Any, root: Path) -> tuple[list[str], list[dict[str, Any]]]:
     """Verify recovered engine files and compare them with the candidate engine (never copy them in)."""
     if not (isinstance(v, list) and v):
@@ -366,7 +471,7 @@ def executable_check(plan: dict[str, Any], root: Path) -> dict[str, Any]:
         "pressure_level_protection_limits": _validate_limits,
         "exogenous_stream_ids": lambda v: _validate_streams(v, blocks),
         "load_realization": lambda v: _validate_load(v, blocks, root, hz),
-        "sensor_table": validate_sensor_table,
+        "sensor_table": lambda v: _validate_sensor_setting(plan),
         "study_engine_patches": lambda v: _validate_patches(v, root),
     }
     for name, fn in validators.items():
