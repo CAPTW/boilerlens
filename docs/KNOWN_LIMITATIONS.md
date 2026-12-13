@@ -40,7 +40,7 @@ Archive flags do not force archive mode when all 48 raw files are present. See t
 
 ## Synthetic-test scope
 
-The companion tests in `code/test_analysis.py` (eight in the frozen release, nine on the fix-candidate branch) use isolated synthetic fixtures. With `iapws` available,
+The companion tests in `code/test_analysis.py` (eight in the frozen release, nine since the fix-candidate work) use isolated synthetic fixtures. With `iapws` available,
 the forced-fallback test expects 132 array comparisons to pass and 12 to fail.
 When it is unavailable, that IF97 comparison branch is skipped. A passing
 synthetic suite alone does not prove reproduction of the external study data.
@@ -133,10 +133,24 @@ Preserved upstream documents may refer to files excluded from this snapshot.
 The current companion guide, rather than those historical workspace examples,
 defines the supported reproduction procedure.
 
+## Reconstructed-configuration study
+
+The [reconstructed-configuration study](../results_reconstructed/README.md) is a new experiment with
+the fixed engine. Settings missing from the public materials were filled from the public base
+configuration or chosen anew, and each is labelled in
+[SETTINGS_PROVENANCE.md](../rerun/reconstructed/SETTINGS_PROVENANCE.md). The load tapes and random
+draws are new. Its results therefore cannot be compared one to one with the preserved R2 values,
+and differences cannot be assigned to a single cause. With four development and eight evaluation
+blocks, medians and counts are uncertain and no statistical test was made. In this run the feedwater
+command was at 0.95 or above for 9 to 20% of the monitored time even in normal runs, which limits the
+command-residual signal; whether the reconstructed feedwater settings match the original study is
+not established. The per-run time-series logs are not committed; their hashes are.
+
 ## Evidence and publication status
 
 The v1.0.6 tag remains the manuscript's frozen cited version. Later documentation
-maintenance on `main` does not modify the tag or create new scientific evidence.
+maintenance on `main` does not modify the tag. The reconstructed-configuration study is new
+simulation evidence under its own run ID; it does not change the R2 evidence.
 Private development-session details in the [AI disclosure](AI_USAGE_AUDIT.md)
 are author-reported history; the underlying private session database is not
 published here. This repository does not establish journal acceptance or a

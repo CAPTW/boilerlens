@@ -2,7 +2,7 @@
 
 [Home](../README.md) · [Quick start](../REPRODUCIBILITY.md) · [Documentation](../docs/README.md)
 
-These scripts verify and reanalyse stored boiler trajectories. They do not run a new boiler simulation. On the fix-candidate branch, `reproduce_analysis.py` refuses to replace the model drum level with the observed level unless `--event-level-source obs` is given, and then reports the run as an analysis-definition change.
+Most of these scripts verify and reanalyse stored boiler trajectories. The rerun and reconstructed-study scripts run new simulations with the fixed engine; their outputs are kept apart from the preserved results. Since the fix-candidate work, `reproduce_analysis.py` refuses to replace the model drum level with the observed level unless `--event-level-source obs` is given, and then reports the run as an analysis-definition change.
 
 ## Script guide
 
@@ -16,6 +16,9 @@ These scripts verify and reanalyse stored boiler trajectories. They do not run a
 | [posthoc_alarm_policies.py](posthoc_alarm_policies.py) · [test_posthoc_policies.py](test_posthoc_policies.py) | Post-hoc policy analysis of existing records: three alarm-combination policies from the preserved tables | [results_posthoc_r2/](../results_posthoc_r2/README.md) |
 | [rerun_study.py](rerun_study.py) · [test_rerun_plan.py](test_rerun_plan.py) | Rerun readiness: a document-list check and a separate executable check (values, formats, ranges, sources, metadata consistency, original archives and hashes, load-tape files and their time axis, integer stream IDs, a machine-readable sensor table checked after merging with the base config (the same merge the runner applies), study engine files compared with the candidate engine); per-episode settings overlays | readiness report, `rerun_overlays/` |
 | [rerun_runner.py](rerun_runner.py) · [test_rerun_runner.py](test_rerun_runner.py) | Rerun execution path: plan + overlay → engine config (validated load tape, stream IDs and sensor table applied; fault-progress protection recorded only) → paired normal/leak runs with an exogenous-input check (time grid, load command, sensor random draws) → logs, configs, provenance and a hash manifest with per-file engine hashes under `rerun_outputs/`. `--profile study` is refused until the executable check passes and the study engine files equal the candidate engine | `rerun_outputs/<run>/` |
+| [reconstructed_inputs.py](reconstructed_inputs.py) | Rule-based seeds and pre-generated load tapes for the reconstructed-configuration study; `--check` regenerates them and compares bytes | `rerun/reconstructed/inputs/` |
+| [reconstructed_study.py](reconstructed_study.py) · [test_reconstructed_study.py](test_reconstructed_study.py) | Reconstructed-configuration study: plan with a source class per setting, readiness, freeze (pins), development feasibility runs, the 24 audited runs with end classes and pair checks | `results_reconstructed/<run>/` |
+| [reconstructed_report.py](reconstructed_report.py) | Analysis of a study run with `followup_analysis.py` (thresholds from development normals only), report tables, figures and the Korean summary | `results_reconstructed/<run>/analysis/` |
 | [followup_analysis.py](followup_analysis.py) · [test_followup_analysis.py](test_followup_analysis.py) | Follow-up analysis definition for new runs (separate from the R2 path): every log is cut at its exposure end before feature reconstruction (a trip or domain exit on the same time as the run end takes precedence, so that row is excluded), fitting, thresholds and normal alarm counts; delay to the first confirmed post-onset alarm within the exposure, censoring by trip or domain exit, negative leads, leak and steam flow at the alarm, P1–P3 policies, normal alarms by split | `followup_*.csv`, `followup_definitions.json` |
 | [dev_checks/repro_defects_a_to_f.py](dev_checks/repro_defects_a_to_f.py) | Development reproduction of simulator defects A–E against a given source tree | [docs/fix_candidate/](../docs/fix_candidate/CHANGE_IMPACT_REPORT_KO.md) |
 | [dev_checks/repro_review_findings.py](dev_checks/repro_review_findings.py) | Development reproduction of the review findings (stale-sample hold, cascade transfer, strict schema, conditioned logging) on a given source tree | [docs/fix_candidate/](../docs/fix_candidate/CHANGE_IMPACT_REPORT_KO.md) |
@@ -44,7 +47,7 @@ Figure 4 is rendered from an episode-results CSV in both modes. The other six fi
 
 ## Test and comparison boundaries
 
-The unit tests in `test_analysis.py` (eight in the frozen release; nine on the fix-candidate branch, adding the event-definition check) use isolated fixtures. With `iapws` installed, the forced-fallback test checks **132 passing and 12 failing arrays out of 144**, causing the overall synthetic comparison to fail as expected. Without `iapws`, that IF97-versus-fallback branch is skipped.
+The unit tests in `test_analysis.py` (eight in the frozen release; nine since the fix-candidate work, adding the event-definition check) use isolated fixtures. With `iapws` installed, the forced-fallback test checks **132 passing and 12 failing arrays out of 144**, causing the overall synthetic comparison to fail as expected. Without `iapws`, that IF97-versus-fallback branch is skipped.
 
 CSV comparisons use defined keys, numeric tolerances and explicit allowances for provenance text or display rounding. A successful comparison does not mean byte-identical files. Likewise, successful figure generation under approximate density does not establish numerical agreement with IF97.
 

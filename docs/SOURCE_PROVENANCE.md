@@ -2,8 +2,8 @@
 
 # Simulator source provenance
 
-On the `claude/boilerlens-fix-candidate` branch, the [simulator_source](../simulator_source/)
-directory is a **fix-candidate runtime (수정 후보 실행본)**, not the unchanged preserved snapshot. It
+Since the fix-candidate work (branch `claude/boilerlens-fix-candidate`, PR #1), the [simulator_source](../simulator_source/)
+directory is a **fixed runtime (수정 실행본)**, not the unchanged preserved snapshot. It
 contains **161 tracked files** (`git ls-files simulator_source`): the 156 files of the snapshot, of
 which eleven runtime modules were modified, plus one new module and four new regression-test files.
 The unchanged 156-file snapshot is the one

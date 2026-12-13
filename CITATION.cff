@@ -1,5 +1,5 @@
 cff-version: 1.2.0
-message: "If you use this companion repository, ab4 physics snapshot, or R2 reproduction scripts, please cite this repository and the associated manuscript. Journal publication metadata and a DOI are not recorded here."
+message: "If you use this companion repository, ab4 physics snapshot, or R2 reproduction scripts, please cite this repository and the associated manuscript. When you refer to the reconstructed-configuration study, name its run ID (recon24_20261213) and state that it is a new experiment, not the preserved R2 results. Journal publication metadata and a DOI are not recorded here."
 title: "BoilerLens: Research Companion for Early Tube-Leak Warning in Closed-Loop Boilers"
 type: software
 license: MIT
