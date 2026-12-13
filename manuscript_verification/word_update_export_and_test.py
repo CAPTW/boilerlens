@@ -40,8 +40,8 @@ from sync_citations_and_references import (
     wtag,
 )
 
-DEFAULT_REVISED_DOCX = Path("JMSE-MDPI-\ubcf4\uc77c\ub7ec \ub17c\ubb38 [\uae40\uacb8\uc6d0]_\uc778\uc6a9\uc790\ub3d9\ud654_\uac1c\uc815\ubcf8.docx")
-DEFAULT_REVISED_PDF = Path("JMSE-MDPI-\ubcf4\uc77c\ub7ec \ub17c\ubb38 [\uae40\uacb8\uc6d0]_\uc778\uc6a9\uc790\ub3d9\ud654_\uac1c\uc815\ubcf8.pdf")
+DEFAULT_REVISED_DOCX = Path("JMSE-MDPI-\ubcf4\uc77c\ub7ec \ub17c\ubb38 [\uc800\uc790\uba85 \uc0dd\ub7b5]_\uc778\uc6a9\uc790\ub3d9\ud654_\uac1c\uc815\ubcf8.docx")
+DEFAULT_REVISED_PDF = Path("JMSE-MDPI-\ubcf4\uc77c\ub7ec \ub17c\ubb38 [\uc800\uc790\uba85 \uc0dd\ub7b5]_\uc778\uc6a9\uc790\ub3d9\ud654_\uac1c\uc815\ubcf8.pdf")
 WORK_DIR = Path(__file__).resolve().parent
 REPO_ROOT = WORK_DIR.parent
 
