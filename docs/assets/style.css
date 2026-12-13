@@ -2610,3 +2610,19 @@ td {
 .r2-summary .table-scroll {
   margin-bottom:14px
 }
+
+/* Reconstructed-study headline ("8 of 8") is wider than the former value; keep it on one line on narrow screens. */
+.result-big {
+  white-space:nowrap
+}
+@media(max-width:699px) {
+  .result-big {
+    grid-column:1/-1
+  }
+  .result-description {
+    grid-column:1/-1;
+    grid-row:3;
+    max-width:none;
+    margin-top:4px
+  }
+}
