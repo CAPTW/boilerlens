@@ -7,7 +7,7 @@ This inventory records the paths, byte sizes, and SHA-256 hashes of the files in
 | Inventory | Value |
 |---|---:|
 | Indexed files | 423 |
-| Total indexed size | 9,377,234 bytes |
+| Total indexed size | 9,379,062 bytes |
 
 Use the [JSON inventory](FILE_MANIFEST.json) for automated comparisons. A matching hash establishes file identity; it does not establish the validity of a scientific result. Regenerate with `python -B code/dev_checks/build_file_manifest.py --write` and verify a clean clone with `--check`.
 
@@ -16,7 +16,7 @@ Use the [JSON inventory](FILE_MANIFEST.json) for automated comparisons. A matchi
 | Directory | Files | Bytes |
 |---|---:|---:|
 | `(root)` | 10 | 27,978 |
-| `code` | 27 | 493,470 |
+| `code` | 27 | 495,298 |
 | `data` | 11 | 38,584 |
 | `docs` | 27 | 341,246 |
 | `figures` | 16 | 2,946,696 |
@@ -71,7 +71,7 @@ Expand a directory to inspect its complete inventory. Hashes describe the curren
 | `code/make_figures_r2.py` | 31,817 | `95117e576210eb7f5e28ab553f88607b7120ae108adceae88e9c91ebabb84ee0` |
 | `code/posthoc_alarm_policies.py` | 12,319 | `8d3ddb5739dd73d4ebd16899747d6e7a726cbd8ed595c250f076793f9ede4d04` |
 | `code/reconstructed_inputs.py` | 7,462 | `d3562d4e7476ab226758846831d8163ef16191cf493ed232c973d4b70bd12d27` |
-| `code/reconstructed_report.py` | 38,972 | `fcde919a21ede34cdf1b0ecdb4fe55f7aadaf0d92d7e962703b9f5d78cf95ae8` |
+| `code/reconstructed_report.py` | 39,618 | `43ae8dfdda1809b83386e19cf9ef6eb540666003af3224d0bcb11fc944ca8a14` |
 | `code/reconstructed_study.py` | 56,442 | `bbf7998724bda5ce28fcde5e3489ad4367ed2374ddedb1f8dc29fbba3b31b067` |
 | `code/reproduce_analysis.py` | 32,434 | `31e769dbd44282cf0dddd51d14c59299c75a0393872bb57bd2284b6ece333037` |
 | `code/rerun_runner.py` | 25,689 | `e77eb35724f9f04c9ba0100df5ae9ed853296bae36faacc8af468e0fa59f3ded` |
@@ -79,7 +79,7 @@ Expand a directory to inspect its complete inventory. Hashes describe the curren
 | `code/test_analysis.py` | 34,178 | `2c3063f12b570664e7a3b9695c5b14a520e50f4a3768bcad4b005e7b2f7ec7d0` |
 | `code/test_followup_analysis.py` | 24,733 | `e8ecb059ea6003d3b529c9996fcd9b880743bc12b4b83d896bb305f74192dbd6` |
 | `code/test_posthoc_policies.py` | 4,719 | `39684868567cce5d6973d6ab269a465d4c142fcf272263a313e9705c554eea8c` |
-| `code/test_reconstructed_study.py` | 28,841 | `c14c9e9715a38854d3ac02f7d9a4175b6d5375fbbdaa3b6493366fa202a33a9c` |
+| `code/test_reconstructed_study.py` | 30,023 | `424b379aa08ad6644eb4241c8df34bd5a0ad1f0361f9a4b563945f54c4d5c184` |
 | `code/test_rerun_plan.py` | 14,262 | `d924e63a8ea59021079e6431909671b14bf88008e6dddf9dac8c022bb258cd9a` |
 | `code/test_rerun_runner.py` | 11,067 | `eb61a9d3bb107a3ff289c9b0335d68b5559d32c792f6d4f94d8ef22da5eefb18` |
 | `code/verify_features.py` | 25,786 | `adfe97fc1c32337b6ac752145c8700c246e551fbf1bfb1bf604d937e75c8cb74` |

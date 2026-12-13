@@ -175,8 +175,17 @@ def verify_run_inputs(runs: Path, logs_dir: Path, plan_path: Path, *, root: Path
         if want is None or _sha256(root / rel) != want:
             errs.append(f"{rel} differs from the analysis code pinned in the plan")
     # raw files: present, recorded checksum, and the published checksum list
+    # the analysis reads the episode list, so each listed log must be the one its record checks
+    listed_eps = [e.get("episode") for e in manifest.get("episodes", [])]
+    if len(set(listed_eps)) != len(listed_eps):
+        errs.append("manifest episode list names an episode more than once")
+    if set(listed_eps) != set(records):
+        errs.append(f"manifest episode list and records name different episodes: "
+                    f"{sorted(map(str, set(listed_eps) ^ set(records)))}")
     for e in manifest.get("episodes", []):
         r = records.get(e["episode"], {})
+        if e.get("log_file") != r.get("log_file"):
+            errs.append(f"{e['episode']}: manifest episode list and record give different log files")
         if e.get("log_sha256") != r.get("log_sha256"):
             errs.append(f"{e['episode']}: manifest episode list and record give different log SHA-256")
     expected: dict[str, tuple[int | None, str]] = {}
