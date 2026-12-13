@@ -1,0 +1,106 @@
+[
+ {
+  "path": "CITATION.cff",
+  "sha256_before": "726f3700dcb67754fa749bf5f5cbb9c43e43f387c4d1951b8cb09d61a1c5e10b",
+  "sha256_after": "dcf8adf7ac0605e1ea75c493aa12b3e86d9d0a4773d3ade66a035abdbbd78c65",
+  "author_name_in_local_filename": 0,
+  "local_user_path": 0,
+  "citation_contact_fields": 3
+ },
+ {
+  "path": "docs/execution_logs/fresh_clone_reproduction_log.json",
+  "sha256_before": "9107a9cfe900ac6d2017e44b6105224fd0e21d162c1bc3d19733939aa0363523",
+  "sha256_after": "e3f91fc78ca092eef62a41c7f1d66e3a2e32d04f9eb5b112e33c31809eb1c109",
+  "author_name_in_local_filename": 0,
+  "local_user_path": 9,
+  "citation_contact_fields": 0
+ },
+ {
+  "path": "docs/execution_logs/verify_tables_from_archived_results_log.json",
+  "sha256_before": "d5c8e43566fb037995d6c26d1825ec21518f398747841be2a5fd144ef63a0f52",
+  "sha256_after": "16ef6eb7f6acec7ae0028e6c50a40d3ac5acb7dd1158d418d1a9febdbc6c9a1e",
+  "author_name_in_local_filename": 0,
+  "local_user_path": 1,
+  "citation_contact_fields": 0
+ },
+ {
+  "path": "manuscript_verification/LATEST_MANUSCRIPT_VERIFICATION_REPORT.md",
+  "sha256_before": "323e53ee1b2ebe5e25d25a96b4ec6756852ef7b4f8243cce23affb426ab99fea",
+  "sha256_after": "49e72aa8b14a5f727689d46df565f221552267272e39946f2f8c2bf8da836cd3",
+  "author_name_in_local_filename": 1,
+  "local_user_path": 0,
+  "citation_contact_fields": 0
+ },
+ {
+  "path": "manuscript_verification/build_bibliography_and_mapping.py",
+  "sha256_before": "89b6f9452b9120de1f38cc1b305afec2b35a8e4ab13d1b8965cdf5131a809939",
+  "sha256_after": "c1374517703fe629761e9b1ab8c29ea02e7d3e30d25fafbe6601fd062f2c779b",
+  "author_name_in_local_filename": 2,
+  "local_user_path": 0,
+  "citation_contact_fields": 0
+ },
+ {
+  "path": "manuscript_verification/citation_dynamic_update_test_log.json",
+  "sha256_before": "5b6fa446777210ab81b0abe468a633e616a1538d8d3eb2afa98c412fb79ee0b3",
+  "sha256_after": "8d7fd87d239ccd3c1f7c1301decd8baeb867c92582cb76cf8ae70f8b02a98f19",
+  "author_name_in_local_filename": 2,
+  "local_user_path": 0,
+  "citation_contact_fields": 0
+ },
+ {
+  "path": "manuscript_verification/citation_editing_and_reordering_test_log.json",
+  "sha256_before": "5b6fa446777210ab81b0abe468a633e616a1538d8d3eb2afa98c412fb79ee0b3",
+  "sha256_after": "8d7fd87d239ccd3c1f7c1301decd8baeb867c92582cb76cf8ae70f8b02a98f19",
+  "author_name_in_local_filename": 2,
+  "local_user_path": 0,
+  "citation_contact_fields": 0
+ },
+ {
+  "path": "manuscript_verification/create_automated_citation_docx.py",
+  "sha256_before": "14c8a15b137d5cba857ae5f47f936ad8832a7e3f8e3ffd0a5c094beb322ae159",
+  "sha256_after": "40a66a0daca28b05464cd203e24573d86119b340c65e3f0a7c77c582f89cf79d",
+  "author_name_in_local_filename": 2,
+  "local_user_path": 0,
+  "citation_contact_fields": 0
+ },
+ {
+  "path": "manuscript_verification/verify_citations_and_manuscript.py",
+  "sha256_before": "57e3a1fb55badb1da95b5e423728b4f0f4d46c421adcc1e5b5a136379462cd14",
+  "sha256_after": "0e4fc2f07ddbb6e1b865cd334de43b2c6bc45fe3270d775ce19489a1bd49cdc4",
+  "author_name_in_local_filename": 3,
+  "local_user_path": 0,
+  "citation_contact_fields": 0
+ },
+ {
+  "path": "manuscript_verification/verify_revised_manuscript.py",
+  "sha256_before": "0b6d3f1a72377d6fe9d667a2103aab377c5ec3d5cf67cbd6aba0f2b358292710",
+  "sha256_after": "ce075a521a04e13d219b3e60f8e55a637092389311d50ba7295ad3a57fc80910",
+  "author_name_in_local_filename": 2,
+  "local_user_path": 0,
+  "citation_contact_fields": 0
+ },
+ {
+  "path": "references/CITATION_MAPPING_TABLE.md",
+  "sha256_before": "4d8433cc799e4cd2fbb9c851ca162a8a2c69f30e43efa0d22d7f3524353f7926",
+  "sha256_after": "d9ce9c23be72d570e0925af6bdf70c1becf021ad7b5f44d7b9455084dc017a3e",
+  "author_name_in_local_filename": 1,
+  "local_user_path": 0,
+  "citation_contact_fields": 0
+ },
+ {
+  "path": "results_archived/current_manuscript_verification/citation_editing_and_reordering_test_log.json",
+  "sha256_before": "5b6fa446777210ab81b0abe468a633e616a1538d8d3eb2afa98c412fb79ee0b3",
+  "sha256_after": "8d7fd87d239ccd3c1f7c1301decd8baeb867c92582cb76cf8ae70f8b02a98f19",
+  "author_name_in_local_filename": 2,
+  "local_user_path": 0,
+  "citation_contact_fields": 0
+ },
+ {
+  "path": "results_archived/current_manuscript_verification/current_docx_verification_report.json",
+  "sha256_before": "2ef7c4a6a4fac5875344f26861484953a3cbc9769a919c63c152e6a1c3ed1c1b",
+  "sha256_after": "2ae0ed92b91a9dc58d4d9202b5cee28d4a52b461b284ebd65c94b494221b45a9",
+  "author_name_in_local_filename": 2,
+  "local_user_path": 0,
+  "citation_contact_fields": 0
+ }
+]

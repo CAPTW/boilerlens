@@ -93,7 +93,7 @@
   "all_steps_matched_expected": true,
   "steps": [
     {
-      "command": "C:\\Users\\IDEAL\\anaconda3\\python.exe -B code/test_analysis.py",
+      "command": "C:\\Users\\<USER>\\anaconda3\\python.exe -B code/test_analysis.py",
       "cwd": ".",
       "expected_returncode": 0,
       "returncode": 0,
@@ -111,7 +111,7 @@
       "stderr_tail": "test_archived_24_episode_consistency_and_rounding (__main__.TestPub053R2Analysis.test_archived_24_episode_consistency_and_rounding)\nVerify 96 episode-method records, Table 6 rounding (51.3 min / 115.5 min), and 5/7/8 cutoffs. ... ok\ntest_cutoff_leads_key_alignment (__main__.TestPub053R2Analysis.test_cutoff_leads_key_alignment)\nVerify key-aligned CSV comparison handles permuted rows and canonical numeric keys while rejecting corruptions. ... ok\ntest_ewls_residuals_and_fit_parameters (__main__.TestPub053R2Analysis.test_ewls_residuals_and_fit_parameters)\nVerify Table 4 OLS fit structure, zero-residual identity, and signed positive/negative residuals. ... ok\ntest_iapws_density_backend_and_missing_iapws_guard (__main__.TestPub053R2Analysis.test_iapws_density_backend_and_missing_iapws_guard)\nVerify IAPWS97 (iapws==1.5.5) vs fallback divergence and missing_iapws_error CLI guards across all 3 scripts. ... C:\\Users\\Public\\Documents\\ESTsoft\\CreatorTemp\\pub053_fresh_clone_v106\\code\\_common.py:453: RuntimeWarning: iapws is unavailable; falling back to approximate IAPWS-95 saturation density, which diverges from IAPWS-IF97 raw .npz traces (install iapws==1.5.5 via requirements-lock.txt).\n  rho = _sat_liquid_density_spline()(p_safe)\nok\ntest_quantile_counterexample_and_empirical_dominance (__main__.TestPub053R2Analysis.test_quantile_counterexample_and_empirical_dominance)\nProve max-score quantile != max of marginal quantiles in general, while checking observed upper-tail condition. ... ok\ntest_raw_feature_reconstruction_and_negative_mutation (__main__.TestPub053R2Analysis.test_raw_feature_reconstruction_and_negative_mutation)\nExercise end-to-end 24-episode raw NPZ reconstruction (144/144 arrays) and fail on perturbation. ... C:\\Users\\Public\\Documents\\ESTsoft\\CreatorTemp\\pub053_fresh_clone_v106\\code\\_common.py:453: RuntimeWarning: iapws is unavailable; falling back to approximate IAPWS-95 saturation density, which diverges from IAPWS-IF97 raw .npz traces (install iapws==1.5.5 via requirements-lock.txt).\n  rho = _sat_liquid_density_spline()(p_safe)\nok\ntest_raw_reproduce_crosscheck_and_figures (__main__.TestPub053R2Analysis.test_raw_reproduce_crosscheck_and_figures)\nVerify 50-row crosscheck, quantile labels, provenance/rounding compare, event extraction, and Fig 1-7 specs. ... ok\ntest_sequential_detector_persistence_and_cooldown (__main__.TestPub053R2Analysis.test_sequential_detector_persistence_and_cooldown)\nVerify strict > threshold, elapsed >= 600 s persistence, and 1800 s cooldown. ... ok\n\n----------------------------------------------------------------------\nRan 8 tests in 6.008s\n\nOK\n"
     },
     {
-      "command": "C:\\Users\\IDEAL\\anaconda3\\python.exe -B code/verify_features.py --out build/reproduced_results_def",
+      "command": "C:\\Users\\<USER>\\anaconda3\\python.exe -B code/verify_features.py --out build/reproduced_results_def",
       "cwd": ".",
       "expected_returncode": 1,
       "returncode": 1,
@@ -120,7 +120,7 @@
       "stderr_tail": ""
     },
     {
-      "command": "C:\\Users\\IDEAL\\anaconda3\\python.exe -B code/reproduce_analysis.py --out build/reproduced_results_def",
+      "command": "C:\\Users\\<USER>\\anaconda3\\python.exe -B code/reproduce_analysis.py --out build/reproduced_results_def",
       "cwd": ".",
       "expected_returncode": 1,
       "returncode": 1,
@@ -129,7 +129,7 @@
       "stderr_tail": ""
     },
     {
-      "command": "C:\\Users\\IDEAL\\anaconda3\\python.exe -B code/make_figures_r2.py --results build/reproduced_results_def --out build/reproduced_figures_def",
+      "command": "C:\\Users\\<USER>\\anaconda3\\python.exe -B code/make_figures_r2.py --results build/reproduced_results_def --out build/reproduced_figures_def",
       "cwd": ".",
       "expected_returncode": 1,
       "returncode": 1,
@@ -138,7 +138,7 @@
       "stderr_tail": ""
     },
     {
-      "command": "C:\\Users\\IDEAL\\anaconda3\\python.exe -B code/verify_features.py --archived-tables-only --out build/reproduced_results",
+      "command": "C:\\Users\\<USER>\\anaconda3\\python.exe -B code/verify_features.py --archived-tables-only --out build/reproduced_results",
       "cwd": ".",
       "expected_returncode": 0,
       "returncode": 0,
@@ -147,7 +147,7 @@
       "stderr_tail": ""
     },
     {
-      "command": "C:\\Users\\IDEAL\\anaconda3\\python.exe -B code/reproduce_analysis.py --archived-tables-only --out build/reproduced_results",
+      "command": "C:\\Users\\<USER>\\anaconda3\\python.exe -B code/reproduce_analysis.py --archived-tables-only --out build/reproduced_results",
       "cwd": ".",
       "expected_returncode": 0,
       "returncode": 0,
@@ -156,7 +156,7 @@
       "stderr_tail": ""
     },
     {
-      "command": "C:\\Users\\IDEAL\\anaconda3\\python.exe -B code/make_figures_r2.py --archived-assets-only --results build/reproduced_results --out build/reproduced_figures",
+      "command": "C:\\Users\\<USER>\\anaconda3\\python.exe -B code/make_figures_r2.py --archived-assets-only --results build/reproduced_results --out build/reproduced_figures",
       "cwd": ".",
       "expected_returncode": 0,
       "returncode": 0,
@@ -174,7 +174,7 @@
       "stderr_tail": ""
     },
     {
-      "command": "C:\\Users\\IDEAL\\anaconda3\\python.exe -B manuscript_verification/verify_tables_from_archived_results.py",
+      "command": "C:\\Users\\<USER>\\anaconda3\\python.exe -B manuscript_verification/verify_tables_from_archived_results.py",
       "cwd": ".",
       "expected_returncode": 0,
       "returncode": 0,
@@ -183,7 +183,7 @@
       "stderr_tail": ""
     },
     {
-      "command": "C:\\Users\\IDEAL\\anaconda3\\python.exe -B -m pytest -p no:cacheprovider tests/test_ab4_geometry.py tests/test_ab4_lines.py tests/test_ab4_drum_model.py tests/test_ab4_furnace.py tests/test_props_if97.py tests/test_props_fuels_gas.py tests/test_backend_protocol.py -q",
+      "command": "C:\\Users\\<USER>\\anaconda3\\python.exe -B -m pytest -p no:cacheprovider tests/test_ab4_geometry.py tests/test_ab4_lines.py tests/test_ab4_drum_model.py tests/test_ab4_furnace.py tests/test_props_if97.py tests/test_props_fuels_gas.py tests/test_backend_protocol.py -q",
       "cwd": "simulator_source",
       "expected_returncode": 0,
       "returncode": 0,

@@ -16,7 +16,7 @@ import xml.etree.ElementTree as ET
 import zipfile
 from xml.sax.saxutils import escape
 
-SRC_DOCX = r".\JMSE-MDPI-보일러 논문 [김겸원].docx"
+SRC_DOCX = r".\JMSE-MDPI-보일러 논문 [저자명 생략].docx"
 OUT_DIR = r"references"
 
 W_NS = "http://schemas.openxmlformats.org/wordprocessingml/2006/main"
@@ -902,7 +902,7 @@ def write_mapping_files(raw_refs, citation_groups, non_citation_brackets, csv_pa
     md_lines = [
         "# PUB053 JMSE Citation & Reference Mapping Table",
         "",
-        f"- Source manuscript: `JMSE-MDPI-보일러 논문 [김겸원].docx` (`SHA-256: {hashlib.sha256(open(SRC_DOCX, 'rb').read()).hexdigest()}`)",
+        f"- Source manuscript: `JMSE-MDPI-보일러 논문 [저자명 생략].docx` (`SHA-256: {hashlib.sha256(open(SRC_DOCX, 'rb').read()).hexdigest()}`)",
         f"- Total bibliography entries: **{len(raw_refs)}** (`[1]`–`[27]`)",
         f"- Total in-text citation groups: **{len(citation_groups)}**",
         f"- Total expanded in-text citation occurrences: **{total_expanded}**",

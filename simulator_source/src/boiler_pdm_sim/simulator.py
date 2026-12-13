@@ -156,6 +156,10 @@ class Simulator:
         return {
             "enabled": bool(raw.get("enabled", True)),
             "lockout_on_trip": bool(raw.get("lockout_on_trip", True)),
+            # True (default): fault progression alarm/trip thresholds act on
+            # the interlocks.  False: recorded only; process protection alone
+            # sets the safety state (see DegradationScheduler).
+            "fault_progress_actuation": bool(raw.get("fault_progress_actuation", True)),
             "process": _coerce_scalars(_coerce_dict_payload(raw.get("process", {}))),
             "alarm": {
                 "fuel_cmd_max": float(alarm.get("fuel_cmd_max", 1.0)),
@@ -776,6 +780,10 @@ class Simulator:
         if "obs/drum_level" in row:
             drum_level_obs = float(row["obs/drum_level"])
             row.setdefault("obs/drum_level_compensated", drum_level_obs)
+        if labels_get("fault_progress_actuation", True) is False:
+            row["meta/fault_progress_actuation"] = float(1.0 if labels_get("fault_progress_actuation") else 0.0)
+            row["meta/fault_progress_alarm_count"] = float(len(labels_get("fault_progress_alarm_faults", []) or []))
+            row["meta/fault_progress_trip_count"] = float(len(labels_get("fault_progress_trip_faults", []) or []))
         row["meta/fault_feature_name"] = str(labels_get("fault_feature_name", "none"))
         row["meta/fault_feature_value"] = float(labels_get("fault_feature_value", 0.0))
         row["meta/fault_feature_reference"] = float(labels_get("fault_feature_reference", 1.0))
@@ -884,10 +892,14 @@ class Simulator:
         fault_specs = self._load_fault_specs(list(runtime_cfg.faults.instances))
         self._pipeline_meta["parameter_draw_id"] = _safe_hash_config({"boiler": base})
         self._pipeline_meta["fault_instance_id"] = _safe_hash_config({"fault_instances": fault_specs})
-        scheduler = DegradationScheduler(fault_specs, self.rng)
+        scheduler = DegradationScheduler(
+            fault_specs, self.rng, progress_actuation=bool(safety_cfg.get("fault_progress_actuation", True))
+        )
         controller = BoilerControl.from_config(runtime_cfg.control.to_mapping())
         profile = build_profile(scenario_cfg, scenario_rng)
-        sensor_model = SensorModel(sensor_cfg, self.rng)
+        sensor_seed = getattr(runtime_cfg.sim, "sensor_seed", None)
+        sensor_rng = self.rng if sensor_seed is None else np.random.default_rng(int(sensor_seed))
+        sensor_model = SensorModel(sensor_cfg, sensor_rng)
         process_safety = ProcessSafetyMonitor(safety_cfg)
         return execute_step_loop(
             self,

@@ -26,14 +26,14 @@ from sync_citations_and_references import (
 )
 
 DEFAULT_ORIG_DOCX = Path(
-    r".\JMSE-MDPI-보일러 논문 [김겸원].docx"
+    r".\JMSE-MDPI-보일러 논문 [저자명 생략].docx"
 )
 DEFAULT_ORIG_SHA256 = "5471545c033549ed08fcbf4bea81957d6a35a7b76aad3e42fa4dfa4f8bf99309"
 DEFAULT_REV_DOCX = Path(
-    r".\JMSE-MDPI-보일러 논문 [김겸원]_인용자동화_개정본.docx"
+    r".\JMSE-MDPI-보일러 논문 [저자명 생략]_인용자동화_개정본.docx"
 )
 DEFAULT_REV_PDF = Path(
-    r".\JMSE-MDPI-보일러 논문 [김겸원]_인용자동화_개정본.pdf"
+    r".\JMSE-MDPI-보일러 논문 [저자명 생략]_인용자동화_개정본.pdf"
 )
 DEFAULT_DYN_LOG = Path(
     r"manuscript_verification\citation_editing_and_reordering_test_log.json"

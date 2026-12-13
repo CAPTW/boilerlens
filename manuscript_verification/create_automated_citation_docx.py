@@ -14,8 +14,8 @@ import re
 import zipfile
 from lxml import etree
 
-SRC_DOCX = r".\JMSE-MDPI-보일러 논문 [김겸원].docx"
-DST_DOCX = r".\JMSE-MDPI-보일러 논문 [김겸원]_인용자동화_개정본.docx"
+SRC_DOCX = r".\JMSE-MDPI-보일러 논문 [저자명 생략].docx"
+DST_DOCX = r".\JMSE-MDPI-보일러 논문 [저자명 생략]_인용자동화_개정본.docx"
 WORD_SOURCES_XML = r"references\word_sources.xml"
 
 EXPECTED_SRC_SHA256 = "5471545c033549ed08fcbf4bea81957d6a35a7b76aad3e42fa4dfa4f8bf99309"

@@ -1,0 +1,218 @@
+{
+  "label": "후속 실험 분석 정의 (changed analysis definition for new runs; not the R2 rule)",
+  "parameters": {
+    "monitoring_start_s": 1200.0,
+    "window_s": 600.0,
+    "persistence_s": 600.0,
+    "renotify_s": 1800.0
+  },
+  "thresholds": {
+    "S": 3.3984198387014235,
+    "F": 2.3450067526265923,
+    "D": 2.809735087473493,
+    "C": 2.786354569550563
+  },
+  "calibration": "zero-alarm quantile on development normal runs ['D1_normal', 'D2_normal', 'D3_normal', 'D4_normal']",
+  "policies": {
+    "P1": "max(zF,zD) > theta_C, then persistence",
+    "P2": "zF > theta_C and zD > theta_C, each persisted, then OR",
+    "P3": "zF > theta_F and zD > theta_D, each persisted, then OR"
+  },
+  "observation_source": "conditioned monitor inputs meta/obs_held_* with meta/obs_available_* (raw fallback refused)",
+  "units": {
+    "delay_s": "s",
+    "lead_s": "s (event start - alarm; negative = after event start)",
+    "leak_flow_at_alarm_kg_s": "kg/s (truth/m_leak)",
+    "steam_flow_at_alarm_kg_s": "kg/s (truth/steam_flow)"
+  },
+  "fit_params": {
+    "a0": 0.024023188392317884,
+    "a1": -0.01593863490250866,
+    "a2": 1.1036668558249647,
+    "b0": -0.8082388014338334,
+    "b1": 1.0389928817244525,
+    "sigma_F": 0.07746206914089805,
+    "sigma_D": 0.23139870691004188,
+    "sigma_l": 0.026869081237773044,
+    "sigma_p": 0.0017996342052872267
+  },
+  "fit_sample_n": 40804,
+  "state_fit_sample_n": 40804,
+  "effective_interval": {
+    "rule": "exposure end = earliest of run end, first protection-trip row, first domain-exit row; the trip/domain-exit row and later rows are removed before feature reconstruction, fitting, calibration, alarm counting and event detection; run end keeps every row",
+    "min_dev_fit_rows": 10,
+    "per_episode": {
+      "D1_normal": {
+        "exposure_end_s": 21600.0,
+        "exposure_end_reason": "run_end",
+        "n_rows_kept": 10801,
+        "n_rows_total": 10801,
+        "exposure_s": 20400.0
+      },
+      "D1_tube_leak": {
+        "exposure_end_s": 19790.0,
+        "exposure_end_reason": "protection_trip",
+        "n_rows_kept": 9895,
+        "n_rows_total": 10801,
+        "exposure_s": 18590.0
+      },
+      "D2_normal": {
+        "exposure_end_s": 21600.0,
+        "exposure_end_reason": "run_end",
+        "n_rows_kept": 10801,
+        "n_rows_total": 10801,
+        "exposure_s": 20400.0
+      },
+      "D2_tube_leak": {
+        "exposure_end_s": 21600.0,
+        "exposure_end_reason": "run_end",
+        "n_rows_kept": 10801,
+        "n_rows_total": 10801,
+        "exposure_s": 20400.0
+      },
+      "D3_normal": {
+        "exposure_end_s": 21600.0,
+        "exposure_end_reason": "run_end",
+        "n_rows_kept": 10801,
+        "n_rows_total": 10801,
+        "exposure_s": 20400.0
+      },
+      "D3_tube_leak": {
+        "exposure_end_s": 21600.0,
+        "exposure_end_reason": "run_end",
+        "n_rows_kept": 10801,
+        "n_rows_total": 10801,
+        "exposure_s": 20400.0
+      },
+      "D4_normal": {
+        "exposure_end_s": 21600.0,
+        "exposure_end_reason": "run_end",
+        "n_rows_kept": 10801,
+        "n_rows_total": 10801,
+        "exposure_s": 20400.0
+      },
+      "D4_tube_leak": {
+        "exposure_end_s": 21144.0,
+        "exposure_end_reason": "protection_trip",
+        "n_rows_kept": 10572,
+        "n_rows_total": 10801,
+        "exposure_s": 19944.0
+      },
+      "E1_normal": {
+        "exposure_end_s": 21600.0,
+        "exposure_end_reason": "run_end",
+        "n_rows_kept": 10801,
+        "n_rows_total": 10801,
+        "exposure_s": 20400.0
+      },
+      "E1_tube_leak": {
+        "exposure_end_s": 21600.0,
+        "exposure_end_reason": "run_end",
+        "n_rows_kept": 10801,
+        "n_rows_total": 10801,
+        "exposure_s": 20400.0
+      },
+      "E2_normal": {
+        "exposure_end_s": 21600.0,
+        "exposure_end_reason": "run_end",
+        "n_rows_kept": 10801,
+        "n_rows_total": 10801,
+        "exposure_s": 20400.0
+      },
+      "E2_tube_leak": {
+        "exposure_end_s": 21558.0,
+        "exposure_end_reason": "protection_trip",
+        "n_rows_kept": 10779,
+        "n_rows_total": 10801,
+        "exposure_s": 20358.0
+      },
+      "E3_normal": {
+        "exposure_end_s": 21600.0,
+        "exposure_end_reason": "run_end",
+        "n_rows_kept": 10801,
+        "n_rows_total": 10801,
+        "exposure_s": 20400.0
+      },
+      "E3_tube_leak": {
+        "exposure_end_s": 21600.0,
+        "exposure_end_reason": "run_end",
+        "n_rows_kept": 10801,
+        "n_rows_total": 10801,
+        "exposure_s": 20400.0
+      },
+      "E4_normal": {
+        "exposure_end_s": 21600.0,
+        "exposure_end_reason": "run_end",
+        "n_rows_kept": 10801,
+        "n_rows_total": 10801,
+        "exposure_s": 20400.0
+      },
+      "E4_tube_leak": {
+        "exposure_end_s": 18634.0,
+        "exposure_end_reason": "protection_trip",
+        "n_rows_kept": 9317,
+        "n_rows_total": 10801,
+        "exposure_s": 17434.0
+      },
+      "E5_normal": {
+        "exposure_end_s": 21600.0,
+        "exposure_end_reason": "run_end",
+        "n_rows_kept": 10801,
+        "n_rows_total": 10801,
+        "exposure_s": 20400.0
+      },
+      "E5_tube_leak": {
+        "exposure_end_s": 21600.0,
+        "exposure_end_reason": "run_end",
+        "n_rows_kept": 10801,
+        "n_rows_total": 10801,
+        "exposure_s": 20400.0
+      },
+      "E6_normal": {
+        "exposure_end_s": 21600.0,
+        "exposure_end_reason": "run_end",
+        "n_rows_kept": 10801,
+        "n_rows_total": 10801,
+        "exposure_s": 20400.0
+      },
+      "E6_tube_leak": {
+        "exposure_end_s": 21600.0,
+        "exposure_end_reason": "run_end",
+        "n_rows_kept": 10801,
+        "n_rows_total": 10801,
+        "exposure_s": 20400.0
+      },
+      "E7_normal": {
+        "exposure_end_s": 21600.0,
+        "exposure_end_reason": "run_end",
+        "n_rows_kept": 10801,
+        "n_rows_total": 10801,
+        "exposure_s": 20400.0
+      },
+      "E7_tube_leak": {
+        "exposure_end_s": 21300.0,
+        "exposure_end_reason": "protection_trip",
+        "n_rows_kept": 10650,
+        "n_rows_total": 10801,
+        "exposure_s": 20100.0
+      },
+      "E8_normal": {
+        "exposure_end_s": 21600.0,
+        "exposure_end_reason": "run_end",
+        "n_rows_kept": 10801,
+        "n_rows_total": 10801,
+        "exposure_s": 20400.0
+      },
+      "E8_tube_leak": {
+        "exposure_end_s": 19114.0,
+        "exposure_end_reason": "protection_trip",
+        "n_rows_kept": 9557,
+        "n_rows_total": 10801,
+        "exposure_s": 17914.0
+      }
+    }
+  },
+  "functional_event": {
+    "rule": "meta/fw_cmd >= 0.95 and truth/drum_level <= 0.75 m for 120.0 s, confirmed inside the effective interval"
+  }
+}

@@ -1,0 +1,153 @@
+{
+  "label": "candidate_60c7b15",
+  "stale_hold": {
+    "available_at_32s": true,
+    "first_unavailable_t": null,
+    "trace": [
+      {
+        "t": 0.0,
+        "obs": 0.85,
+        "quality": "good",
+        "status": "valid"
+      },
+      {
+        "t": 2.0,
+        "obs": 0.85,
+        "quality": "stale",
+        "status": "valid"
+      },
+      {
+        "t": 4.0,
+        "obs": null,
+        "quality": "bad",
+        "status": "held"
+      },
+      {
+        "t": 6.0,
+        "obs": 0.85,
+        "quality": "stale",
+        "status": "valid"
+      },
+      {
+        "t": 8.0,
+        "obs": null,
+        "quality": "bad",
+        "status": "held"
+      },
+      {
+        "t": 10.0,
+        "obs": 0.85,
+        "quality": "stale",
+        "status": "valid"
+      },
+      {
+        "t": 12.0,
+        "obs": null,
+        "quality": "bad",
+        "status": "held"
+      },
+      {
+        "t": 14.0,
+        "obs": 0.85,
+        "quality": "stale",
+        "status": "valid"
+      },
+      {
+        "t": 16.0,
+        "obs": null,
+        "quality": "bad",
+        "status": "held"
+      },
+      {
+        "t": 18.0,
+        "obs": 0.85,
+        "quality": "stale",
+        "status": "valid"
+      },
+      {
+        "t": 20.0,
+        "obs": null,
+        "quality": "bad",
+        "status": "held"
+      },
+      {
+        "t": 22.0,
+        "obs": 0.85,
+        "quality": "stale",
+        "status": "valid"
+      },
+      {
+        "t": 24.0,
+        "obs": null,
+        "quality": "bad",
+        "status": "held"
+      },
+      {
+        "t": 26.0,
+        "obs": 0.85,
+        "quality": "stale",
+        "status": "valid"
+      },
+      {
+        "t": 28.0,
+        "obs": null,
+        "quality": "bad",
+        "status": "held"
+      },
+      {
+        "t": 30.0,
+        "obs": 0.85,
+        "quality": "stale",
+        "status": "valid"
+      },
+      {
+        "t": 32.0,
+        "obs": null,
+        "quality": "bad",
+        "status": "held"
+      }
+    ]
+  },
+  "transfer_fw_1p1": {
+    "fw_flow": 1.1,
+    "valve_before": 0.5,
+    "fw_cmd_after": 0.5350339674296534,
+    "flow_pid_out_after": 0.572,
+    "level_pid_out_after": 0.0,
+    "events": [
+      "level_transfer_output_clamped",
+      "control_mode_manual_to_cascade_t=60.0"
+    ]
+  },
+  "transfer_fw_2p0": {
+    "fw_flow": 2.0,
+    "valve_before": 0.5,
+    "fw_cmd_after": 0.4264286683977279,
+    "flow_pid_out_after": 0.3488,
+    "level_pid_out_after": 1.0,
+    "events": [
+      "level_transfer_output_clamped",
+      "control_mode_manual_to_cascade_t=60.0"
+    ]
+  },
+  "transfer_nan_level": {
+    "level_integral_before": 0.008,
+    "level_integral_after_nan_transfer": 0.0,
+    "fw_cmd": [
+      0.5,
+      0.5,
+      0.5
+    ],
+    "events_60": [
+      "control_mode_manual_to_cascade_t=60.0"
+    ],
+    "events_64": []
+  },
+  "strict_schema_20s": {
+    "ok": false,
+    "error": "Label contract validation failed in strict mode at step=0: label/event_log: event 'level_transfer_output_clamped' does not match any schema event pattern, label/event_log_latest: event 'level_transfer_output_clamped' does not match any schema event pattern, label/event_log_history: event 'level_tran"
+  },
+  "obs_logging": {
+    "conditioned_columns_logged": []
+  }
+}
