@@ -1,6 +1,6 @@
 # PUB053 JMSE Citation & Reference Mapping Table
 
-- Source manuscript: `JMSE-MDPI-보일러 논문 [김겸원].docx` (`SHA-256: 5471545c033549ed08fcbf4bea81957d6a35a7b76aad3e42fa4dfa4f8bf99309`)
+- Source manuscript: `JMSE-MDPI-보일러 논문 [저자명 생략].docx` (`SHA-256: 5471545c033549ed08fcbf4bea81957d6a35a7b76aad3e42fa4dfa4f8bf99309`)
 - Total bibliography entries: **27** (`[1]`–`[27]`)
 - Total in-text citation groups: **26**
 - Total expanded in-text citation occurrences: **54**

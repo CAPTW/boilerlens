@@ -17,10 +17,10 @@ from pathlib import Path
 from lxml import etree
 
 DEFAULT_DOCX = Path(
-    r".\JMSE-MDPI-보일러 논문 [김겸원]_인용자동화_개정본.docx"
+    r".\JMSE-MDPI-보일러 논문 [저자명 생략]_인용자동화_개정본.docx"
 )
 DEFAULT_PDF = Path(
-    r".\JMSE-MDPI-보일러 논문 [김겸원]_인용자동화_개정본.pdf"
+    r".\JMSE-MDPI-보일러 논문 [저자명 생략]_인용자동화_개정본.pdf"
 )
 DEFAULT_NUM_DIR = Path(
     r"results_archived"

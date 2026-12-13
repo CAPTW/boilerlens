@@ -8,8 +8,7 @@ url: "https://captw.github.io/boilerlens/"
 authors:
   - family-names: "Kim"
     given-names: "Gyeomwon"
-    affiliation: "Department of Naval Architecture and Ocean Engineering, Inha University, Incheon 22212, Republic of Korea"
-    email: "kim6540@inha.edu"
+    affiliation: "Department of Naval Architecture and Ocean Engineering, Inha University, Republic of Korea"
 keywords:
   - marine auxiliary boiler
   - boiler tube leak detection
@@ -24,7 +23,7 @@ preferred-citation:
   authors:
     - family-names: "Kim"
       given-names: "Gyeomwon"
-      affiliation: "Department of Naval Architecture and Ocean Engineering, Inha University, Incheon 22212, Republic of Korea"
+      affiliation: "Department of Naval Architecture and Ocean Engineering, Inha University, Republic of Korea"
   notes: "Manuscript prepared for Journal of Marine Science and Engineering. Submission, review, and acceptance status are not established by this repository; volume, pages, and DOI are not assigned here."
 # Upstream component: boiler-pdm-sim (MIT), local base snapshot for the ab4 core.
 # Local base commit: 4fea4646723f04db41583cb682bac8b62c44bc05.

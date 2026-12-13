@@ -16,7 +16,7 @@ PDF
 854fc3d3fb6eab0550768eb2ee376e1b429eae6a91e274563dcd3fa03e7fbf13
 ~~~
 
-The revised file is named `JMSE-MDPI-보일러 논문 [김겸원]_인용자동화_개정본.docx`. The formatted DOCX and PDF are author-held submission files and are not bundled in this repository.
+The revised file is named `JMSE-MDPI-보일러 논문 [저자명 생략]_인용자동화_개정본.docx`. The formatted DOCX and PDF are author-held submission files and are not bundled in this repository.
 
 The citation report separately records that its original source DOCX, digest `5471545c033549ed08fcbf4bea81957d6a35a7b76aad3e42fa4dfa4f8bf99309`, was unchanged.
 
