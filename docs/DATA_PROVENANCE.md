@@ -80,7 +80,7 @@ bundled metadata and tables. Their conclusions must retain that distinction.
 
 ## Related records
 
-- [Source provenance](SOURCE_PROVENANCE.md): base snapshot versus study-time source.
+- [Source provenance](SOURCE_PROVENANCE.md): public base snapshot, current fixed runtime and study-time source.
 - [Manuscript artifact map](../manuscript_verification/MANUSCRIPT_ARTIFACT_MAP.md): table and figure origins.
 - [Known limitations](KNOWN_LIMITATIONS.md): limits of public-only verification.
 - [Third-party notices](../THIRD_PARTY_NOTICES.md): existing code, data and figure terms.

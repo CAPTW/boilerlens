@@ -1,0 +1,641 @@
+{
+ "plan_id": "boilerlens-reconstructed-24run-2026-12-v2",
+ "label": "재구성 설정 실험 (reconstructed-configuration experiment); new 24-run experiment with the fixed BoilerLens engine; not a restoration or reproduction of the R2 original runs; plan revision v2 for new runs (same scientific settings as plan.json)",
+ "revision": {
+  "of": "rerun/reconstructed/plan.json",
+  "of_sha256": "0837294b86ff6b11c3796e7713c771329644cfdf78bd1d6b120f8c9c4b5d4efd",
+  "why": "code/reconstructed_study.py gained the frozen engine-configuration check (24 hashes compared before any run is registered or started); that file is one of the pinned code files, so the original plan's code pin no longer matches the current file",
+  "same_as_original": "plan settings, blocks, per-block record, source classes and inputs are copied unchanged; the 24 engine-configuration hashes built from this plan must equal the original plan's frozen table (checked by code/test_reconstructed_study.py)",
+  "changed": "plan_id, label, this revision note and the pins (code hash of code/reconstructed_study.py and the freeze time)",
+  "not_used_for": "recon24_20261213, which stays bound to rerun/reconstructed/plan.json; no new 24-run study was run with this revision"
+ },
+ "source_classes": {
+  "preserved_record": "value read from a preserved machine-readable record in this repository",
+  "manuscript_supplement": "value stated in the preserved R2 manuscript or supplement text",
+  "public_base_adopted": "value of the public simulator base config, adopted as this experiment's own setting; not known to equal the original",
+  "new_choice": "value chosen for this experiment, with the rationale given"
+ },
+ "not_used_as_inputs": [
+  "functional_start_s",
+  "functional_confirm_s",
+  "process_trip_s",
+  "domain_exit_s"
+ ],
+ "blocks": [
+  {
+   "block": "D1",
+   "split": "development"
+  },
+  {
+   "block": "D2",
+   "split": "development"
+  },
+  {
+   "block": "D3",
+   "split": "development"
+  },
+  {
+   "block": "D4",
+   "split": "development"
+  },
+  {
+   "block": "E1",
+   "split": "evaluation"
+  },
+  {
+   "block": "E2",
+   "split": "evaluation"
+  },
+  {
+   "block": "E3",
+   "split": "evaluation"
+  },
+  {
+   "block": "E4",
+   "split": "evaluation"
+  },
+  {
+   "block": "E5",
+   "split": "evaluation"
+  },
+  {
+   "block": "E6",
+   "split": "evaluation"
+  },
+  {
+   "block": "E7",
+   "split": "evaluation"
+  },
+  {
+   "block": "E8",
+   "split": "evaluation"
+  }
+ ],
+ "episodes_per_block": [
+  "normal",
+  "tube_leak"
+ ],
+ "per_block_from_preserved_record": {
+  "columns": [
+   "plant_seed",
+   "base_regime",
+   "onset_s",
+   "progression_duration_s",
+   "leak_severity_k"
+  ],
+  "source": "data/episode_metadata.csv",
+  "note": "D4 uses the recorded replacement plant seed 3104 (Supplement R2 S2)"
+ },
+ "settings": {
+  "dt_s": {
+   "value": 2.0,
+   "status": "preserved_record",
+   "source": "data/episode_metadata.csv dt_s"
+  },
+  "horizon_s": {
+   "value": 21600.0,
+   "status": "preserved_record",
+   "source": "data/episode_metadata.csv duration_s"
+  },
+  "controller_sensor_logger_period_s": {
+   "value": 2.0,
+   "status": "manuscript_supplement",
+   "source": "Supplement R2 S2 'All main periods are 2 s'"
+  },
+  "sensor_sample_period_s": {
+   "value": 2.0,
+   "status": "manuscript_supplement",
+   "source": "Supplement R2 S2 'All main periods are 2 s'",
+   "note": "the public base config samples every sensor at 1.0 s; this experiment applies 2 s to every control channel"
+  },
+  "manual_hot_start_s": {
+   "value": 60.0,
+   "status": "manuscript_supplement",
+   "source": "Supplement R2 S2 and S2.3"
+  },
+  "mode_after_hot_start": {
+   "value": "cascade",
+   "status": "manuscript_supplement",
+   "source": "Supplement R2 S2.3"
+  },
+  "manual_fuel_cmd_by_base_command": {
+   "value": {
+    "0.55": 0.66,
+    "0.50": 0.61
+   },
+   "status": "manuscript_supplement",
+   "source": "Supplement R2 S2.3",
+   "note": "keys are the dimensionless base steam-valve opening, not a fraction of rated load"
+  },
+  "manual_feedwater_opening": {
+   "value": 0.03,
+   "status": "manuscript_supplement",
+   "source": "Supplement R2 S2.3"
+  },
+  "manual_steam_command": {
+   "value": "base_valve_command of the block",
+   "status": "new_choice",
+   "source": "Supplement R2 S2.3 ('and the corresponding steam command')",
+   "rationale": "the Supplement names a 'corresponding steam command' for the hold without a number; this experiment reads it as the block's base steam-valve opening (0.55 or 0.50) instead of the public config's 0.6"
+  },
+  "pressure_pi": {
+   "value": {
+    "kp": 0.7,
+    "ki": 0.02,
+    "limits": [
+     0.0,
+     1.0
+    ],
+    "antiwindup_gain": 1.0
+   },
+   "status": "manuscript_supplement",
+   "source": "Supplement R2 S2.3"
+  },
+  "level_pi": {
+   "value": {
+    "kp": 3.0,
+    "ki": 0.01,
+    "limits": [
+     -1.0,
+     1.0
+    ],
+    "antiwindup_gain": 1.0
+   },
+   "status": "manuscript_supplement",
+   "source": "Supplement R2 S2.3 (public config uses kp 0.8, ki 0.02, limits [0,1])"
+  },
+  "flow_pi": {
+   "value": {
+    "kp": 0.3,
+    "ki": 0.03,
+    "limits": [
+     0.0,
+     1.0
+    ],
+    "antiwindup_gain": 1.0
+   },
+   "status": "manuscript_supplement",
+   "source": "Supplement R2 S2.3"
+  },
+  "flow_setpoint_trim_gain": {
+   "value": "q_f,sp = q_s,obs + 0.5 * (1.4 kg/s) * v_l",
+   "status": "manuscript_supplement",
+   "source": "Supplement R2 eq. (S5)"
+  },
+  "actuators": {
+   "value": {
+    "lag_s": {
+     "fuel": 2,
+     "feedwater": 3,
+     "steam": 0.5
+    },
+    "rate_per_s": {
+     "fuel": 0.8,
+     "feedwater": 0.7,
+     "steam": 1.2
+    },
+    "deadband": {
+     "fuel": 0.002,
+     "feedwater": 0.003,
+     "steam": 0.0
+    }
+   },
+   "status": "manuscript_supplement",
+   "source": "Supplement R2 S2.3"
+  },
+  "obs_feedback": {
+   "value": "controller uses previous-step conditioned observations",
+   "status": "manuscript_supplement",
+   "source": "Supplement R2 S2.3"
+  },
+  "obs_hold_policy": {
+   "value": {
+    "max_hold_s": 10.0,
+    "after_expiry": "unavailable; PID holds last output"
+   },
+   "status": "manuscript_supplement",
+   "source": "Supplement R2 S2 (hold <= 10 s then unavailable)",
+   "note": "post-expiry controller policy (PID holds last output) is the fix candidate's implementation"
+  },
+  "blowdown": {
+   "value": "0.05 kg/s for the first 60 s of each 1800 s period",
+   "status": "manuscript_supplement",
+   "source": "Supplement R2 S2"
+  },
+  "feedwater_temperature_C": {
+   "value": 60.0,
+   "status": "manuscript_supplement",
+   "source": "Manuscript R2 model section"
+  },
+  "setpoints": {
+   "value": {
+    "level_m": 0.85,
+    "pressure_bar": 7.0
+   },
+   "status": "manuscript_supplement",
+   "source": "Supplement R2 S2 ('Nominal pressure is 7 bar absolute, level setpoint 0.85 m')"
+  },
+  "geometry_nominal": {
+   "value": {
+    "drum_radius_m": 0.75,
+    "drum_length_m": 5.0,
+    "pressure_bar": 7.0,
+    "steam_flow_kg_s": 1.4
+   },
+   "status": "manuscript_supplement",
+   "source": "Supplement R2 S2 (radius 0.75 m, length 5 m, 7 bar, 1.4 kg/s)"
+  },
+  "leak_law": {
+   "value": "q_l = k * s(t) * sqrt(max(p_bar - 1, 0)), s linear 0->1 after onset over the progression duration",
+   "status": "manuscript_supplement",
+   "source": "Manuscript R2 model section"
+  },
+  "sensor_table": {
+   "value": {
+    "drum_pressure": {
+     "tau_s": 0.2,
+     "noise_std": 0.02,
+     "dropout_p": 0.0005,
+     "range_min": 0.0,
+     "range_max": 20.0,
+     "spike_p": 0.0002,
+     "spike_std": 0.15
+    },
+    "drum_level": {
+     "tau_s": 0.6,
+     "noise_std": 0.004,
+     "dropout_p": 0.0003,
+     "range_min": 0.0,
+     "range_max": 1.5,
+     "drift_per_hour": 0.0002
+    },
+    "steam_flow": {
+     "tau_s": 0.3,
+     "noise_std": 0.01,
+     "dropout_p": 0.0005,
+     "range_min": 0.0,
+     "range_max": 3.0
+    },
+    "feedwater_flow": {
+     "tau_s": 0.5,
+     "noise_std": 0.01,
+     "dropout_p": 0.0005,
+     "range_min": 0.0,
+     "range_max": 3.0
+    }
+   },
+   "status": "manuscript_supplement",
+   "source": "Supplement R2 Table S2 and the text below it",
+   "note": "feedwater lag 0.5 s is the Supplement value, not the 0.3 s fallback of the development profile"
+  },
+  "sensor_unstated_parameters": {
+   "value": {
+    "feedwater_flow": {
+     "bias": 0.0,
+     "drift_per_hour": 0.0,
+     "quality_flag_logic": "good"
+    }
+   },
+   "status": "new_choice",
+   "source": "this plan",
+   "rationale": "the Supplement gives no bias, drift or quality logic for the feedwater channel and the public base config has no feedwater sensor; zero bias and drift and the finite/good quality path (the executed conditioner path named in Supplement S2) are set explicitly so no value is left to an engine default. The other three channels keep the public base values for keys the Supplement does not state"
+  },
+  "pressure_level_protection_limits": {
+   "value": {
+    "alarm": {
+     "level_LLL": 0.45,
+     "level_LL": 0.55,
+     "level_H": 1.15,
+     "level_HH": 1.3,
+     "pressure_H": 9.0,
+     "feedwater_low": 0.1,
+     "controller_saturation_timeout_s": 10000.0
+    },
+    "trip": {
+     "level_LLL": 0.35,
+     "level_HH": 1.4,
+     "pressure_H": 11.0,
+     "feedwater_low": 0.05,
+     "controller_saturation_timeout_s": 10000.0,
+     "auto_reset": false,
+     "reset_hold_s": 60.0
+    }
+   },
+   "status": "public_base_adopted",
+   "source": "simulator_source/configs/ab4_marine_aux.yaml safety.process",
+   "rationale": "the original applied pressure/level limits are not available (rerun/rerun_plan.json: missing); this experiment adopts the public base config limits unchanged as its own setting. They are not known to equal the original limits"
+  },
+  "protection_actions": {
+   "value": {
+    "alarm_caps": {
+     "fuel_cmd_max": 0.95,
+     "fw_cmd_max": 0.95,
+     "steam_demand_max": 0.95
+    },
+    "trip_commands": {
+     "fuel_cmd": 0.0,
+     "fw_cmd": 0.0,
+     "steam_demand": 0.0
+    },
+    "lockout_on_trip": true
+   },
+   "status": "manuscript_supplement",
+   "source": "Supplement R2 S2.3 (alarm command cap 0.95; trip commands zero with lockout)"
+  },
+  "protection_enabled": {
+   "value": true,
+   "status": "public_base_adopted",
+   "source": "simulator_source/configs/ab4_marine_aux.yaml safety.enabled",
+   "rationale": "the Supplement states that process alarms/trips act on idealised plant states; the switch itself is taken from the public base config"
+  },
+  "fault_progress_actuation": {
+   "value": false,
+   "status": "manuscript_supplement",
+   "source": "Supplement R2 S2 ('scheduler's oracle severity crossings are retained as labels but do not actuate')"
+  },
+  "load_generator": {
+   "value": {
+    "seed_tag": "boilerlens-reconstructed-2026-12",
+    "noise_std": 0.025,
+    "ramp_limit_per_min": 0.015,
+    "tape_dir": "rerun/reconstructed/inputs"
+   },
+   "status": "public_base_adopted",
+   "source": "simulator_source/configs/ab4_marine_aux.yaml scenario.load_follow",
+   "rationale": "the original load tapes and generator settings are not available; noise_std and ramp_limit_per_min of the public base load-follow profile are adopted, around each block's preserved base command"
+  },
+  "exogenous_stream_ids": {
+   "value": {
+    "D1": {
+     "load": 3854332637,
+     "sensor": 3608497279,
+     "fault": 3951942125
+    },
+    "D2": {
+     "load": 2512673501,
+     "sensor": 195024602,
+     "fault": 2112970081
+    },
+    "D3": {
+     "load": 4244693305,
+     "sensor": 1343650,
+     "fault": 1341022645
+    },
+    "D4": {
+     "load": 16734119,
+     "sensor": 580807692,
+     "fault": 441356486
+    },
+    "E1": {
+     "load": 1572838859,
+     "sensor": 2277943393,
+     "fault": 1754098197
+    },
+    "E2": {
+     "load": 197028649,
+     "sensor": 3504046143,
+     "fault": 4205682639
+    },
+    "E3": {
+     "load": 1913422889,
+     "sensor": 3860567943,
+     "fault": 3153338692
+    },
+    "E4": {
+     "load": 1046296552,
+     "sensor": 2259628844,
+     "fault": 1634984711
+    },
+    "E5": {
+     "load": 755472658,
+     "sensor": 759100657,
+     "fault": 550334739
+    },
+    "E6": {
+     "load": 3142273928,
+     "sensor": 4062085674,
+     "fault": 1586341172
+    },
+    "E7": {
+     "load": 1461577319,
+     "sensor": 3589821603,
+     "fault": 3631171434
+    },
+    "E8": {
+     "load": 712360443,
+     "sensor": 1670793397,
+     "fault": 2459757954
+    }
+   },
+   "status": "new_choice",
+   "source": "code/reconstructed_inputs.py rule_seed",
+   "rationale": "original stream IDs are not available; new seeds are set once by the fixed rule int(sha256('<seed_tag>|<block>|<stream>')[:8], 16). They are not the original IDs"
+  },
+  "load_realization": {
+   "value": {
+    "D1": {
+     "path": "rerun/reconstructed/inputs/load_tape_D1.csv",
+     "sha256": "1f25f1b16ad892de4e5344b50d63fee3a61735b05e9863f5e10e120831c6acb5",
+     "time_column": "time_s",
+     "value_column": "steam_valve_cmd",
+     "interpolation": "previous"
+    },
+    "D2": {
+     "path": "rerun/reconstructed/inputs/load_tape_D2.csv",
+     "sha256": "42474cf3b69d3848fa5ad456f0a92fcfe57db8b3ac531848f946e716b76f5a79",
+     "time_column": "time_s",
+     "value_column": "steam_valve_cmd",
+     "interpolation": "previous"
+    },
+    "D3": {
+     "path": "rerun/reconstructed/inputs/load_tape_D3.csv",
+     "sha256": "90868b4d2d2b03214205b84091ee4a30345779e465cadeed77b06009013f9777",
+     "time_column": "time_s",
+     "value_column": "steam_valve_cmd",
+     "interpolation": "previous"
+    },
+    "D4": {
+     "path": "rerun/reconstructed/inputs/load_tape_D4.csv",
+     "sha256": "250e0ebdeb56a13de8a0e29425863590492c76af34a319b4d2cb78e2dbe72c3d",
+     "time_column": "time_s",
+     "value_column": "steam_valve_cmd",
+     "interpolation": "previous"
+    },
+    "E1": {
+     "path": "rerun/reconstructed/inputs/load_tape_E1.csv",
+     "sha256": "5fda73468a32376f467fcdfeea9078bd9f70b3e5f92eb43d143abbdafe44c56c",
+     "time_column": "time_s",
+     "value_column": "steam_valve_cmd",
+     "interpolation": "previous"
+    },
+    "E2": {
+     "path": "rerun/reconstructed/inputs/load_tape_E2.csv",
+     "sha256": "1b85e37d8e260d4abf6ce1663e0deafbed8725779b166802621d4079631a4975",
+     "time_column": "time_s",
+     "value_column": "steam_valve_cmd",
+     "interpolation": "previous"
+    },
+    "E3": {
+     "path": "rerun/reconstructed/inputs/load_tape_E3.csv",
+     "sha256": "8016f7bc20229fe3267d5478e0745883c7f5d73ed7edd7b7715d6efd7f8c50c7",
+     "time_column": "time_s",
+     "value_column": "steam_valve_cmd",
+     "interpolation": "previous"
+    },
+    "E4": {
+     "path": "rerun/reconstructed/inputs/load_tape_E4.csv",
+     "sha256": "e58fc3f2c26a2804606a8078c92fb40f0becb8246b6172f33b8602b0f93babe9",
+     "time_column": "time_s",
+     "value_column": "steam_valve_cmd",
+     "interpolation": "previous"
+    },
+    "E5": {
+     "path": "rerun/reconstructed/inputs/load_tape_E5.csv",
+     "sha256": "c04a2ef7f975990dabcfebc66d5af15110fe29e102968c20a14a9fcd3ed1c061",
+     "time_column": "time_s",
+     "value_column": "steam_valve_cmd",
+     "interpolation": "previous"
+    },
+    "E6": {
+     "path": "rerun/reconstructed/inputs/load_tape_E6.csv",
+     "sha256": "6258d372316b49f4bd1e73974a6364c4980495c8dd8e81589019d6a3da59bdc3",
+     "time_column": "time_s",
+     "value_column": "steam_valve_cmd",
+     "interpolation": "previous"
+    },
+    "E7": {
+     "path": "rerun/reconstructed/inputs/load_tape_E7.csv",
+     "sha256": "b0bf49bdc53c14706c5780687d05868fbfa9f7f5b2502009505b5bc87c6301c4",
+     "time_column": "time_s",
+     "value_column": "steam_valve_cmd",
+     "interpolation": "previous"
+    },
+    "E8": {
+     "path": "rerun/reconstructed/inputs/load_tape_E8.csv",
+     "sha256": "03685c20792d9ef0222e9c793349f2cae387d3a14e193b45af9a406422752078",
+     "time_column": "time_s",
+     "value_column": "steam_valve_cmd",
+     "interpolation": "previous"
+    }
+   },
+   "status": "new_choice",
+   "source": "code/reconstructed_inputs.py --write",
+   "rationale": "full-length tapes are pre-generated from the new load seeds with the public LoadFollowProfile so both branches of a block read the same file; they are not the original tapes"
+  },
+  "monitoring_start_s": {
+   "value": 1200.0,
+   "status": "preserved_record",
+   "source": "data/episode_metadata.csv analysis_start_s"
+  },
+  "state_detector_ewma_s": {
+   "value": 120.0,
+   "status": "manuscript_supplement",
+   "source": "Manuscript R2 (120 s EWMA); code/_common.py _compute_causal_b0_ewma"
+  },
+  "window_s": {
+   "value": 600.0,
+   "status": "preserved_record",
+   "source": "code/_common.py detect_sequential_alarms; Manuscript R2"
+  },
+  "persistence_s": {
+   "value": 600.0,
+   "status": "preserved_record",
+   "source": "code/_common.py detect_sequential_alarms; Manuscript R2"
+  },
+  "renotify_s": {
+   "value": 1800.0,
+   "status": "preserved_record",
+   "source": "code/_common.py detect_sequential_alarms cooldown_s"
+  },
+  "calibration": {
+   "value": "thresholds from D1-D4 normal monitoring rows; applied unchanged to E1-E8",
+   "status": "preserved_record",
+   "source": "code/_common.py calibrate_thresholds_from_traces"
+  },
+  "degradation_event": {
+   "value": {
+    "rule": "applied feedwater command >= 0.95 and model internal drum level <= 0.75 m sustained 120 s",
+    "start": "first timestamp of the qualifying run",
+    "confirm": "start + 120 s"
+   },
+   "status": "preserved_record",
+   "source": "code/_common.py detect_functional_event; Supplement S1 endpoint definitions"
+  },
+  "public_base_config": {
+   "value": {
+    "path": "simulator_source/configs/ab4_marine_aux.yaml",
+    "sha256": "2c6c330289008b27a3fc6cc3434900cb5642ee661241d4ff70a360ef1c6491df"
+   },
+   "status": "public_base_adopted",
+   "source": "simulator_source/configs/ab4_marine_aux.yaml",
+   "rationale": "every engine setting not named in this plan (geometry, solver, setpoints, extra sensors, level instrumentation, controller step rates) is inherited unchanged from this file and listed per value in each run's provenance"
+  }
+ },
+ "pins": {
+  "engine_tree_sha256": "9807c8e75892e06df9458d00d81f78d583a33025750f196bdc60da1a42df272b",
+  "engine_n_files": 95,
+  "code_sha256": {
+   "code/_common.py": "13c2444e696d1eb5d7f3a20311c61e11792b15b6332408dacd9aa9b0764a1aa2",
+   "code/followup_analysis.py": "ac746a1c483b8bbe518fdbc4d8bbd71bdb6233d5f0a839b231f8e2292cb0f7af",
+   "code/reconstructed_inputs.py": "d3562d4e7476ab226758846831d8163ef16191cf493ed232c973d4b70bd12d27",
+   "code/reconstructed_study.py": "bbf7998724bda5ce28fcde5e3489ad4367ed2374ddedb1f8dc29fbba3b31b067",
+   "code/rerun_runner.py": "e77eb35724f9f04c9ba0100df5ae9ed853296bae36faacc8af468e0fa59f3ded",
+   "code/rerun_study.py": "782a6fefb5c11a81caa5b568d0d0d23e52dfd5f6cbfe4fb970cca5148c374c0c"
+  },
+  "base_config_sha256": "2c6c330289008b27a3fc6cc3434900cb5642ee661241d4ff70a360ef1c6491df",
+  "inputs_sha256": {
+   "D1": "1f25f1b16ad892de4e5344b50d63fee3a61735b05e9863f5e10e120831c6acb5",
+   "D2": "42474cf3b69d3848fa5ad456f0a92fcfe57db8b3ac531848f946e716b76f5a79",
+   "D3": "90868b4d2d2b03214205b84091ee4a30345779e465cadeed77b06009013f9777",
+   "D4": "250e0ebdeb56a13de8a0e29425863590492c76af34a319b4d2cb78e2dbe72c3d",
+   "E1": "5fda73468a32376f467fcdfeea9078bd9f70b3e5f92eb43d143abbdafe44c56c",
+   "E2": "1b85e37d8e260d4abf6ce1663e0deafbed8725779b166802621d4079631a4975",
+   "E3": "8016f7bc20229fe3267d5478e0745883c7f5d73ed7edd7b7715d6efd7f8c50c7",
+   "E4": "e58fc3f2c26a2804606a8078c92fb40f0becb8246b6172f33b8602b0f93babe9",
+   "E5": "c04a2ef7f975990dabcfebc66d5af15110fe29e102968c20a14a9fcd3ed1c061",
+   "E6": "6258d372316b49f4bd1e73974a6364c4980495c8dd8e81589019d6a3da59bdc3",
+   "E7": "b0bf49bdc53c14706c5780687d05868fbfa9f7f5b2502009505b5bc87c6301c4",
+   "E8": "03685c20792d9ef0222e9c793349f2cae387d3a14e193b45af9a406422752078",
+   "seeds_and_tapes.csv": "ed900180c361d1b9987fbb082203bd98399da4a56fab8691cbb86465ee875682",
+   "data/episode_metadata.csv": "b9f83a3ddb325bea8bbb0caaa96a7b6f5385684eab046f24462d35335e45267e"
+  },
+  "environment": {
+   "python": "3.12.3",
+   "packages": {
+    "numpy": "1.26.4",
+    "scipy": "1.13.1",
+    "pandas": "2.2.2",
+    "pyarrow": "16.1.0",
+    "iapws": "1.5.5",
+    "PyYAML": "6.0.1"
+   }
+  },
+  "frozen_utc": "2026-12-13T14:43:48.017782+00:00",
+  "episode_config_sha256": {
+   "D1_normal": "84f2bd8fe68c794b637a72bee0bd53499ff4f31f77d567add2789f6329f99e8f",
+   "D1_tube_leak": "dc59a8ef37c636440d142ccd57d8f7346af485ea07498a2df3de2907659d51ec",
+   "D2_normal": "8739a7f84d7975d5e26b69d3901a744ed76d1fc1fe1746174dd56af7c58e46d7",
+   "D2_tube_leak": "a7417b2ee0c6fcbefcccea144e66b73bb499c80c8132cc8ce95ca9d6795bc033",
+   "D3_normal": "dfbaf156cac76724fa5fc8875d93d6752b9cd436a9f0656fea3eb5e0af40d145",
+   "D3_tube_leak": "d7f55ff5d0b3906c29aa99dedc64cbf586716dcb6554149f86a0cb0999d0a78d",
+   "D4_normal": "6d7b10b2cc275f7f271f522d771e5abcba89c37ab52582ed5591b105a2830cae",
+   "D4_tube_leak": "abda1840fb512d5856d25a522efb01d6ca97b0dbb5f2c6011c90758fe3ff9fe3",
+   "E1_normal": "64b5f813072dfdcf86a3f76ad7b6e1e8c63ae666db3e6b41ee9f4bf0e664baec",
+   "E1_tube_leak": "2c9339d2e86919141c51aab16637ba404e2939aab24b30e161e74f9a995898b6",
+   "E2_normal": "16c3a56e55fed2205095bde700b849ce209256ab58e1864234be4a6bb1d0d236",
+   "E2_tube_leak": "3d04db931876118dba5520adcd95d7fd2f5c7a904e9481d7b7c217aaae4ee1f0",
+   "E3_normal": "9b69f4cc39ad27680e28f5bf2475fd23ffd2fbcd855c2d56a656fa2150e4e4b2",
+   "E3_tube_leak": "9ad8a738c5ab1a88367ee1454b91aa6f84f59e1aa7a1f872bcd105f54aa7c696",
+   "E4_normal": "b7ec90476f71c13479ca303164385f4b746a781d2e5bc77826161d27c3b273bb",
+   "E4_tube_leak": "5319dd8966b1c9181e8d9713e1d44e831fcdbe3a2a7872801a613b40dec6d8fe",
+   "E5_normal": "0dbc3f4f6604b226545dc58f3887835cb8be351f5048c60ab379e2c3f3f3bcab",
+   "E5_tube_leak": "f630524b9d80887db03c8c7ee686bdc88046873e800d5c652571c4071e8d9655",
+   "E6_normal": "2d8022e750bac8f0f71253b771f7be7a2ed175963007dd50149eb427829dda46",
+   "E6_tube_leak": "52f57ba9756da66587f013a69f8616bb94d10da3bd64d739912af89087f91b7f",
+   "E7_normal": "48759e99dbd39f1ea1d6fd946f79df8b8775f0e52cd5787d4f979d09c5bb3ffb",
+   "E7_tube_leak": "7709eed41c779a82d61ecc7fb94ff869c0b5799e4d40cce3e9e88b28c5b093ed",
+   "E8_normal": "6582a7fd9fdf47dca5b1131d4dad46aee588290ecdb3dcc2c2c4aa29bb407b5e",
+   "E8_tube_leak": "1f5e8ba2f93fe1ee43e166ada0ade3b38b70ec02bdb532a2fdf8ca2db0bc6934"
+  }
+ }
+}

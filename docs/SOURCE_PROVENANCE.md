@@ -27,6 +27,15 @@ Problems, reproductions, tests and the open question of impact on the original s
 [change and impact report](fix_candidate/CHANGE_IMPACT_REPORT_KO.md). Engine code exists only in
 `simulator_source/`; it is not duplicated elsewhere.
 
+## Engine used by the reconstructed-configuration study
+
+The new 24-run study (`recon24_20261213`) ran this fixed runtime, not the preserved snapshot and not the
+study-time source. Its frozen plan [plan.json](../rerun/reconstructed/plan.json) pins the engine tree
+(95 files, `engine_tree_sha256` `9807c8e7…272b`), the base configuration, the six study and analysis code
+files, the inputs, the package versions (Python 3.12.3) and the SHA-256 of each of the 24 merged engine
+configurations; each run record repeats its configuration hash. The runner refuses to start when any of
+these differ. The engine has not changed since that run.
+
 ## Public identity
 
 | Reference | What it identifies |
@@ -34,6 +43,7 @@ Problems, reproductions, tests and the open question of impact on the original s
 | Local development base `4fea4646723f04db41583cb682bac8b62c44bc05` | The upstream base recorded during original packaging. |
 | [v1.0.6 release](https://github.com/CAPTW/boilerlens/releases/tag/v1.0.6-pub053-r2) | The frozen companion version cited by the manuscript. |
 | [Current file manifest](FILE_MANIFEST.json) | Paths, byte counts and SHA-256 hashes for this documentation checkout. |
+| Branch [`data/recon24_20261213`](https://github.com/CAPTW/boilerlens/tree/data/recon24_20261213), commit `104753d` | The 72 raw log files of the reconstructed-configuration study, with `SHA256SUMS`. |
 
 The upstream development history is private and is not included here. The local
 base identifier alone is not a publicly retrievable upstream release. Use the
@@ -47,7 +57,7 @@ The original simulation archive,
 `source_copy/`, including pilot and study economizer-leak patches and their
 applied configurations.
 
-| Setting | Public base snapshot | Recorded study setup |
+| Setting | Public base configuration (snapshot and fixed runtime) | Recorded study setup |
 |---|---|---|
 | Time step | `1.0 s` | `2.0 s` |
 | Closed-loop source | `truth` | `obs` |

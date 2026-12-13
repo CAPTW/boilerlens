@@ -929,7 +929,7 @@ td {
 }
 .workflow-tabs {
   display:grid;
-  grid-template-columns:1fr 1fr;
+  grid-template-columns:repeat(3,minmax(0,1fr));
   border:1px solid var(--line);
   margin-top:36px
 }
@@ -944,7 +944,7 @@ td {
   color:var(--muted);
   border-bottom:2px solid transparent
 }
-.workflow-tabs button:first-child {
+.workflow-tabs button:not(:last-child) {
   border-right:1px solid var(--line)
 }
 .workflow-tabs button>span {

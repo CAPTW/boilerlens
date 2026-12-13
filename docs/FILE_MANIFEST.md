@@ -6,8 +6,8 @@ This inventory records the paths, byte sizes, and SHA-256 hashes of the files in
 
 | Inventory | Value |
 |---|---:|
-| Indexed files | 419 |
-| Total indexed size | 9,306,673 bytes |
+| Indexed files | 423 |
+| Total indexed size | 9,372,628 bytes |
 
 Use the [JSON inventory](FILE_MANIFEST.json) for automated comparisons. A matching hash establishes file identity; it does not establish the validity of a scientific result. Regenerate with `python -B code/dev_checks/build_file_manifest.py --write` and verify a clean clone with `--check`.
 
@@ -15,18 +15,18 @@ Use the [JSON inventory](FILE_MANIFEST.json) for automated comparisons. A matchi
 
 | Directory | Files | Bytes |
 |---|---:|---:|
-| `(root)` | 10 | 25,511 |
-| `code` | 26 | 467,486 |
+| `(root)` | 10 | 27,978 |
+| `code` | 27 | 493,470 |
 | `data` | 11 | 38,584 |
-| `docs` | 27 | 327,998 |
+| `docs` | 27 | 336,666 |
 | `figures` | 16 | 2,946,696 |
 | `manuscript_verification` | 20 | 413,547 |
 | `references` | 8 | 96,033 |
-| `rerun` | 21 | 3,521,806 |
+| `rerun` | 22 | 3,544,290 |
 | `results` | 13 | 34,145 |
 | `results_archived` | 31 | 129,408 |
 | `results_posthoc_r2` | 6 | 11,669 |
-| `results_reconstructed` | 69 | 560,311 |
+| `results_reconstructed` | 71 | 566,663 |
 | `simulator_source` | 161 | 733,479 |
 
 ## File identities
@@ -40,10 +40,10 @@ Expand a directory to inspect its complete inventory. Hashes describe the curren
 |---|---:|---|
 | `.gitattributes` | 151 | `3bce680ab62573be67ce8839b2a7f0cf43892e9fb253bb694e1562ff316781f0` |
 | `.gitignore` | 510 | `5ae81aefe1a708438a054856ddaf37d2dd0d14e14920a90f5e4d0010b733b674` |
-| `CITATION.cff` | 1,842 | `2af1b7fc77a056247777c1f9ebb2cfaa804c98fcc54f597ab1930198435bb24f` |
+| `CITATION.cff` | 2,009 | `7a28ab43274ac62eebba59a9b6470f79d6de79971f016f9da97a636faa57a7a3` |
 | `LICENSE` | 1,097 | `5ddb8abfab962105d25a7883a62f36d21e92d0698c97721b2d2cc90f3e332ce5` |
-| `README.md` | 11,235 | `c705454b7406946e551a896593a6fee5dfca49e436854164488263a1f778ad1e` |
-| `REPRODUCIBILITY.md` | 4,604 | `7f6bd0c1f6641aaa9644398e99152590c3d0cd37c89bf7eb47e5c4e2e130250a` |
+| `README.md` | 13,158 | `e169dd7761e19afa671ada70eee6f21616a27996f31606de93c1e2e709ab277e` |
+| `REPRODUCIBILITY.md` | 4,981 | `ad48f3f80368eaa6b5ca1477cdead6b607914859ad18a6c317a0abefffc7fe05` |
 | `THIRD_PARTY_NOTICES.md` | 3,615 | `c2add69d450f51be03d2752f1d7bd9beeb76c0d72f76caf30f4917aded529791` |
 | `environment.yml` | 306 | `d1a892cb2be58918f49e9e5cc58c5d6dfb460d69e1148ba6b0713cf22e0e82b3` |
 | `pyproject.toml` | 883 | `d36f056c1a3e976d2c43842666d9e523a7cf7fe33dce6dc41bd8527054dba176` |
@@ -52,13 +52,14 @@ Expand a directory to inspect its complete inventory. Hashes describe the curren
 </details>
 
 <details>
-<summary>code — 26 files</summary>
+<summary>code — 27 files</summary>
 
 | Path | Bytes | SHA-256 |
 |---|---:|---|
-| `code/README.md` | 8,206 | `31aa5b2e3f23e0b2052a1b2d41c19b211578eec1d01759eba0eba5f08bf110bf` |
+| `code/README.md` | 8,705 | `2573081bf6a2c29053162eb0374be6ba0cf99d4126829891abf24027ccefc4e1` |
 | `code/_common.py` | 43,890 | `13c2444e696d1eb5d7f3a20311c61e11792b15b6332408dacd9aa9b0764a1aa2` |
 | `code/dev_checks/build_file_manifest.py` | 5,637 | `e753ceea89f5ad5653e9218e5bf84201771281d74d0194b209214f8247d49172` |
+| `code/dev_checks/compare_reanalysis.py` | 2,101 | `4f45b5e164210eca53a5f347551d366aaccfbc73b810355da61649897dc0b611` |
 | `code/dev_checks/repro_defects_a_to_f.py` | 3,640 | `21dd14867daca932b0465e12d89eacc7601c184251916eb1e3e09f7b8cedeb72` |
 | `code/dev_checks/repro_review3_inputs.py` | 4,108 | `5fcfc8a7fe77858a6948c4c1c09a279d60e34b965444876289189dc8284c01d4` |
 | `code/dev_checks/repro_review3_interval.py` | 4,512 | `79db68589cd47f605d09c287d5e00aa3d3787ef920c6089d8960193fada33765` |
@@ -70,15 +71,15 @@ Expand a directory to inspect its complete inventory. Hashes describe the curren
 | `code/make_figures_r2.py` | 31,817 | `95117e576210eb7f5e28ab553f88607b7120ae108adceae88e9c91ebabb84ee0` |
 | `code/posthoc_alarm_policies.py` | 12,319 | `8d3ddb5739dd73d4ebd16899747d6e7a726cbd8ed595c250f076793f9ede4d04` |
 | `code/reconstructed_inputs.py` | 7,462 | `d3562d4e7476ab226758846831d8163ef16191cf493ed232c973d4b70bd12d27` |
-| `code/reconstructed_report.py` | 30,601 | `6eda320d982521f926ca5b87acff1226bdebe04c53f3f51564f449f8adebf65c` |
-| `code/reconstructed_study.py` | 53,162 | `13b1c00c32c795fb9d663d38f8a8330e58098cf600ddc79224b8adbdf95a7231` |
+| `code/reconstructed_report.py` | 38,972 | `fcde919a21ede34cdf1b0ecdb4fe55f7aadaf0d92d7e962703b9f5d78cf95ae8` |
+| `code/reconstructed_study.py` | 56,442 | `bbf7998724bda5ce28fcde5e3489ad4367ed2374ddedb1f8dc29fbba3b31b067` |
 | `code/reproduce_analysis.py` | 32,434 | `31e769dbd44282cf0dddd51d14c59299c75a0393872bb57bd2284b6ece333037` |
 | `code/rerun_runner.py` | 25,689 | `e77eb35724f9f04c9ba0100df5ae9ed853296bae36faacc8af468e0fa59f3ded` |
 | `code/rerun_study.py` | 28,305 | `782a6fefb5c11a81caa5b568d0d0d23e52dfd5f6cbfe4fb970cca5148c374c0c` |
 | `code/test_analysis.py` | 34,178 | `2c3063f12b570664e7a3b9695c5b14a520e50f4a3768bcad4b005e7b2f7ec7d0` |
 | `code/test_followup_analysis.py` | 24,733 | `e8ecb059ea6003d3b529c9996fcd9b880743bc12b4b83d896bb305f74192dbd6` |
 | `code/test_posthoc_policies.py` | 4,719 | `39684868567cce5d6973d6ab269a465d4c142fcf272263a313e9705c554eea8c` |
-| `code/test_reconstructed_study.py` | 17,108 | `a64af828d60e354aff4a293ca3c68a0764d19cec13812108c8e6bc625ff77272` |
+| `code/test_reconstructed_study.py` | 28,841 | `c14c9e9715a38854d3ac02f7d9a4175b6d5375fbbdaa3b6493366fa202a33a9c` |
 | `code/test_rerun_plan.py` | 14,262 | `d924e63a8ea59021079e6431909671b14bf88008e6dddf9dac8c022bb258cd9a` |
 | `code/test_rerun_runner.py` | 11,067 | `eb61a9d3bb107a3ff289c9b0335d68b5559d32c792f6d4f94d8ef22da5eefb18` |
 | `code/verify_features.py` | 25,786 | `adfe97fc1c32337b6ac752145c8700c246e551fbf1bfb1bf604d937e75c8cb74` |
@@ -110,31 +111,31 @@ Expand a directory to inspect its complete inventory. Hashes describe the curren
 | Path | Bytes | SHA-256 |
 |---|---:|---|
 | `docs/.nojekyll` | 1 | `01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b` |
-| `docs/AI_USAGE_AUDIT.md` | 6,339 | `3371c1d44fee0d20c2511cfb0855bc56c6121380c809564567fee5d014ac6bc6` |
-| `docs/DATA_PROVENANCE.md` | 5,030 | `475bee7dfe2787f60c671b14eee06268801ed6ae4a3c5ea5586f8363fbfc9e85` |
-| `docs/KNOWN_LIMITATIONS.md` | 9,803 | `b1f0774461477c4e3edc927262026c6cfead70280c1c19ff1c644e5f1d10bb7d` |
-| `docs/README.md` | 5,180 | `03e1ab979fc3d25de1c062d617cb45f012f0847b2cb1d2fbc2171d9e8ef497ec` |
-| `docs/REPRODUCTION_GUIDE.md` | 11,148 | `6cd830fbdcd5e7beb913b6b748de77324c36191b2a93cf262de10aaa782b2486` |
-| `docs/SOURCE_PROVENANCE.md` | 6,463 | `292c378a4b399edeb9c188880671a48dd8f5eb7fbcc3597d5c8514b8ece2e904` |
+| `docs/AI_USAGE_AUDIT.md` | 7,183 | `bdda0dafc4ec4967692527b4177c15de7535a2f01575a02d6b5f57a1f999c55b` |
+| `docs/DATA_PROVENANCE.md` | 5,057 | `31492a0b5af544ea84ce9a6472c67cf5b9ddca619ba3f349a3ac649b523dc735` |
+| `docs/KNOWN_LIMITATIONS.md` | 10,581 | `0197924e5064485800d774c3e223e490ad316424ae4f5650f5090cc4bbb58871` |
+| `docs/README.md` | 5,368 | `5b4c1425cf2fbc4c2ed242a58f61f4599a0448677e36829968a844a2f2ae3223` |
+| `docs/REPRODUCTION_GUIDE.md` | 11,188 | `c4b4bf7f8993679de64945274dd731ed9c8b0e5d74e90cad9461d50540de4ac7` |
+| `docs/SOURCE_PROVENANCE.md` | 7,338 | `8079dd144722df90afc6bb7bba79becaaa928adee658b0daa1dbe0a3c9f5f6d8` |
 | `docs/assets/boiler-system.svg` | 6,141 | `bc3a69ae884bfde6346b1a65eb40b9ed47a063307e6fe77fe2cf3239de21b815` |
-| `docs/assets/boilerlens-banner.svg` | 4,333 | `87f6d4bf1b7ba44afbca84a385dc0153dc298e3ac3ebebab581b2cca9b23dba4` |
+| `docs/assets/boilerlens-banner.svg` | 4,331 | `09c0cadc20dee85f03669ac6a920243706616f6ce4c1bbf84f4b3fe84cba0035` |
 | `docs/assets/boilerlens-mark.svg` | 502 | `8a0047059a52973adf83e115334133605e52c0107076ee33a45c3144805a1bda` |
 | `docs/assets/recon24-delay-by-block.svg` | 49,776 | `1d370a8a8c8e90a140469dc1955024872b7094f4abc3c3bcea2e8a3f317f488b` |
 | `docs/assets/site.js` | 4,560 | `474930fd5a5fb7fb62f731541e0284aea25b8cd9a0ff035c52697570afcb5c5e` |
-| `docs/assets/style.css` | 44,148 | `d61807b5c6f5ea8b81318c6d4e035301056b0ad70f0d043212373530730e2a77` |
+| `docs/assets/style.css` | 44,169 | `ad8c627326b3ce2afb804903ff2dd589439dcf7e4db7831ee34d11f36ca20cc3` |
 | `docs/execution_logs/fresh_clone_reproduction_log.json` | 41,366 | `e3f91fc78ca092eef62a41c7f1d66e3a2e32d04f9eb5b112e33c31809eb1c109` |
 | `docs/execution_logs/pytest_ab4_core_log.txt` | 7,903 | `d3fe3044b6992a24139749a9e95b1394c39a95ed341e3f16db03d5b19330d940` |
 | `docs/execution_logs/pytest_ab4_integration_log.txt` | 19,492 | `405dbe089fe67fff0bee041ccd11745c6bbaa291db114eccd10a2f5bfa0bc788` |
 | `docs/execution_logs/verify_citations_and_manuscript_log.json` | 980 | `028c089ba9dd233e871a4be628758ce0b4419f4cb6e9f5b51b6e0b2deced3f71` |
 | `docs/execution_logs/verify_tables_from_archived_results_log.json` | 2,364 | `16ef6eb7f6acec7ae0028e6c50a40d3ac5acb7dd1158d418d1a9febdbc6c9a1e` |
-| `docs/fix_candidate/CHANGE_IMPACT_REPORT_KO.md` | 47,178 | `3eec871bf9c0ef2307bc51ffb15d0f19078143a4673abcee999c87f339ea6916` |
+| `docs/fix_candidate/CHANGE_IMPACT_REPORT_KO.md` | 47,761 | `63307880817e320b053dab25669e9d1857b8d919327794f6f413477d2f6c7aec` |
 | `docs/fix_candidate/repro_baseline_dfa7332.json` | 471 | `16079ee78a61a1f6e9c44102954bfdb13ca708d8f2ea6b9f5a2a9d9d114fd60b` |
 | `docs/fix_candidate/repro_fix_candidate.json` | 493 | `da2e2f18514e8c79fa9a98ad298e16d06b6b92b33dce938911303a6b34d2ad4a` |
 | `docs/fix_candidate/repro_review_60c7b15.json` | 3,253 | `79da70094a145092362f2ba27094eb4af90b8f9b057aab0cadb9b7d075c7cec4` |
 | `docs/fix_candidate/repro_review_head.json` | 3,462 | `e67d19e27ec6739bce283482d8b122fd607652480cb2b9894df5afc8815a48f1` |
-| `docs/index.html` | 31,773 | `0879b694b7f4e1592f97b76bade2aab97f270a5a6b57375c1071ddb2681837d9` |
+| `docs/index.html` | 35,167 | `84de7f377c4edd804e47f4a5eb3397c99d9461ffb51cfd3612e1a981d66000e4` |
 | `docs/privacy/HISTORY_REWRITE_PLAN_KO.md` | 5,858 | `5c957812593cd32b3d1174afa7b3921c0d61a386ec7304d7fcb95c16b89f0a6c` |
-| `docs/privacy/PRIVACY_AUDIT_KO.md` | 5,485 | `90b524a2984529f15e7bba5d2dcb57c1cd3173f56682afe5bbaae5a46dd43199` |
+| `docs/privacy/PRIVACY_AUDIT_KO.md` | 7,405 | `b59f4a4f77f05b5cb30400e1f31ad834e93f650cbe6776908b3f2378ccc4f351` |
 | `docs/privacy/redaction_record_2026-12-13.json` | 4,496 | `368e70e4b6bb5c22eedd1b7867a2b43a3939ea6ea765580a0f548b868a7b20ea` |
 
 </details>
@@ -208,11 +209,11 @@ Expand a directory to inspect its complete inventory. Hashes describe the curren
 </details>
 
 <details>
-<summary>rerun — 21 files</summary>
+<summary>rerun — 22 files</summary>
 
 | Path | Bytes | SHA-256 |
 |---|---:|---|
-| `rerun/RERUN_GUIDE_KO.md` | 16,392 | `3a44b4d8ba55cb6175a714f104a5a907e1a72e2755c81431de5dead471cdc7f1` |
+| `rerun/RERUN_GUIDE_KO.md` | 16,654 | `94dc9811b9da6a698b88ec31ce49b75bfb62c90c4e918024872622a91d79d73e` |
 | `rerun/reconstructed/SETTINGS_PROVENANCE.csv` | 8,132 | `7cf1aba00687f2179bbe6748f5de4e6a89793319f96f3f43f8428ea662308473` |
 | `rerun/reconstructed/SETTINGS_PROVENANCE.md` | 8,938 | `6139952067d3882503ef4c145759621e7c5eb7a0c709df7937fd028951d2ddb1` |
 | `rerun/reconstructed/feasibility/feasibility_report.json` | 5,732 | `e2fdde2a145bef15afcd3ddd04ddfb75355a78eeec3b6d3c71c9af257e692935` |
@@ -232,6 +233,7 @@ Expand a directory to inspect its complete inventory. Hashes describe the curren
 | `rerun/reconstructed/inputs/load_tape_E8.csv` | 284,838 | `03685c20792d9ef0222e9c793349f2cae387d3a14e193b45af9a406422752078` |
 | `rerun/reconstructed/inputs/seeds_and_tapes.csv` | 2,215 | `ed900180c361d1b9987fbb082203bd98399da4a56fab8691cbb86465ee875682` |
 | `rerun/reconstructed/plan.json` | 21,224 | `0837294b86ff6b11c3796e7713c771329644cfdf78bd1d6b120f8c9c4b5d4efd` |
+| `rerun/reconstructed/plan_v2.json` | 22,222 | `12ac9806731e9e334c1b81379de94e6aaa42b1f6358847cae0f3d91a9713698b` |
 | `rerun/rerun_plan.json` | 9,152 | `86e71d69cc681a3b29d6b4ddd2af526b53e19d1bfdfd7b68e9fcd3750fc57c7d` |
 
 </details>
@@ -311,11 +313,11 @@ Expand a directory to inspect its complete inventory. Hashes describe the curren
 </details>
 
 <details>
-<summary>results_reconstructed — 69 files</summary>
+<summary>results_reconstructed — 71 files</summary>
 
 | Path | Bytes | SHA-256 |
 |---|---:|---|
-| `results_reconstructed/README.md` | 3,008 | `67f8425c1b7740411747d0d6d3f64d1c47655c4f7a1cad54c17f9d33f12543d3` |
+| `results_reconstructed/README.md` | 5,712 | `f61410ea313d207ca8b68d4a86dd688cabb83453970f789ac4c1b62f2142cfc6` |
 | `results_reconstructed/recon24_20261213/D1_normal.engine_config.json` | 5,773 | `7e1f8e9c562014e35a7869387b7247221e540a3adbaa0591c72b3443643ce768` |
 | `results_reconstructed/recon24_20261213/D1_normal.record.json` | 1,064 | `75c798b6ccfb2f3bb8664e20a3261ef66a5837d5c58b3def1792242a355f418d` |
 | `results_reconstructed/recon24_20261213/D1_tube_leak.engine_config.json` | 6,029 | `5d58250f21d0112145fe442a40441a77ec211254589086dc34b99840675d3bb2` |
@@ -365,7 +367,7 @@ Expand a directory to inspect its complete inventory. Hashes describe the curren
 | `results_reconstructed/recon24_20261213/E8_tube_leak.engine_config.json` | 6,029 | `5108a0de4082b7724375db5188cd0bfeae0b4074c7c7a77c1b6cff5687382b0c` |
 | `results_reconstructed/recon24_20261213/E8_tube_leak.record.json` | 1,123 | `566d42bae25458b317d4da18f8283073d2464d4c3ae22bc2eff40d23c8a4b59e` |
 | `results_reconstructed/recon24_20261213/LOG_CHECKSUMS.csv` | 7,038 | `9c59c0cf3ecaaafa0ac25ccc07153e2bc4f19c71fa46a8aab82d84b7c408c392` |
-| `results_reconstructed/recon24_20261213/analysis/SUMMARY_KO.md` | 9,090 | `63b72b93fe2802c22943b3b4b8d7b070c910e28bc14e0f7a05602d5ef6c64936` |
+| `results_reconstructed/recon24_20261213/analysis/SUMMARY_KO.md` | 9,431 | `3a22ef11f15bdec987aff9bfc6f91018d49efa0737ecdd854d70e1c2391b9177` |
 | `results_reconstructed/recon24_20261213/analysis/fig_delay_by_block.png` | 75,863 | `71aaaf1cbe9631f80f21b478f6338d6ab1ecb2bbc95f9eb266d7cb1b71ce8d9a` |
 | `results_reconstructed/recon24_20261213/analysis/fig_delay_by_block.svg` | 49,776 | `1d370a8a8c8e90a140469dc1955024872b7094f4abc3c3bcea2e8a3f317f488b` |
 | `results_reconstructed/recon24_20261213/analysis/fig_paired_vs_C.png` | 60,754 | `72121848220f92a7d9716b0d9822b634cd3438766a28cf334e5018f72e758260` |
@@ -381,6 +383,8 @@ Expand a directory to inspect its complete inventory. Hashes describe the curren
 | `results_reconstructed/recon24_20261213/analysis/report_paired_vs_C.csv` | 2,615 | `0ce972c1b18956d29cf07dc1b0e8989d0ff8d4cfe5ca312230b93a5672852f3b` |
 | `results_reconstructed/recon24_20261213/analysis/report_per_block.csv` | 11,010 | `1122d8fc5679e3210c3a1d3d29459131bcbdb0c8f4f5f65e18fbf76524a9012d` |
 | `results_reconstructed/recon24_20261213/analysis/report_run_outcomes.csv` | 6,699 | `33890000ba40161009dc679a10ad67f4fb6e09900460732715255b6e07817284` |
+| `results_reconstructed/recon24_20261213/reanalysis_check/README.md` | 2,670 | `52b7799380ebab37b32c63fbbd6d013df0d98f7e98a265b2d9ebe0ae77350875` |
+| `results_reconstructed/recon24_20261213/reanalysis_check/compare_output.txt` | 637 | `debbe93b4341045ff1aa1654bdef9ab8df4564389ed8f86d54d3f7fa1b9bbf96` |
 | `results_reconstructed/recon24_20261213/registry.json` | 6,326 | `245153cb0a1d83f5474df1928d647a3f4922b62c944a71ee94599699b915ea65` |
 | `results_reconstructed/recon24_20261213/run_manifest.json` | 54,631 | `cbeb448bc125e2805a01491e6759a228a2064a32d8232f48e4ef3e52600f11d6` |
 | `results_reconstructed/recon24_20261213/run_records.csv` | 6,571 | `09e6710b166f45549769a145d67f759bdeae386dd6ddd01f177d8239ceed1919` |
