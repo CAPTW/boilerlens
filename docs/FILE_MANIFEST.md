@@ -7,7 +7,7 @@ This inventory records the paths, byte sizes, and SHA-256 hashes of the files in
 | Inventory | Value |
 |---|---:|
 | Indexed files | 419 |
-| Total indexed size | 9,306,320 bytes |
+| Total indexed size | 9,306,649 bytes |
 
 Use the [JSON inventory](FILE_MANIFEST.json) for automated comparisons. A matching hash establishes file identity; it does not establish the validity of a scientific result. Regenerate with `python -B code/dev_checks/build_file_manifest.py --write` and verify a clean clone with `--check`.
 
@@ -18,7 +18,7 @@ Use the [JSON inventory](FILE_MANIFEST.json) for automated comparisons. A matchi
 | `(root)` | 10 | 25,511 |
 | `code` | 26 | 467,486 |
 | `data` | 11 | 38,584 |
-| `docs` | 27 | 327,645 |
+| `docs` | 27 | 327,974 |
 | `figures` | 16 | 2,946,696 |
 | `manuscript_verification` | 20 | 413,547 |
 | `references` | 8 | 96,033 |
@@ -121,7 +121,7 @@ Expand a directory to inspect its complete inventory. Hashes describe the curren
 | `docs/assets/boilerlens-mark.svg` | 502 | `8a0047059a52973adf83e115334133605e52c0107076ee33a45c3144805a1bda` |
 | `docs/assets/recon24-delay-by-block.svg` | 49,776 | `1d370a8a8c8e90a140469dc1955024872b7094f4abc3c3bcea2e8a3f317f488b` |
 | `docs/assets/site.js` | 4,560 | `474930fd5a5fb7fb62f731541e0284aea25b8cd9a0ff035c52697570afcb5c5e` |
-| `docs/assets/style.css` | 43,819 | `f3c0978abd2b08dbac84ccee9a9e29d6994c00eac88558359191590425abc9a5` |
+| `docs/assets/style.css` | 44,148 | `d61807b5c6f5ea8b81318c6d4e035301056b0ad70f0d043212373530730e2a77` |
 | `docs/execution_logs/fresh_clone_reproduction_log.json` | 41,366 | `e3f91fc78ca092eef62a41c7f1d66e3a2e32d04f9eb5b112e33c31809eb1c109` |
 | `docs/execution_logs/pytest_ab4_core_log.txt` | 7,903 | `d3fe3044b6992a24139749a9e95b1394c39a95ed341e3f16db03d5b19330d940` |
 | `docs/execution_logs/pytest_ab4_integration_log.txt` | 19,492 | `405dbe089fe67fff0bee041ccd11745c6bbaa291db114eccd10a2f5bfa0bc788` |
