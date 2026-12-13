@@ -6,6 +6,9 @@
 > 이와 별도로, 빠진 설정마다 출처 등급을 붙여 재구성한 새 계획(`rerun/reconstructed/plan.json`)으로
 > 24개 운전을 실행했다. 이것은 원실험의 복원이나 재현이 아닌 새 실험이다.
 > [재구성 설정 신규 실험](../results_reconstructed/README.md) 참고.
+>
+> 그 실험의 원시 로그 72개는 브랜치 `data/recon24_20261213`에 있고, 다시 실험할 때는 같은 설정을 현재 검사 코드로
+> 다시 고정한 `rerun/reconstructed/plan_v2.json`을 쓴다. Python은 3.12.3을 쓴다.
 
 **준비 상태: 미완료.** 실행 계획, 실행기, 후속 분석은 고정했고 짧은 개발 운전으로 실행 경로를
 확인했다. 그러나 원실험 자료(study `source_copy/`, 적용 설정, 원본 `block_design.json`)를 검토
@@ -28,7 +31,7 @@
 ## 2. 환경과 명령
 
 ```bash
-python3.12 -m venv .venv && . .venv/bin/activate
+python3.12 -m venv .venv && . .venv/bin/activate   # Python 3.12.3
 python -m pip install -r requirements-lock.txt
 python -c "import iapws; print(iapws.__version__)"   # 1.5.5 확인
 

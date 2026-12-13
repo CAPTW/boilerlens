@@ -1,9 +1,18 @@
 """Tests of the reconstructed-configuration study profile (code/reconstructed_study.py):
 plan source classes, configuration application, full block selection, input and pin
-checks, and run records for failures in the middle of a run."""
+checks, the frozen engine-configuration check, the analysis input check of
+code/reconstructed_report.py, and run records for failures in the middle of a run.
+
+The environment pin is never replaced in these tests: tests that need a ready, frozen plan
+expect the frozen environment (Python 3.12.3 and requirements-lock.txt) and are skipped,
+with the reason printed, anywhere else.  Tests that need the per-run logs of
+recon24_20261213 look in the run directory or in BOILERLENS_LOGS_DIR and are skipped when
+the logs are not there."""
 from __future__ import annotations
 
 import json
+import os
+import platform
 import shutil
 import sys
 import tempfile
@@ -19,7 +28,13 @@ import rerun_runner  # noqa: E402
 from _common import load_csv  # noqa: E402
 
 ROOT = rs.ROOT
-PLAN_PATH = ROOT / rs.PLAN_REL
+PLAN_PATH = ROOT / rs.PLAN_REL              # frozen plan bound to recon24_20261213
+PLAN_V2_PATH = ROOT / rs.CURRENT_PLAN_REL   # same settings, frozen for the current check code
+RUN_DIR = ROOT / "results_reconstructed" / "recon24_20261213"
+LOGS_DIR = Path(os.environ.get("BOILERLENS_LOGS_DIR", str(RUN_DIR)))
+FROZEN_ENV = rs.load_plan(PLAN_V2_PATH).get("pins", {}).get("environment")
+IN_FROZEN_ENV = FROZEN_ENV == rs.environment_identity()
+HAVE_LOGS = (LOGS_DIR / "D1_normal.parquet").is_file()
 
 
 def _get(cfg: dict, path: str):
@@ -196,9 +211,11 @@ class InputsAndPins(unittest.TestCase):
     def _check(self, rep: dict, name: str) -> dict:
         return next(c for c in rep["checks"] if c["check"] == name)
 
-    def test_current_plan_is_ready(self) -> None:
+    def test_current_plan_builds_all_configurations(self) -> None:
         rep = rs.readiness(self.plan, ROOT)
-        self.assertTrue(rep["ready"], [c for c in rep["checks"] if not c["passed"]])
+        failed = [c["check"] for c in rep["checks"] if not c["passed"]]
+        # plan.json is frozen with the code of run recon24_20261213; only the check-code pin may differ
+        self.assertTrue(set(failed) <= {"pins"}, failed)
         self.assertEqual(len(rep["episode_config_sha256"]), 24)
 
     def test_seed_not_from_the_rule_is_refused(self) -> None:
@@ -346,6 +363,199 @@ class RunRecords(unittest.TestCase):
         with mock.patch.object(rs, "ROOT", ROOT):
             with self.assertRaises(SystemExit):
                 rs.run_all(plan_copy, out, ["D1"], label="t", jobs=1, rep={"episode_config_sha256": {}})
+
+
+class FrozenConfigurationCheck(unittest.TestCase):
+    """The 24 engine-configuration hashes built now must equal the 24 stored when the plan was frozen."""
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.v2 = rs.load_plan(PLAN_V2_PATH)
+        cls.orig = rs.load_plan(PLAN_PATH)
+
+    def setUp(self) -> None:
+        self._td = tempfile.TemporaryDirectory()
+        self.tmp = Path(self._td.name)
+
+    def tearDown(self) -> None:
+        self._td.cleanup()
+
+    @staticmethod
+    def _check(rep: dict, name: str) -> dict:
+        return next(c for c in rep["checks"] if c["check"] == name)
+
+    @unittest.skipUnless(IN_FROZEN_ENV, f"needs the frozen environment {FROZEN_ENV}; running {platform.python_version()}")
+    def test_unchanged_plan_is_ready_and_frozen(self) -> None:
+        rep = rs.readiness(self.v2, ROOT, require_frozen=True)
+        self.assertTrue(rep["ready"], [c for c in rep["checks"] if not c["passed"]])
+        self.assertTrue(rep["frozen"])
+        self.assertTrue(self._check(rep, "frozen_episode_configs")["passed"])
+
+    def test_original_plan_configurations_still_match_its_frozen_table(self) -> None:
+        rep = rs.readiness(self.orig, ROOT)
+        self.assertTrue(self._check(rep, "frozen_episode_configs")["passed"], self._check(rep, "frozen_episode_configs"))
+        code_errs = [e for e in self._check(rep, "pins")["errors"] if e.startswith("code_sha256")]
+        self.assertEqual(code_errs, ["code_sha256.code/reconstructed_study.py differs from the frozen pin"])
+
+    def test_v2_keeps_the_scientific_settings_of_the_original(self) -> None:
+        for k in ("settings", "blocks", "episodes_per_block", "per_block_from_preserved_record", "source_classes",
+                  "not_used_as_inputs"):
+            self.assertEqual(self.v2[k], self.orig[k], k)
+        self.assertEqual(self.v2["pins"]["episode_config_sha256"], self.orig["pins"]["episode_config_sha256"])
+        for rel in rs.PINNED_CODE:
+            if rel != "code/reconstructed_study.py":
+                self.assertEqual(self.v2["pins"]["code_sha256"][rel], self.orig["pins"]["code_sha256"][rel], rel)
+        for k in ("engine_tree_sha256", "base_config_sha256", "inputs_sha256", "environment"):
+            self.assertEqual(self.v2["pins"][k], self.orig["pins"][k], k)
+
+    def _changed(self, edit) -> dict:
+        p = deepcopy(self.v2)
+        edit(p["settings"])
+        return rs.readiness(p, ROOT, require_frozen=True)
+
+    def test_controller_sensor_and_protection_changes_are_refused(self) -> None:
+        edits = {
+            "pressure_pi.kp 0.7 -> 0.9": lambda s: s["pressure_pi"]["value"].__setitem__("kp", 0.9),
+            "drum_pressure noise_std doubled": lambda s: s["sensor_table"]["value"]["drum_pressure"].__setitem__(
+                "noise_std", 2 * s["sensor_table"]["value"]["drum_pressure"]["noise_std"]),
+            "alarm level_LL 0.55 -> 0.50": lambda s: s["pressure_level_protection_limits"]["value"]["alarm"].__setitem__(
+                "level_LL", 0.50),
+        }
+        for name, edit in edits.items():
+            with self.subTest(name):
+                rep = self._changed(edit)
+                self.assertFalse(rep["ready"])
+                errs = self._check(rep, "frozen_episode_configs")["errors"]
+                self.assertEqual(len([e for e in errs if "differs from the frozen pin" in e]), 24, errs[:3])
+
+    def test_missing_extra_or_absent_frozen_entries_are_refused(self) -> None:
+        now = dict(self.v2["pins"]["episode_config_sha256"])
+        self.assertEqual(rs.episode_config_differences(now, now), [])
+        fewer = {k: v for k, v in now.items() if k != "E8_tube_leak"}
+        self.assertTrue(any("E8_tube_leak: built now but not in the frozen table" in e
+                            for e in rs.episode_config_differences(fewer, now)))
+        more = dict(now, X9_normal="0" * 64)
+        self.assertTrue(any("X9_normal: in the frozen table but not built now" in e
+                            for e in rs.episode_config_differences(more, now)))
+        self.assertEqual(rs.episode_config_differences(None, now), ["the frozen plan holds no episode_config_sha256 table"])
+        p = deepcopy(self.v2)
+        del p["pins"]["episode_config_sha256"]["E8_tube_leak"]
+        self.assertFalse(self._check(rs.readiness(p, ROOT), "frozen_episode_configs")["passed"])
+
+    def test_run_refuses_a_changed_configuration_before_registering(self) -> None:
+        p = deepcopy(self.v2)
+        p["settings"]["pressure_pi"]["value"]["kp"] = 0.9
+        plan_copy = self.tmp / "plan.json"
+        plan_copy.write_text(json.dumps(p), encoding="utf-8")
+        rep = rs.readiness(p, ROOT)  # unfrozen-style call: the run itself must still refuse
+        out = self.tmp / "run"
+        with mock.patch.object(rs.subprocess, "run", side_effect=AssertionError("engine must not start")):
+            with self.assertRaises(SystemExit) as cm:
+                rs.run_all(plan_copy, out, [b for b, _ in rs.EXPECTED_BLOCKS], label="t", jobs=1, rep=rep,
+                           require_frozen=True)
+        self.assertIn("differ from the frozen plan", str(cm.exception))
+        self.assertFalse((out / "registry.json").exists())
+
+    def test_run_refuses_an_unfrozen_plan_and_a_registry_with_other_hashes(self) -> None:
+        p = deepcopy(self.v2)
+        del p["pins"]
+        plan_copy = self.tmp / "unfrozen.json"
+        plan_copy.write_text(json.dumps(p), encoding="utf-8")
+        with self.assertRaises(SystemExit):
+            rs.run_all(plan_copy, self.tmp / "a", ["D1"], label="t", jobs=1, rep={"episode_config_sha256": {}},
+                       require_frozen=True)
+        plan_copy = self.tmp / "frozen.json"
+        shutil.copy(PLAN_V2_PATH, plan_copy)
+        frozen = self.v2["pins"]["episode_config_sha256"]
+        out = self.tmp / "b"
+        out.mkdir()
+        eps = sorted(frozen)
+        reg = {"plan_sha256": rs.sha256_file(plan_copy),
+               "episodes": {ep: {"engine_config_sha256": ("0" * 64 if ep == "D1_normal" else frozen[ep])} for ep in eps}}
+        (out / "registry.json").write_text(json.dumps(reg), encoding="utf-8")
+        with mock.patch.object(rs.subprocess, "run", side_effect=AssertionError("engine must not start")):
+            with self.assertRaises(SystemExit) as cm:
+                rs.run_all(plan_copy, out, [b for b, _ in rs.EXPECTED_BLOCKS], label="t", jobs=1,
+                           rep={"episode_config_sha256": dict(frozen)}, require_frozen=True)
+        self.assertIn("D1_normal", str(cm.exception))
+
+
+class AnalysisInputCheck(unittest.TestCase):
+    """code/reconstructed_report.py refuses to analyse inputs that do not match the run record."""
+
+    def setUp(self) -> None:
+        import reconstructed_report as rr
+
+        self.rr = rr
+        self._td = tempfile.TemporaryDirectory()
+        self.tmp = Path(self._td.name)
+
+    def tearDown(self) -> None:
+        self._td.cleanup()
+
+    def _run_copy(self, with_logs: bool) -> Path:
+        """Small files of the run copied; logs linked (when present) so they can be replaced one by one."""
+        d = self.tmp / "recon24_20261213"
+        d.mkdir()
+        for f in RUN_DIR.iterdir():
+            if f.is_file() and not f.name.endswith(self.rr.RAW_SUFFIXES):
+                shutil.copy(f, d / f.name)
+        if with_logs:
+            for f in LOGS_DIR.iterdir():
+                if f.name.endswith(self.rr.RAW_SUFFIXES):
+                    (d / f.name).symlink_to(f.resolve())
+        return d
+
+    def test_another_plan_is_refused(self) -> None:
+        errs = self.rr.verify_run_inputs(RUN_DIR, LOGS_DIR, PLAN_V2_PATH, rebuild_configs=False)
+        self.assertTrue(any("differs from run_manifest.json plan_sha256" in e for e in errs), errs[:3])
+
+    def test_disagreeing_configuration_hash_is_refused(self) -> None:
+        d = self._run_copy(with_logs=False)
+        reg = json.loads((d / "registry.json").read_text(encoding="utf-8"))
+        reg["episodes"]["E3_tube_leak"]["engine_config_sha256"] = "0" * 64
+        (d / "registry.json").write_text(json.dumps(reg), encoding="utf-8")
+        errs = self.rr.verify_run_inputs(d, d, PLAN_PATH, rebuild_configs=False)
+        self.assertTrue(any(e.startswith("E3_tube_leak: engine-configuration hashes disagree") for e in errs), errs[:3])
+
+    def test_missing_log_is_refused_and_nothing_is_written(self) -> None:
+        d = self._run_copy(with_logs=False)
+        out = self.tmp / "out"
+        with self.assertRaises(SystemExit) as cm:
+            self.rr.main(["--run-id", d.name, "--runs-root", str(d.parent), "--plan", str(PLAN_PATH), "--out", str(out)])
+        self.assertIn("not found", str(cm.exception))
+        self.assertFalse(out.exists())
+
+    def test_non_empty_output_directory_is_refused(self) -> None:
+        out = self.tmp / "out"
+        out.mkdir()
+        (out / "x").write_text("x", encoding="utf-8")
+        with self.assertRaises(SystemExit) as cm:
+            self.rr.main(["--run-id", RUN_DIR.name, "--runs-root", str(RUN_DIR.parent), "--out", str(out)])
+        self.assertIn("non-empty", str(cm.exception))
+
+    @unittest.skipUnless(HAVE_LOGS, f"per-run logs of recon24_20261213 not found in {LOGS_DIR}")
+    def test_changed_log_is_refused(self) -> None:
+        d = self._run_copy(with_logs=True)
+        target = d / "E5_tube_leak.parquet"
+        data = target.read_bytes()
+        target.unlink()
+        target.write_bytes(data[:-1] + bytes([data[-1] ^ 1]))
+        errs = self.rr.verify_run_inputs(d, d, PLAN_PATH, rebuild_configs=False)
+        self.assertIn("E5_tube_leak.parquet: SHA-256 differs from the recorded value", errs)
+
+    @unittest.skipUnless(HAVE_LOGS, f"per-run logs of recon24_20261213 not found in {LOGS_DIR}")
+    def test_recorded_logs_reanalyse_to_the_published_tables(self) -> None:
+        self.assertEqual(self.rr.verify_run_inputs(RUN_DIR, LOGS_DIR, PLAN_PATH), [])
+        out = self.tmp / "reanalysis"
+        self.rr.main(["--run-id", RUN_DIR.name, "--runs-root", str(RUN_DIR.parent), "--logs-dir", str(LOGS_DIR),
+                      "--out", str(out)])
+        for name in ("followup_blocks.csv", "followup_summary.csv", "followup_normal_alarms.csv",
+                     "followup_normal_summary.csv", "report_detection_summary.csv", "report_paired_vs_C.csv",
+                     "report_normal_alarms.csv", "report_per_block.csv", "report_run_outcomes.csv",
+                     "report_command_diagnostics.csv", "followup_definitions.json"):
+            with self.subTest(name):
+                self.assertEqual((out / name).read_bytes(), (RUN_DIR / "analysis" / name).read_bytes())
 
 
 if __name__ == "__main__":

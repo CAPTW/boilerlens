@@ -21,14 +21,23 @@ value inherited unchanged from the public base config, is listed in the
 episode's provenance with its source class.
 
 Commands
-  readiness    check the plan, the 12 blocks / 24 runs, seeds, tapes, pins and
+  readiness    check the plan, the 12 blocks / 24 runs, seeds, tapes, pins,
                that every episode configuration builds (no assumed or missing value)
+               and, for a frozen plan, that the 24 configuration hashes built now equal
+               the 24 stored at freeze time (changed, missing or extra entries fail)
   freeze       write the pins (engine, analysis code, base config, inputs,
                environment) into the plan; refused if any check fails
   feasibility  development blocks D1-D4 at the full horizon, separate
                directory, labelled feasibility (not part of the study)
-  run          the 24-run study; requires a frozen plan whose pins match;
-               registers all 24 runs first; resumes an existing run ID
+  run          the 24-run study; requires a frozen plan whose pins and 24
+               configuration hashes match; registers all 24 runs first; resumes an
+               existing run ID only when its registry matches the frozen hashes
+
+Plans
+  rerun/reconstructed/plan.json     frozen plan bound to run recon24_20261213 (kept
+                                    unchanged; used to re-analyse that run)
+  rerun/reconstructed/plan_v2.json  same scientific settings, frozen again for the
+                                    current check code; default for new runs
   _worker      internal: one episode in a subprocess
 
 No horizon or leak-timing override exists in this script.
@@ -59,7 +68,8 @@ import rerun_runner  # noqa: E402
 import rerun_study  # noqa: E402
 
 ROOT = resolve_repo_root()
-PLAN_REL = Path("rerun") / "reconstructed" / "plan.json"
+PLAN_REL = Path("rerun") / "reconstructed" / "plan.json"          # bound to run recon24_20261213
+CURRENT_PLAN_REL = Path("rerun") / "reconstructed" / "plan_v2.json"  # same settings, pins for the current check code
 SOURCE_CLASSES = ("preserved_record", "manuscript_supplement", "public_base_adopted", "new_choice")
 NEEDS_RATIONALE = ("public_base_adopted", "new_choice")
 NEEDS_SOURCE_DOC = ("preserved_record", "manuscript_supplement", "public_base_adopted")
@@ -325,6 +335,27 @@ def pin_differences(frozen: dict[str, Any], now: dict[str, Any]) -> list[str]:
     return diffs
 
 
+def episode_config_differences(frozen: Any, now: dict[str, str]) -> list[str]:
+    """Compare the 24 engine-configuration hashes built now with the ones stored when the plan was frozen.
+
+    Reports a changed value, an episode that was frozen but is not built now, and an episode that is built
+    now but was not frozen.  An empty list means the two tables are identical.
+    """
+    if not isinstance(frozen, dict) or not frozen:
+        return ["the frozen plan holds no episode_config_sha256 table"]
+    diffs: list[str] = []
+    for ep in sorted(set(frozen) - set(now)):
+        diffs.append(f"episode_config_sha256.{ep}: in the frozen table but not built now")
+    for ep in sorted(set(now) - set(frozen)):
+        diffs.append(f"episode_config_sha256.{ep}: built now but not in the frozen table")
+    for ep in sorted(set(frozen) & set(now)):
+        if frozen[ep] != now[ep]:
+            diffs.append(f"episode_config_sha256.{ep} differs from the frozen pin")
+    if len(frozen) != EXPECTED_EPISODES:
+        diffs.append(f"the frozen table holds {len(frozen)} episodes, expected {EXPECTED_EPISODES}")
+    return diffs
+
+
 # ---------------------------------------------------------------- readiness
 
 def readiness(plan: dict[str, Any], root: Path = ROOT, *, require_frozen: bool = False) -> dict[str, Any]:
@@ -464,6 +495,12 @@ def readiness(plan: dict[str, Any], root: Path = ROOT, *, require_frozen: bool =
     env = environment_identity()["packages"]
     env_notes = [f"{k} {v} (lock {lock.get(k.lower())})" for k, v in env.items() if lock.get(k.lower()) not in (None, v)]
     check("pins", errs, frozen=bool(pins), environment_vs_lock=env_notes or "matches requirements-lock.txt")
+    # the 24 engine configurations built now against the ones stored at freeze time
+    if pins:
+        check("frozen_episode_configs", episode_config_differences(pins.get("episode_config_sha256"), cfg_sha))
+    else:
+        check("frozen_episode_configs", ["plan is not frozen (no pins)"] if require_frozen else [],
+              note="plan not frozen; nothing to compare")
     return {"ready": all(c["passed"] for c in checks), "frozen": bool(pins), "checks": checks,
             "episode_config_sha256": cfg_sha}
 
@@ -624,7 +661,8 @@ def _hashes(out_dir: Path, ep: str) -> dict[str, str]:
     return {f.name: sha256_file(f) for f in sorted(out_dir.glob(f"{ep}.*")) if f.suffix in (".parquet", ".json") and not f.name.endswith(".record.json")}
 
 
-def run_all(plan_path: Path, out_dir: Path, blocks: list[str], *, label: str, jobs: int, rep: dict[str, Any]) -> dict[str, Any]:
+def run_all(plan_path: Path, out_dir: Path, blocks: list[str], *, label: str, jobs: int, rep: dict[str, Any],
+            require_frozen: bool = False) -> dict[str, Any]:
     import numpy as np
     import followup_analysis
 
@@ -634,12 +672,26 @@ def run_all(plan_path: Path, out_dir: Path, blocks: list[str], *, label: str, jo
     episodes = sorted(ep for ep, ov in ovs.items() if ov["block"] in blocks)
     reg_path = out_dir / "registry.json"
     plan_sha = sha256_file(plan_path)
+    pins = plan.get("pins")
+    if require_frozen and not pins:
+        raise SystemExit("run refused: the plan is not frozen")
+    if pins:
+        # never register or start an engine run whose configuration differs from the frozen one
+        frozen_cfg = pins.get("episode_config_sha256")
+        built = {ep: sha for ep, sha in rep.get("episode_config_sha256", {}).items()}
+        diffs = episode_config_differences(frozen_cfg, built)
+        if diffs:
+            raise SystemExit("run refused: engine configurations differ from the frozen plan: " + "; ".join(diffs[:6]))
     if reg_path.is_file():
         reg = json.loads(reg_path.read_text(encoding="utf-8"))
         if reg["plan_sha256"] != plan_sha:
             raise SystemExit("resume refused: the plan differs from the one this run ID was registered with")
         if sorted(reg["episodes"]) != episodes:
             raise SystemExit("resume refused: the episode set differs from the registry")
+        if pins:
+            bad = [ep for ep in episodes if reg["episodes"][ep].get("engine_config_sha256") != pins["episode_config_sha256"].get(ep)]
+            if bad:
+                raise SystemExit(f"resume refused: registered configurations differ from the frozen plan for {bad[:6]}")
     else:
         reg = {"label": label, "plan_file": str(plan_path.relative_to(ROOT)), "plan_sha256": plan_sha,
                "registered_utc": datetime.now(timezone.utc).isoformat(),
@@ -911,10 +963,10 @@ def main(argv: list[str] | None = None) -> int:
     sub = ap.add_subparsers(dest="cmd", required=True)
     for name in ("readiness", "freeze", "table", "check-feasibility"):
         p = sub.add_parser(name)
-        p.add_argument("--plan", type=Path, default=PLAN_REL)
+        p.add_argument("--plan", type=Path, default=PLAN_REL if name == "table" else CURRENT_PLAN_REL)
     for name in ("feasibility", "run"):
         p = sub.add_parser(name)
-        p.add_argument("--plan", type=Path, default=PLAN_REL)
+        p.add_argument("--plan", type=Path, default=CURRENT_PLAN_REL)
         p.add_argument("--blocks", default=None, help="must name the full set (or 'all'); partial selections are refused")
         p.add_argument("--run-id", required=True)
         p.add_argument("--jobs", type=int, default=4)
@@ -957,7 +1009,7 @@ def main(argv: list[str] | None = None) -> int:
                  "not a restoration or reproduction of the R2 original runs)")
     else:
         rep = readiness(plan, ROOT)
-        failed = [c["check"] for c in rep["checks"] if not c["passed"] and c["check"] != "pins"]
+        failed = [c["check"] for c in rep["checks"] if not c["passed"] and c["check"] not in ("pins", "frozen_episode_configs")]
         if failed:
             raise SystemExit(f"feasibility refused: readiness checks failed {failed}")
         blocks = select_blocks(plan, a.blocks, mode="feasibility")
@@ -965,7 +1017,7 @@ def main(argv: list[str] | None = None) -> int:
         label = "feasibility check on development blocks only (reconstructed configuration; not part of the study)"
     if in_preserved_dir(out):
         raise SystemExit("refusing to write into preserved directories")
-    man = run_all(plan_path, out, blocks, label=label, jobs=a.jobs, rep=rep)
+    man = run_all(plan_path, out, blocks, label=label, jobs=a.jobs, rep=rep, require_frozen=(a.cmd == "run"))
     print(json.dumps({"run_id": man["run_id"], "end_class_counts": man["end_class_counts"],
                       "pairs_identical": {b: v.get("identical") for b, v in man["pair_exogenous_check"].items()}}, indent=1))
     return 0

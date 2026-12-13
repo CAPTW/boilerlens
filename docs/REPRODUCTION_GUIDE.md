@@ -14,7 +14,7 @@ Choose a path:
 
 ## 1. Set up the environment
 
-Run commands from the repository root using Python 3.12.
+Run commands from the repository root using Python 3.12.3, the version pinned for the new study.
 
 ```bash
 python -m venv .venv

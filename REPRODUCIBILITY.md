@@ -10,6 +10,7 @@ Start here to choose a workflow and install the analysis environment. The [detai
 |---|---|---|
 | Public repository only | Explicit archive verification | Consistency of stored tables and preserved figure assets |
 | Public repository plus all 48 original NPZ files | Full raw-data reconstruction | Features and analysis tables compared with references; figures regenerated |
+| Public repository plus the 72 raw logs of the new study | [Reanalysis of run `recon24_20261213`](results_reconstructed/README.md#raw-logs) | The published tables of the new study, from its checksummed logs and frozen plan; no simulation |
 | Original study runtime, configurations, and run inputs | Original simulation regeneration | Outside the standalone public repository |
 
 The [data guide](data/README.md) describes the missing inputs and their expected locations. Synthetic unit tests are available with either of the first two workflows.
@@ -22,6 +23,8 @@ Clone the repository:
 git clone https://github.com/CAPTW/boilerlens.git
 cd boilerlens
 ```
+
+Use Python 3.12.3: the new study ran with it and the checks in this repository were run with it. Other 3.12 releases were not checked.
 
 Create and activate a virtual environment.
 
