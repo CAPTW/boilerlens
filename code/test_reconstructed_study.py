@@ -518,6 +518,24 @@ class AnalysisInputCheck(unittest.TestCase):
         errs = self.rr.verify_run_inputs(d, d, PLAN_PATH, rebuild_configs=False)
         self.assertTrue(any(e.startswith("E3_tube_leak: engine-configuration hashes disagree") for e in errs), errs[:3])
 
+    def test_episode_pointed_at_another_log_is_refused(self) -> None:
+        d = self._run_copy(with_logs=False)
+        man = json.loads((d / "run_manifest.json").read_text(encoding="utf-8"))
+        eps = {e["episode"]: e for e in man["episodes"]}
+        eps["E1_tube_leak"]["log_file"] = eps["E1_normal"]["log_file"]
+        (d / "run_manifest.json").write_text(json.dumps(man), encoding="utf-8")
+        errs = self.rr.verify_run_inputs(d, d, PLAN_PATH, rebuild_configs=False)
+        self.assertIn("E1_tube_leak: manifest episode list and record give different log files", errs)
+
+    def test_episode_left_out_of_the_list_is_refused(self) -> None:
+        d = self._run_copy(with_logs=False)
+        man = json.loads((d / "run_manifest.json").read_text(encoding="utf-8"))
+        man["episodes"] = [e for e in man["episodes"] if e["episode"] != "E2_tube_leak"]
+        (d / "run_manifest.json").write_text(json.dumps(man), encoding="utf-8")
+        errs = self.rr.verify_run_inputs(d, d, PLAN_PATH, rebuild_configs=False)
+        self.assertTrue(any(e.startswith("manifest episode list and records name different episodes") for e in errs),
+                        errs[:3])
+
     def test_missing_log_is_refused_and_nothing_is_written(self) -> None:
         d = self._run_copy(with_logs=False)
         out = self.tmp / "out"

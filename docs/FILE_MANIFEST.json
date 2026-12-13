@@ -1,7 +1,7 @@
 {
   "repository": "CAPTW/boilerlens",
-  "total_files_excluding_self_manifest": 423,
-  "total_bytes_excluding_self_manifest": 9377234,
+  "total_files_excluding_self_manifest": 424,
+  "total_bytes_excluding_self_manifest": 9383590,
   "summary_by_top_level": {
     "(root)": {
       "files": 10,
@@ -9,15 +9,15 @@
     },
     "code": {
       "files": 27,
-      "bytes": 493470
+      "bytes": 495298
     },
     "data": {
       "files": 11,
       "bytes": 38584
     },
     "docs": {
-      "files": 27,
-      "bytes": 341246
+      "files": 28,
+      "bytes": 345774
     },
     "figures": {
       "files": 16,
@@ -191,8 +191,8 @@
     },
     {
       "path": "code/reconstructed_report.py",
-      "bytes": 38972,
-      "sha256": "fcde919a21ede34cdf1b0ecdb4fe55f7aadaf0d92d7e962703b9f5d78cf95ae8",
+      "bytes": 39618,
+      "sha256": "43ae8dfdda1809b83386e19cf9ef6eb540666003af3224d0bcb11fc944ca8a14",
       "top_dir": "code"
     },
     {
@@ -239,8 +239,8 @@
     },
     {
       "path": "code/test_reconstructed_study.py",
-      "bytes": 28841,
-      "sha256": "c14c9e9715a38854d3ac02f7d9a4175b6d5375fbbdaa3b6493366fa202a33a9c",
+      "bytes": 30023,
+      "sha256": "424b379aa08ad6644eb4241c8df34bd5a0ad1f0361f9a4b563945f54c4d5c184",
       "top_dir": "code"
     },
     {
@@ -472,9 +472,15 @@
       "top_dir": "docs"
     },
     {
+      "path": "docs/privacy/HISTORY_COMMIT_MAP.csv",
+      "bytes": 3630,
+      "sha256": "0149c8f8720945ffd666c68d52e7ee3d7566c3abd819a3ee55def9ae7d6669ca",
+      "top_dir": "docs"
+    },
+    {
       "path": "docs/privacy/HISTORY_REWRITE_PLAN_KO.md",
-      "bytes": 9296,
-      "sha256": "213514bb9f3a16a52270d3b36b637239a486ac3a4356f121aa6a50697f356db7",
+      "bytes": 10194,
+      "sha256": "e9e2dff670e50af866074f58c3bddec63834b1868cc85ac63a75f829c94632aa",
       "top_dir": "docs"
     },
     {
