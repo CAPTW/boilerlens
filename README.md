@@ -1,6 +1,6 @@
 # recon24_20261213 per-run files
 
-This branch (`data/recon24_20261213`, tag `data-recon24_20261213`) holds only the per-run files of the
+This branch (`data/recon24_20261213`) holds only the per-run files of the
 **reconstructed-configuration 24-run study `recon24_20261213`** (재구성 설정 실험) of
 [BoilerLens](https://github.com/CAPTW/boilerlens). The study is a new experiment with the fixed
 engine and an explicitly reconstructed configuration. It is not a restoration of the R2 experiment
@@ -28,11 +28,13 @@ links; none were found, so no redacted copy exists.
 ## Download and verify
 
 ```
-git clone --depth 1 --single-branch --branch data-recon24_20261213 https://github.com/CAPTW/boilerlens.git recon24_logs
+git clone --depth 1 --single-branch --branch data/recon24_20261213 https://github.com/CAPTW/boilerlens.git recon24_logs
 cd recon24_logs && sha256sum -c SHA256SUMS
 ```
 
-Single files: `https://raw.githubusercontent.com/CAPTW/boilerlens/data-recon24_20261213/<file>`.
+Single files: `https://raw.githubusercontent.com/CAPTW/boilerlens/<commit>/<file>`, where `<commit>` is
+`104753d8c1ba3d5b30ece9a9b4204d53816c75a6` (the commit that added the 72 files; a fixed address) or
+`data/recon24_20261213`.
 
 ## Re-analyse
 
