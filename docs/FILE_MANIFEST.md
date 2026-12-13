@@ -7,7 +7,7 @@ This inventory records the paths, byte sizes, and SHA-256 hashes of the files in
 | Inventory | Value |
 |---|---:|
 | Indexed files | 419 |
-| Total indexed size | 9,306,649 bytes |
+| Total indexed size | 9,306,673 bytes |
 
 Use the [JSON inventory](FILE_MANIFEST.json) for automated comparisons. A matching hash establishes file identity; it does not establish the validity of a scientific result. Regenerate with `python -B code/dev_checks/build_file_manifest.py --write` and verify a clean clone with `--check`.
 
@@ -18,7 +18,7 @@ Use the [JSON inventory](FILE_MANIFEST.json) for automated comparisons. A matchi
 | `(root)` | 10 | 25,511 |
 | `code` | 26 | 467,486 |
 | `data` | 11 | 38,584 |
-| `docs` | 27 | 327,974 |
+| `docs` | 27 | 327,998 |
 | `figures` | 16 | 2,946,696 |
 | `manuscript_verification` | 20 | 413,547 |
 | `references` | 8 | 96,033 |
@@ -132,7 +132,7 @@ Expand a directory to inspect its complete inventory. Hashes describe the curren
 | `docs/fix_candidate/repro_fix_candidate.json` | 493 | `da2e2f18514e8c79fa9a98ad298e16d06b6b92b33dce938911303a6b34d2ad4a` |
 | `docs/fix_candidate/repro_review_60c7b15.json` | 3,253 | `79da70094a145092362f2ba27094eb4af90b8f9b057aab0cadb9b7d075c7cec4` |
 | `docs/fix_candidate/repro_review_head.json` | 3,462 | `e67d19e27ec6739bce283482d8b122fd607652480cb2b9894df5afc8815a48f1` |
-| `docs/index.html` | 31,749 | `3e3cf17685b768aa4658d1ef17e7d1882b45e291cea37516e717b46cf8ee165a` |
+| `docs/index.html` | 31,773 | `0879b694b7f4e1592f97b76bade2aab97f270a5a6b57375c1071ddb2681837d9` |
 | `docs/privacy/HISTORY_REWRITE_PLAN_KO.md` | 5,858 | `5c957812593cd32b3d1174afa7b3921c0d61a386ec7304d7fcb95c16b89f0a6c` |
 | `docs/privacy/PRIVACY_AUDIT_KO.md` | 5,485 | `90b524a2984529f15e7bba5d2dcb57c1cd3173f56682afe5bbaae5a46dd43199` |
 | `docs/privacy/redaction_record_2026-12-13.json` | 4,496 | `368e70e4b6bb5c22eedd1b7867a2b43a3939ea6ea765580a0f548b868a7b20ea` |
