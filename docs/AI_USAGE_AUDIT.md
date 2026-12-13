@@ -15,7 +15,8 @@ evidence a reader can inspect in the public repository.
 | Original simulation | The deterministic simulator generated the paired study episodes. | Authors controlled the study settings and evaluated the outputs. |
 | R2 reanalysis | Scripts read the frozen trajectories; separate AI-session attribution for this stage is unverified. | Authors selected and checked the analysis and reported results. |
 | Manuscript and companion preparation | **Google Antigravity** and Python scripts supported template assembly, citations, numerical checks and public-repository packaging. | Authors reviewed the manuscript, data statements and final scientific claims. |
-| Fix-candidate branch (`claude/boilerlens-fix-candidate`, December 2026) | **Anthropic Claude (Claude Code)** reproduced the listed controller, sensor and analysis defects, wrote the fixes and regression tests, the post-hoc policy script, the rerun plan and readiness check, the literature and claim table, and these documentation updates. It ran the tests recorded in the [change and impact report](fix_candidate/CHANGE_IMPACT_REPORT_KO.md). It did not run the 24 study episodes or write the manuscript. | The author specified the scope and decides whether to merge after independent review. |
+| Fix-candidate branch (`claude/boilerlens-fix-candidate`, December 2026) | **Anthropic Claude (Claude Code)** reproduced the listed controller, sensor and analysis defects, wrote the fixes and regression tests, the post-hoc policy script, the rerun plan and readiness check, the literature and claim table, and documentation updates. It ran the tests recorded in the [change and impact report](fix_candidate/CHANGE_IMPACT_REPORT_KO.md). It did not change the physical model developed with Codex. | The author specified the scope and reviews the branch. |
+| Reconstructed-configuration study (December 2026) | **Anthropic Claude (Claude Code)** organised the reconstructed settings and their source classes, generated the load tapes and seeds by a fixed rule, wrote the study runner, readiness and feasibility checks, ran the 24 new episodes with the fixed engine, ran the analysis, made the tables, figures and summary, and updated the public pages. It also audited the public files for personal data and removed contact fields. These are new runs, not the original R2 trajectories. Claude did not write the manuscript. | The author set the scope, the fixed settings and the rules for the run, and is responsible for interpretation and any use in the manuscript. |
 | ChatGPT | The author named ChatGPT among the tools used in the project. This repository holds no record of its specific role, so no contribution is attributed to it here. | The author states its role in the manuscript. |
 
 The reported Codex work includes software structure, the physical model, IF97 property integration,
@@ -24,7 +25,8 @@ responsibility for model assumptions, interpretation or scientific claims to an
 AI tool.
 
 R2 analysis and manuscript preparation did not generate new boiler trajectories
-or change the simulated physical states. The boundary between original simulation
+or change the simulated physical states. The reconstructed-configuration study did generate
+new trajectories; they are labelled as a separate run and do not replace R2 results. The boundary between original simulation
 and stored-output reanalysis is described in [data provenance](DATA_PROVENANCE.md).
 
 ## Evidence available to readers

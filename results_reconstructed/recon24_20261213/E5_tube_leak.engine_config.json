@@ -1,0 +1,273 @@
+{
+  "sim": {
+    "dt": 2.0,
+    "horizon_s": 21600.0,
+    "solver": "BDF",
+    "seed": 3009,
+    "format": "parquet",
+    "timebase": {
+      "controller_dt_s": 2.0,
+      "sensor_dt_s": 2.0,
+      "logger_dt_s": 2.0
+    },
+    "sensor_seed": 759100657
+  },
+  "core_backend": {
+    "type": "ab4",
+    "T_fw_C": 60.0,
+    "lambda_excess_air": 1.15,
+    "blowdown": {
+      "enabled": true,
+      "period_s": 1800.0,
+      "duration_s": 60.0,
+      "flow_kg_s": 0.05
+    }
+  },
+  "boiler": {
+    "application": "marine_auxiliary",
+    "geometry": {
+      "drum_radius_m": 0.75,
+      "drum_length_m": 5.0
+    },
+    "nominal": {
+      "pressure_bar": 7.0,
+      "steam_flow_kg_s": 1.4,
+      "feedwater_mass_kg": 500.0,
+      "level_fraction": 0.55
+    },
+    "parameters": {
+      "combustion": {
+        "eta": 0.9,
+        "qmax_MW": 4.0
+      }
+    }
+  },
+  "control": {
+    "strategy": "three_element",
+    "mode": "cascade",
+    "closed_loop_source": "obs",
+    "low_load_fallback_threshold": 0.4,
+    "steam_flow_nominal_kg_s": 1.4,
+    "level_trim_to_flow_gain": 0.5,
+    "manual_outputs": {
+      "fuel_cmd": 0.61,
+      "fw_cmd": 0.03,
+      "steam_demand": 0.5
+    },
+    "drum_level_pid": {
+      "kp": 3.0,
+      "ki": 0.01,
+      "kd": 0.0,
+      "umin": -1.0,
+      "umax": 1.0,
+      "setpoint_level_m": 0.85,
+      "out_feedforward": 0.5,
+      "antiwindup_gain": 1.0,
+      "max_step_rate_per_s": 0.5
+    },
+    "pressure_pid": {
+      "kp": 0.7,
+      "ki": 0.02,
+      "kd": 0.0,
+      "umin": 0.0,
+      "umax": 1.0,
+      "setpoint_pressure_bar": 7.0,
+      "antiwindup_gain": 1.0,
+      "max_step_rate_per_s": 0.6
+    },
+    "feedwater_flow_pid": {
+      "kp": 0.3,
+      "ki": 0.03,
+      "kd": 0.0,
+      "umin": 0.0,
+      "umax": 1.0,
+      "antiwindup_gain": 1.0
+    },
+    "actuator": {
+      "fuel": {
+        "command_lag_s": 2.0,
+        "rate_limit": 0.8,
+        "deadband": 0.002,
+        "saturation": {
+          "min": 0.0,
+          "max": 1.0
+        },
+        "position_feedback_available": true
+      },
+      "feedwater": {
+        "command_lag_s": 3.0,
+        "rate_limit": 0.7,
+        "deadband": 0.003,
+        "saturation": {
+          "min": 0.0,
+          "max": 1.0
+        },
+        "position_feedback_available": true
+      },
+      "steam": {
+        "command_lag_s": 0.5,
+        "rate_limit": 1.2,
+        "deadband": 0.0,
+        "saturation": {
+          "min": 0.0,
+          "max": 1.0
+        },
+        "position_feedback_available": true
+      }
+    },
+    "obs_conditioner": {
+      "channels": [
+        "drum_level",
+        "drum_pressure",
+        "steam_flow",
+        "feedwater_flow"
+      ],
+      "max_hold_s": 10.0
+    },
+    "mode_schedule": [
+      {
+        "start_s": 0.0,
+        "mode": "manual",
+        "duration_s": 60.0
+      },
+      {
+        "start_s": 60.0,
+        "mode": "cascade"
+      }
+    ]
+  },
+  "scenario": {
+    "type": "tape",
+    "seed": 11,
+    "load_follow": {
+      "base": 0.6,
+      "noise_std": 0.025,
+      "ramp_limit_per_min": 0.015
+    },
+    "tape": {
+      "path": "rerun/reconstructed/inputs/load_tape_E5.csv",
+      "sha256": "c04a2ef7f975990dabcfebc66d5af15110fe29e102968c20a14a9fcd3ed1c061",
+      "time_column": "time_s",
+      "value_column": "steam_valve_cmd",
+      "interpolation": "previous",
+      "n_points": 10801
+    }
+  },
+  "sensors": {
+    "drum_pressure": {
+      "bias": 0.0,
+      "drift_per_hour": 0.0,
+      "quality_flag_logic": "good",
+      "tau_s": 0.2,
+      "noise_std": 0.02,
+      "dropout_p": 0.0005,
+      "range_min": 0.0,
+      "range_max": 20.0,
+      "spike_p": 0.0002,
+      "spike_std": 0.15,
+      "sample_period_s": 2.0
+    },
+    "drum_level": {
+      "quality_flag_logic": "good",
+      "nominal_pressure_bar": 7.0,
+      "reference_leg_height_m": 1.5,
+      "reference_leg_temp_C": 60.0,
+      "radar": {
+        "enabled": false
+      },
+      "tau_s": 0.6,
+      "noise_std": 0.004,
+      "dropout_p": 0.0003,
+      "range_min": 0.0,
+      "range_max": 1.5,
+      "drift_per_hour": 0.0002,
+      "sample_period_s": 2.0
+    },
+    "steam_flow": {
+      "drift_per_hour": 0.0,
+      "quality_flag_logic": "good",
+      "tau_s": 0.3,
+      "noise_std": 0.01,
+      "dropout_p": 0.0005,
+      "range_min": 0.0,
+      "range_max": 3.0,
+      "sample_period_s": 2.0
+    },
+    "drum_temp_sh": {
+      "sample_period_s": 1.0,
+      "tau_s": 0.3,
+      "noise_std": 1.0,
+      "drift_per_hour": 0.0,
+      "dropout_p": 0.0005,
+      "range_min": 100.0,
+      "range_max": 250.0,
+      "quality_flag_logic": "good"
+    },
+    "feedwater_flow": {
+      "tau_s": 0.5,
+      "noise_std": 0.01,
+      "dropout_p": 0.0005,
+      "range_min": 0.0,
+      "range_max": 3.0,
+      "sample_period_s": 2.0,
+      "quality_flag_logic": "good",
+      "bias": 0.0,
+      "drift_per_hour": 0.0
+    }
+  },
+  "validation": {
+    "schema_strict": true
+  },
+  "performance": {
+    "enabled": false
+  },
+  "safety": {
+    "enabled": true,
+    "lockout_on_trip": true,
+    "alarm": {
+      "fuel_cmd_max": 0.95,
+      "fw_cmd_max": 0.95,
+      "steam_demand_max": 0.95
+    },
+    "trip": {
+      "fuel_cmd": 0.0,
+      "fw_cmd": 0.0,
+      "steam_demand": 0.0
+    },
+    "process": {
+      "alarm": {
+        "level_LLL": 0.45,
+        "level_LL": 0.55,
+        "level_H": 1.15,
+        "level_HH": 1.3,
+        "pressure_H": 9.0,
+        "feedwater_low": 0.1,
+        "controller_saturation_timeout_s": 10000.0
+      },
+      "trip": {
+        "level_LLL": 0.35,
+        "level_HH": 1.4,
+        "pressure_H": 11.0,
+        "feedwater_low": 0.05,
+        "controller_saturation_timeout_s": 10000.0,
+        "auto_reset": false,
+        "reset_hold_s": 60.0
+      }
+    },
+    "fault_progress_actuation": false
+  },
+  "fault_instances": [
+    {
+      "name": "tube_leak",
+      "type": "tube_leak",
+      "onset_s": 4830.0,
+      "duration_s": 9602.0,
+      "k_leak_kg_s_per_sqrtbar": 0.1993,
+      "severity": {
+        "kind": "linear",
+        "min": 0.0,
+        "max": 1.0
+      }
+    }
+  ]
+}

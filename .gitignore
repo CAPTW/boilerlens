@@ -17,3 +17,8 @@ rerun_outputs/
 
 # original study inputs obtained from the authors are never committed
 private_inputs/
+
+# Reconstructed study: large per-run files stay out of git; their SHA-256 are in run_manifest.json and LOG_CHECKSUMS.csv
+results_reconstructed/*/*.parquet
+results_reconstructed/*/*.provenance.json
+results_reconstructed/*/*.sensor_draws.npz

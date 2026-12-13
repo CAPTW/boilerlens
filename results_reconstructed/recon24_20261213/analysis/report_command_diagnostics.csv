@@ -1,0 +1,25 @@
+episode,split,condition,monitored_rows,fw_cmd_ge_0p95_fraction,fw_cmd_max,flow_z_max,command_z_max,theta_F,theta_D,note
+D1_normal,development,normal,10201,0.1581,1.0,3.697,2.271,2.345,2.81,descriptive; scores are compared with thresholds without the 600 s persistence rule
+D1_tube_leak,development,tube_leak,9295,0.7707,1.0,9.844,2.421,2.345,2.81,descriptive; scores are compared with thresholds without the 600 s persistence rule
+D2_normal,development,normal,10201,0.1647,1.0,3.942,2.174,2.345,2.81,descriptive; scores are compared with thresholds without the 600 s persistence rule
+D2_tube_leak,development,tube_leak,10201,0.7766,1.0,14.797,3.048,2.345,2.81,descriptive; scores are compared with thresholds without the 600 s persistence rule
+D3_normal,development,normal,10201,0.1123,1.0,4.14,2.845,2.345,2.81,descriptive; scores are compared with thresholds without the 600 s persistence rule
+D3_tube_leak,development,tube_leak,10201,0.4536,1.0,11.207,3.278,2.345,2.81,descriptive; scores are compared with thresholds without the 600 s persistence rule
+D4_normal,development,normal,10201,0.1136,1.0,4.034,2.564,2.345,2.81,descriptive; scores are compared with thresholds without the 600 s persistence rule
+D4_tube_leak,development,tube_leak,9972,0.7911,1.0,16.781,2.564,2.345,2.81,descriptive; scores are compared with thresholds without the 600 s persistence rule
+E1_normal,evaluation,normal,10201,0.1652,1.0,4.08,2.113,2.345,2.81,descriptive; scores are compared with thresholds without the 600 s persistence rule
+E1_tube_leak,evaluation,tube_leak,10201,0.8085,1.0,13.878,2.758,2.345,2.81,descriptive; scores are compared with thresholds without the 600 s persistence rule
+E2_normal,evaluation,normal,10201,0.1654,1.0,4.163,2.225,2.345,2.81,descriptive; scores are compared with thresholds without the 600 s persistence rule
+E2_tube_leak,evaluation,tube_leak,10179,0.7921,1.0,15.871,2.513,2.345,2.81,descriptive; scores are compared with thresholds without the 600 s persistence rule
+E3_normal,evaluation,normal,10201,0.1502,1.0,3.683,2.307,2.345,2.81,descriptive; scores are compared with thresholds without the 600 s persistence rule
+E3_tube_leak,evaluation,tube_leak,10201,0.8069,1.0,15.452,2.307,2.345,2.81,descriptive; scores are compared with thresholds without the 600 s persistence rule
+E4_normal,evaluation,normal,10201,0.196,1.0,3.827,2.007,2.345,2.81,descriptive; scores are compared with thresholds without the 600 s persistence rule
+E4_tube_leak,evaluation,tube_leak,8717,0.8355,1.0,13.1,2.007,2.345,2.81,descriptive; scores are compared with thresholds without the 600 s persistence rule
+E5_normal,evaluation,normal,10201,0.0969,1.0,3.205,2.915,2.345,2.81,descriptive; scores are compared with thresholds without the 600 s persistence rule
+E5_tube_leak,evaluation,tube_leak,10201,0.714,1.0,12.871,2.915,2.345,2.81,descriptive; scores are compared with thresholds without the 600 s persistence rule
+E6_normal,evaluation,normal,10201,0.093,1.0,4.355,3.01,2.345,2.81,descriptive; scores are compared with thresholds without the 600 s persistence rule
+E6_tube_leak,evaluation,tube_leak,10201,0.4578,1.0,8.817,3.01,2.345,2.81,descriptive; scores are compared with thresholds without the 600 s persistence rule
+E7_normal,evaluation,normal,10201,0.1233,1.0,3.261,2.382,2.345,2.81,descriptive; scores are compared with thresholds without the 600 s persistence rule
+E7_tube_leak,evaluation,tube_leak,10050,0.7588,1.0,13.679,2.382,2.345,2.81,descriptive; scores are compared with thresholds without the 600 s persistence rule
+E8_normal,evaluation,normal,10201,0.1226,1.0,3.396,2.432,2.345,2.81,descriptive; scores are compared with thresholds without the 600 s persistence rule
+E8_tube_leak,evaluation,tube_leak,8957,0.7409,1.0,12.898,2.432,2.345,2.81,descriptive; scores are compared with thresholds without the 600 s persistence rule
