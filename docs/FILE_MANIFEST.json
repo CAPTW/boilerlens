@@ -1,7 +1,7 @@
 {
   "repository": "CAPTW/boilerlens",
-  "total_files_excluding_self_manifest": 423,
-  "total_bytes_excluding_self_manifest": 9379062,
+  "total_files_excluding_self_manifest": 424,
+  "total_bytes_excluding_self_manifest": 9383590,
   "summary_by_top_level": {
     "(root)": {
       "files": 10,
@@ -16,8 +16,8 @@
       "bytes": 38584
     },
     "docs": {
-      "files": 27,
-      "bytes": 341246
+      "files": 28,
+      "bytes": 345774
     },
     "figures": {
       "files": 16,
@@ -472,9 +472,15 @@
       "top_dir": "docs"
     },
     {
+      "path": "docs/privacy/HISTORY_COMMIT_MAP.csv",
+      "bytes": 3630,
+      "sha256": "0149c8f8720945ffd666c68d52e7ee3d7566c3abd819a3ee55def9ae7d6669ca",
+      "top_dir": "docs"
+    },
+    {
       "path": "docs/privacy/HISTORY_REWRITE_PLAN_KO.md",
-      "bytes": 9296,
-      "sha256": "213514bb9f3a16a52270d3b36b637239a486ac3a4356f121aa6a50697f356db7",
+      "bytes": 10194,
+      "sha256": "e9e2dff670e50af866074f58c3bddec63834b1868cc85ac63a75f829c94632aa",
       "top_dir": "docs"
     },
     {
