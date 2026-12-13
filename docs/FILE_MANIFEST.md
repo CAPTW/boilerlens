@@ -7,7 +7,7 @@ This inventory records the paths, byte sizes, and SHA-256 hashes of the files in
 | Inventory | Value |
 |---|---:|
 | Indexed files | 423 |
-| Total indexed size | 9,372,691 bytes |
+| Total indexed size | 9,373,796 bytes |
 
 Use the [JSON inventory](FILE_MANIFEST.json) for automated comparisons. A matching hash establishes file identity; it does not establish the validity of a scientific result. Regenerate with `python -B code/dev_checks/build_file_manifest.py --write` and verify a clean clone with `--check`.
 
@@ -18,9 +18,9 @@ Use the [JSON inventory](FILE_MANIFEST.json) for automated comparisons. A matchi
 | `(root)` | 10 | 27,978 |
 | `code` | 27 | 493,470 |
 | `data` | 11 | 38,584 |
-| `docs` | 27 | 336,729 |
+| `docs` | 27 | 337,808 |
 | `figures` | 16 | 2,946,696 |
-| `manuscript_verification` | 20 | 413,547 |
+| `manuscript_verification` | 20 | 413,573 |
 | `references` | 8 | 96,033 |
 | `rerun` | 22 | 3,544,290 |
 | `results` | 13 | 34,145 |
@@ -135,7 +135,7 @@ Expand a directory to inspect its complete inventory. Hashes describe the curren
 | `docs/fix_candidate/repro_review_head.json` | 3,462 | `e67d19e27ec6739bce283482d8b122fd607652480cb2b9894df5afc8815a48f1` |
 | `docs/index.html` | 35,230 | `28ba5f4c678c372ce17c4a7dc26c9916074ff4ca2dbc23150030baa0c3195ff7` |
 | `docs/privacy/HISTORY_REWRITE_PLAN_KO.md` | 5,858 | `5c957812593cd32b3d1174afa7b3921c0d61a386ec7304d7fcb95c16b89f0a6c` |
-| `docs/privacy/PRIVACY_AUDIT_KO.md` | 7,405 | `b59f4a4f77f05b5cb30400e1f31ad834e93f650cbe6776908b3f2378ccc4f351` |
+| `docs/privacy/PRIVACY_AUDIT_KO.md` | 8,484 | `e4b74ab22a6eb46ca21a1fb9576cea77e744af2a8b307253a9cb732f5da257fb` |
 | `docs/privacy/redaction_record_2026-12-13.json` | 4,496 | `368e70e4b6bb5c22eedd1b7867a2b43a3939ea6ea765580a0f548b868a7b20ea` |
 
 </details>
@@ -188,7 +188,7 @@ Expand a directory to inspect its complete inventory. Hashes describe the curren
 | `manuscript_verification/verify_citations_and_manuscript.py` | 11,252 | `0e4fc2f07ddbb6e1b865cd334de43b2c6bc45fe3270d775ce19489a1bd49cdc4` |
 | `manuscript_verification/verify_revised_manuscript.py` | 15,278 | `ce075a521a04e13d219b3e60f8e55a637092389311d50ba7295ad3a57fc80910` |
 | `manuscript_verification/verify_tables_from_archived_results.py` | 12,054 | `6015b94d637207217aee6da3ec40cac628593596562b5149fb8fa932404cacc4` |
-| `manuscript_verification/word_update_export_and_test.py` | 29,627 | `9adc834cf4bcb8adf0bcb9adf45dba6246bd525d20f60521b35011e82db9cb6f` |
+| `manuscript_verification/word_update_export_and_test.py` | 29,653 | `fb6e791c912fc36e08893fb97d0e4e70552ccd7d7d6f5f60be49d7617abf9b92` |
 
 </details>
 
