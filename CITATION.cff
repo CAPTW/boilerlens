@@ -25,7 +25,8 @@ preferred-citation:
       given-names: "Gyeomwon"
       affiliation: "Department of Naval Architecture and Ocean Engineering, Inha University, Republic of Korea"
   notes: "Manuscript prepared for Journal of Marine Science and Engineering. Submission, review, and acceptance status are not established by this repository; volume, pages, and DOI are not assigned here."
-# Upstream component: boiler-pdm-sim (MIT), local base snapshot for the ab4 core.
-# Local base commit: 4fea4646723f04db41583cb682bac8b62c44bc05.
-# Study execution used a separately patched source_copy/. See docs/SOURCE_PROVENANCE.md.
+# Upstream component: boiler-pdm-sim (MIT). The ab4 core began as a local base snapshot
+# (local base commit 4fea4646723f04db41583cb682bac8b62c44bc05) and now carries the fix-candidate fixes.
+# R2 study execution used a separately patched source_copy/. See docs/SOURCE_PROVENANCE.md.
+# Reconstructed-configuration study: run recon24_20261213; raw logs on branch data/recon24_20261213, commit 104753d.
 # A separate bibliographic reference is omitted because no complete upstream author record is supplied.

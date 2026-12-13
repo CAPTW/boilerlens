@@ -6,10 +6,22 @@ the R2 experiment and not a reproduction of its results.
 
 Usage:
     python code/reconstructed_report.py --run-id <id> [--runs-root results_reconstructed]
+                                        [--logs-dir DIR] [--out DIR] [--plan FILE]
 
-Reads   <runs-root>/<id>/run_manifest.json, run_records.csv and the parquet logs.
-Writes  <runs-root>/<id>/analysis/  (followup_* from followup_analysis, plus report tables,
-        figures and SUMMARY_KO.md).
+Reads   <runs-root>/<id>/run_manifest.json, registry.json, *.record.json, LOG_CHECKSUMS.csv,
+        and the per-run logs (parquet, provenance, sensor-draw traces) from --logs-dir
+        (default: the run directory).  --plan defaults to the plan file named in the manifest.
+Writes  --out (default <runs-root>/<id>/analysis/): followup_* from followup_analysis, plus
+        report tables, figures and SUMMARY_KO.md.  An existing non-empty output directory is
+        refused, so a re-analysis never overwrites the published results.
+
+Before anything is written, verify_run_inputs() checks that the plan file is the one the run
+was registered with (SHA-256 against run_manifest.json and registry.json), that manifest,
+registry, per-run records and the plan's frozen table agree on every engine-configuration
+hash, that the 24 configurations rebuilt from the plan still give those hashes, that every
+log, provenance file and draw trace matches its recorded size and SHA-256, and that the
+analysis code (code/_common.py, code/followup_analysis.py) is the code pinned in the plan.
+Any mismatch stops the script; there is no warn-and-continue mode.
 
 Thresholds come from the development normal runs (D1-D4) only, inside followup_analysis.
 Nothing here changes a setting, a threshold rule or an outcome class.
@@ -80,6 +92,123 @@ def write_csv(path: Path, rows: Sequence[Mapping[str, Any]]) -> None:
         w.writeheader()
         for r in rows:
             w.writerow({k: ("NA" if r.get(k) is None else r.get(k)) for k in keys})
+
+
+# ---------------------------------------------------------------- input provenance
+
+ANALYSIS_CODE = ("code/_common.py", "code/followup_analysis.py")
+RAW_SUFFIXES = (".parquet", ".provenance.json", ".sensor_draws.npz")
+
+
+class InputMismatch(SystemExit):
+    """Raised before any output is written when the analysis inputs do not match the run record."""
+
+
+def _sha256(path: Path) -> str:
+    import hashlib
+
+    h = hashlib.sha256()
+    with path.open("rb") as fh:
+        for chunk in iter(lambda: fh.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def verify_run_inputs(runs: Path, logs_dir: Path, plan_path: Path, *, root: Path = ROOT,
+                      rebuild_configs: bool = True) -> list[str]:
+    """Return every mismatch between the analysis inputs and the run record (empty list: consistent)."""
+    errs: list[str] = []
+    manifest = json.loads((runs / "run_manifest.json").read_text(encoding="utf-8"))
+    reg_path = runs / "registry.json"
+    registry = json.loads(reg_path.read_text(encoding="utf-8")) if reg_path.is_file() else None
+    if registry is None:
+        errs.append("registry.json is missing")
+    plan_sha = _sha256(plan_path)
+    if manifest.get("plan_sha256") != plan_sha:
+        errs.append(f"plan file SHA-256 {plan_sha[:12]} differs from run_manifest.json plan_sha256 "
+                    f"{str(manifest.get('plan_sha256'))[:12]}")
+    if registry is not None and registry.get("plan_sha256") != manifest.get("plan_sha256"):
+        errs.append("registry.json and run_manifest.json name different plans")
+    plan = json.loads(plan_path.read_text(encoding="utf-8"))
+    pins = plan.get("pins") or {}
+    frozen = pins.get("episode_config_sha256") or {}
+    if not pins:
+        errs.append("plan is not frozen (no pins)")
+    elif not frozen:
+        errs.append("the frozen plan holds no episode_config_sha256 table")
+    # one engine-configuration hash per episode, the same everywhere it is recorded
+    records = manifest.get("records", {})
+    reg_eps = (registry or {}).get("episodes", {})
+    names = set(records) | set(reg_eps) | set(frozen)
+    if registry is not None and set(records) != set(reg_eps):
+        errs.append(f"manifest records and registry name different episodes: {sorted(set(records) ^ set(reg_eps))}")
+    if frozen and set(frozen) != set(records):
+        errs.append(f"frozen table and manifest records name different episodes: {sorted(set(frozen) ^ set(records))}")
+    for ep in sorted(names):
+        vals = {"manifest record": records.get(ep, {}).get("engine_config_sha256"),
+                "registry": reg_eps.get(ep, {}).get("engine_config_sha256") if registry is not None else None,
+                "frozen plan": frozen.get(ep)}
+        rec_file = runs / f"{ep}.record.json"
+        if rec_file.is_file():
+            vals["record file"] = json.loads(rec_file.read_text(encoding="utf-8")).get("engine_config_sha256")
+        else:
+            errs.append(f"{ep}: {rec_file.name} is missing")
+        if registry is None:
+            vals.pop("registry")
+        if len(set(vals.values())) != 1 or None in vals.values():
+            errs.append(f"{ep}: engine-configuration hashes disagree ({', '.join(k for k in vals)})")
+    if rebuild_configs and frozen and not errs:
+        import reconstructed_study as rs
+        import rerun_runner
+
+        ovs = rs.episode_overlays(plan, root)
+        for ep in sorted(frozen):
+            try:
+                cfg, _ = rs.build_full_config(plan, ovs[ep], root)
+                if rerun_runner.sha256_obj(cfg) != frozen[ep]:
+                    errs.append(f"{ep}: configuration rebuilt from the plan differs from the frozen hash")
+            except Exception as exc:  # noqa: BLE001
+                errs.append(f"{ep}: configuration could not be rebuilt ({type(exc).__name__}: {exc})")
+    # the analysis code is the code pinned in the plan
+    for rel in ANALYSIS_CODE:
+        want = (pins.get("code_sha256") or {}).get(rel)
+        if want is None or _sha256(root / rel) != want:
+            errs.append(f"{rel} differs from the analysis code pinned in the plan")
+    # raw files: present, recorded checksum, and the published checksum list
+    for e in manifest.get("episodes", []):
+        r = records.get(e["episode"], {})
+        if e.get("log_sha256") != r.get("log_sha256"):
+            errs.append(f"{e['episode']}: manifest episode list and record give different log SHA-256")
+    expected: dict[str, tuple[int | None, str]] = {}
+    for ep, r in records.items():
+        for name, sha in (r.get("output_sha256") or {}).items():
+            if name.endswith(RAW_SUFFIXES):
+                expected[name] = (None, sha)
+        if r.get("log_file"):
+            expected[r["log_file"]] = (None, r.get("log_sha256"))
+        if r.get("sensor_draw_trace_file"):
+            expected[r["sensor_draw_trace_file"]] = (None, r.get("sensor_draw_trace_sha256"))
+    ck = runs / "LOG_CHECKSUMS.csv"
+    if ck.is_file():
+        with ck.open(encoding="utf-8") as fh:
+            listed = {row["file"]: (int(row["bytes"]), row["sha256"]) for row in csv.DictReader(fh)}
+        for name in sorted(set(listed) | set(expected)):
+            if name not in listed or name not in expected:
+                errs.append(f"{name}: listed in only one of LOG_CHECKSUMS.csv and the run records")
+            elif listed[name][1] != expected[name][1]:
+                errs.append(f"{name}: LOG_CHECKSUMS.csv and the run record give different SHA-256")
+            else:
+                expected[name] = listed[name]
+    for name, (size, sha) in sorted(expected.items()):
+        f = logs_dir / name
+        if not f.is_file():
+            errs.append(f"{name}: not found in {logs_dir}")
+            continue
+        if size is not None and f.stat().st_size != size:
+            errs.append(f"{name}: size {f.stat().st_size} differs from the recorded {size}")
+        elif _sha256(f) != sha:
+            errs.append(f"{name}: SHA-256 differs from the recorded value")
+    return errs
 
 
 def plan_parameters(plan: Mapping[str, Any]) -> dict[str, float]:
@@ -415,7 +544,7 @@ def summary_ko(run_id: str, manifest: Mapping[str, Any], outcomes, det, normal, 
                  f"{r['monitoring_exposure_h']} | {_fmt(r['alarms_per_24h'])} |")
     L += ["", "P2, P3는 OR 정책이라 반복 횟수가 정의되지 않아 알람 유무만 셉니다.", "",
           "## 같은 블록 비교 (C 기준, 평가 전체)", "",
-          "| 방법 | 둘 다 탐지 | C보다 이름 | 같음 | C보다 늦음 | 이 방법만 탐지 | C만 탐지 | 차이 중앙값(분) |", "|---|---|---|---|---|---|---|---|"]
+          "| 방법 | 둘 다 탐지 | C보다 빠름 | 같음 | C보다 늦음 | 이 방법만 탐지 | C만 탐지 | 차이 중앙값(분) |", "|---|---|---|---|---|---|---|---|"]
     for r in paired:
         if r["group"] != "평가 E1-E8 전체":
             continue
@@ -442,20 +571,22 @@ def summary_ko(run_id: str, manifest: Mapping[str, Any], outcomes, det, normal, 
     L += ["", "## 주요 결과", "",
           f"- 결합 점수 C와 유량 잔차 F는 평가 누설 블록 {c['n_blocks']}개를 모두 탐지했습니다. 지연 중앙값은 C "
           f"{_fmt(c['delay_median_min_detected_only'])}분, F {_fmt(f['delay_median_min_detected_only'])}분입니다. "
-          f"같은 블록 비교에서 F는 C보다 {pv('F')['n_earlier_than_C']}개 블록에서 이르고 {pv('F')['n_same_as_C']}개 블록에서 같았습니다.",
+          f"같은 블록 비교에서 F는 C보다 {pv('F')['n_earlier_than_C']}개 블록에서 이르고 {pv('F')['n_same_as_C']}개 블록에서 같았고, C가 F보다 빠른 블록은 "
+          f"{pv('F')['n_later_than_C']}개였습니다. 블록별 차이(F-C)의 중앙값은 {_fmt(pv('F')['paired_delay_diff_median_min'])}분이며, 두 지연 중앙값의 차이와는 다른 값입니다.",
           f"- 명령 잔차 D는 {d['n_blocks']}개 중 {d['n_detected']}개만 탐지했습니다. 미탐지 {d['n_not_detected']}개, "
-          f"보호 정지로 인한 중도절단 {d['n_censored_protection_trip']}개입니다. 이번 실험에서 C의 탐지는 대부분 F 성분에서 나왔습니다.",
+          f"보호 정지로 인한 중도절단 {d['n_censored_protection_trip']}개입니다. 이번 실험에서 F에 D를 더한 C는 첫 탐지를 앞당기지 못했습니다.",
           f"- 상태 편차 S는 {s_['n_detected']}개를 탐지했고 지연 중앙값은 {_fmt(s_['delay_median_min_detected_only'])}분입니다. "
           f"선행 시간이 정의된 {s_['n_lead_defined']}개 모두 음수여서, 기능 저하 구간이 시작된 뒤에 알람이 났습니다.",
           f"- 평가 정상 운전 {ev_norm['C']['n_runs']}개(감시 노출 {ev_norm['C']['monitoring_exposure_h']}시간)에서 D와 C는 각각 "
-          f"{ev_norm['D']['runs_with_alarm']}개 운전에서 알람을 냈고, S와 F는 알람이 없었습니다. 표본이 작아 오경보율로 해석하지 않습니다.",
+          f"{ev_norm['D']['runs_with_alarm']}개 운전에서 알람을 냈고(운전마다 1회), S와 F는 알람이 없었습니다. 표본이 작아 알람이 없었다는 것을 오경보율 0으로 해석하지 않습니다.",
           f"- 기준 명령 0.50 블록은 0.55 블록보다 C 지연 중앙값이 길었습니다({_fmt(g('C', '평가 기준명령 0.50')['delay_median_min_detected_only'])}분 대 "
           f"{_fmt(g('C', '평가 기준명령 0.55')['delay_median_min_detected_only'])}분). 0.50 블록은 누설 진행도 느리게 기록되어 있어 한 원인으로 나눌 수 없습니다.",
           "",
           "## 급수 명령 진단 (설명용)", "",
           f"정상 운전에서도 급수 명령이 0.95 이상인 감시 구간 비율이 개발 {dmin:.1%}-{dmax:.1%}, 평가 {nmin:.1%}-{nmax:.1%}였습니다. "
           f"평가 누설 운전의 명령 점수 최댓값({zmax('tube_leak'):.2f})은 평가 정상 운전의 최댓값({zmax('normal'):.2f})과 비슷했습니다. "
-          "급수 명령이 정상 운전에서 이미 자주 포화되어 누설로 인한 명령 증가가 점수에 잘 나타나지 않은 것으로 보입니다. "
+          "급수 명령이 정상 운전에서 이미 자주 높은 값에 머물러 누설로 인한 명령 증가가 점수에 잘 나타나지 않았을 가능성이 있습니다. "
+          "이 가능성은 따로 시험하지 않았으므로 D가 약했던 원인으로 확정하지 않습니다. "
           "이 해석은 기록을 설명할 뿐이며, 이 진단을 이유로 설정이나 규칙을 바꾸거나 다시 실행하지 않았습니다. "
           "재구성 설정(급수 계통 매개변수, 부하 테이프)이 원실험과 달라 생긴 차이일 가능성이 있어 저자 검토가 필요합니다. "
           "운전별 값은 analysis/report_command_diagnostics.csv에 있습니다.",
@@ -473,27 +604,37 @@ def summary_ko(run_id: str, manifest: Mapping[str, Any], outcomes, det, normal, 
     return "\n".join(L)
 
 
-def main() -> int:
+def main(argv: Sequence[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--run-id", required=True)
     ap.add_argument("--runs-root", type=Path, default=ROOT / "results_reconstructed")
-    ap.add_argument("--plan", type=Path, default=ROOT / "rerun" / "reconstructed" / "plan.json")
-    a = ap.parse_args()
+    ap.add_argument("--plan", type=Path, default=None, help="default: the plan file named in run_manifest.json")
+    ap.add_argument("--logs-dir", type=Path, default=None, help="directory holding the per-run logs (default: the run directory)")
+    ap.add_argument("--out", type=Path, default=None, help="output directory (default: <run>/analysis); must be new or empty")
+    a = ap.parse_args(argv)
     runs = a.runs_root / a.run_id
     manifest = json.loads((runs / "run_manifest.json").read_text(encoding="utf-8"))
-    plan = json.loads(a.plan.read_text(encoding="utf-8"))
-    if manifest.get("plan_sha256") and plan.get("pins") is None:
-        raise SystemExit("plan is not frozen; refuse to report")
+    plan_path = a.plan or ROOT / manifest["plan_file"]
+    logs_dir = a.logs_dir or runs
+    out = a.out or runs / "analysis"
+    if out.exists() and any(out.iterdir()):
+        raise SystemExit(f"refusing to write into the non-empty directory {out}; choose a new --out")
+    errs = verify_run_inputs(runs, logs_dir, plan_path)
+    if errs:
+        raise InputMismatch("analysis refused, inputs do not match the run record:\n  " + "\n  ".join(errs[:40]))
+    plan = json.loads(plan_path.read_text(encoding="utf-8"))
     base = block_base(ROOT)
-    out = runs / "analysis"
     out.mkdir(parents=True, exist_ok=True)
-    res = fa.analyse(runs, **plan_parameters(plan))
+    eps = {e["episode"]: e for e in manifest["episodes"]}
+    full_logs = {ep: fa.load_run_log(logs_dir / e["log_file"]) for ep, e in eps.items()}
+    res = fa.analyse_logs(full_logs, eps, **plan_parameters(plan))
     fa.write_csv(out / "followup_blocks.csv", fa._uniform(res["blocks"]), lineterminator="\n")
     fa.write_csv(out / "followup_summary.csv", fa._uniform(res["summary"]), lineterminator="\n")
     fa.write_csv(out / "followup_normal_alarms.csv", fa._uniform(res["normals"]), lineterminator="\n")
     fa.write_csv(out / "followup_normal_summary.csv", fa._uniform(res["normal_summary"]), lineterminator="\n")
     fa.write_json(out / "followup_definitions.json", res["definitions"])
-    write_csv(runs / "LOG_CHECKSUMS.csv", log_checksums(runs))
+    if not (runs / "LOG_CHECKSUMS.csv").is_file():  # first analysis of a new run; never rewritten afterwards
+        write_csv(runs / "LOG_CHECKSUMS.csv", log_checksums(logs_dir))
     outcomes = outcome_table(manifest["records"], base)
     det = detection_summary(res["blocks"], base)
     normal = normal_alarm_table(res["normals"])
@@ -503,7 +644,7 @@ def main() -> int:
     write_csv(out / "report_normal_alarms.csv", normal)
     write_csv(out / "report_paired_vs_C.csv", paired)
     write_csv(out / "report_per_block.csv", per_block_table(res["blocks"], base))
-    diag = command_diagnostics(runs, manifest, plan_parameters(plan), res["definitions"]["thresholds"])
+    diag = command_diagnostics(logs_dir, manifest, plan_parameters(plan), res["definitions"]["thresholds"])
     write_csv(out / "report_command_diagnostics.csv", diag)
     figure_delay_by_block(res["blocks"], base, out / "fig_delay_by_block")
     figure_paired(res["blocks"], out / "fig_paired_vs_C")
