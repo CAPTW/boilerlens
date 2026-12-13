@@ -6,8 +6,8 @@ This inventory records the paths, byte sizes, and SHA-256 hashes of the files in
 
 | Inventory | Value |
 |---|---:|
-| Indexed files | 323 |
-| Total indexed size | 5,063,681 bytes |
+| Indexed files | 419 |
+| Total indexed size | 9,306,320 bytes |
 
 Use the [JSON inventory](FILE_MANIFEST.json) for automated comparisons. A matching hash establishes file identity; it does not establish the validity of a scientific result. Regenerate with `python -B code/dev_checks/build_file_manifest.py --write` and verify a clean clone with `--check`.
 
@@ -15,17 +15,18 @@ Use the [JSON inventory](FILE_MANIFEST.json) for automated comparisons. A matchi
 
 | Directory | Files | Bytes |
 |---|---:|---:|
-| `(root)` | 10 | 23,478 |
-| `code` | 22 | 358,245 |
+| `(root)` | 10 | 25,511 |
+| `code` | 26 | 467,486 |
 | `data` | 11 | 38,584 |
-| `docs` | 23 | 253,435 |
+| `docs` | 27 | 327,645 |
 | `figures` | 16 | 2,946,696 |
-| `manuscript_verification` | 20 | 413,449 |
-| `references` | 8 | 96,026 |
-| `rerun` | 2 | 25,095 |
+| `manuscript_verification` | 20 | 413,547 |
+| `references` | 8 | 96,033 |
+| `rerun` | 21 | 3,521,806 |
 | `results` | 13 | 34,145 |
-| `results_archived` | 31 | 129,380 |
+| `results_archived` | 31 | 129,408 |
 | `results_posthoc_r2` | 6 | 11,669 |
+| `results_reconstructed` | 69 | 560,311 |
 | `simulator_source` | 161 | 733,479 |
 
 ## File identities
@@ -38,10 +39,10 @@ Expand a directory to inspect its complete inventory. Hashes describe the curren
 | Path | Bytes | SHA-256 |
 |---|---:|---|
 | `.gitattributes` | 151 | `3bce680ab62573be67ce8839b2a7f0cf43892e9fb253bb694e1562ff316781f0` |
-| `.gitignore` | 269 | `b8c3963a491a7603ff63d8a8b3525ccb1f1ad8e15b7aa76f04aa06e48f66088a` |
-| `CITATION.cff` | 1,741 | `726f3700dcb67754fa749bf5f5cbb9c43e43f387c4d1951b8cb09d61a1c5e10b` |
+| `.gitignore` | 510 | `5ae81aefe1a708438a054856ddaf37d2dd0d14e14920a90f5e4d0010b733b674` |
+| `CITATION.cff` | 1,842 | `2af1b7fc77a056247777c1f9ebb2cfaa804c98fcc54f597ab1930198435bb24f` |
 | `LICENSE` | 1,097 | `5ddb8abfab962105d25a7883a62f36d21e92d0698c97721b2d2cc90f3e332ce5` |
-| `README.md` | 9,544 | `917bc150ec60a6fc0a9e4a0034682c1940ff3918ea0724b285f25bf1e2c3304a` |
+| `README.md` | 11,235 | `c705454b7406946e551a896593a6fee5dfca49e436854164488263a1f778ad1e` |
 | `REPRODUCIBILITY.md` | 4,604 | `7f6bd0c1f6641aaa9644398e99152590c3d0cd37c89bf7eb47e5c4e2e130250a` |
 | `THIRD_PARTY_NOTICES.md` | 3,615 | `c2add69d450f51be03d2752f1d7bd9beeb76c0d72f76caf30f4917aded529791` |
 | `environment.yml` | 306 | `d1a892cb2be58918f49e9e5cc58c5d6dfb460d69e1148ba6b0713cf22e0e82b3` |
@@ -51,11 +52,11 @@ Expand a directory to inspect its complete inventory. Hashes describe the curren
 </details>
 
 <details>
-<summary>code — 22 files</summary>
+<summary>code — 26 files</summary>
 
 | Path | Bytes | SHA-256 |
 |---|---:|---|
-| `code/README.md` | 7,298 | `f9b50339ba102c814bab8156e95cc2deaefd09bf2824c45c6eced0828c37b84a` |
+| `code/README.md` | 8,206 | `31aa5b2e3f23e0b2052a1b2d41c19b211578eec1d01759eba0eba5f08bf110bf` |
 | `code/_common.py` | 43,890 | `13c2444e696d1eb5d7f3a20311c61e11792b15b6332408dacd9aa9b0764a1aa2` |
 | `code/dev_checks/build_file_manifest.py` | 5,637 | `e753ceea89f5ad5653e9218e5bf84201771281d74d0194b209214f8247d49172` |
 | `code/dev_checks/repro_defects_a_to_f.py` | 3,640 | `21dd14867daca932b0465e12d89eacc7601c184251916eb1e3e09f7b8cedeb72` |
@@ -68,12 +69,16 @@ Expand a directory to inspect its complete inventory. Hashes describe the curren
 | `code/followup_analysis.py` | 25,492 | `ac746a1c483b8bbe518fdbc4d8bbd71bdb6233d5f0a839b231f8e2292cb0f7af` |
 | `code/make_figures_r2.py` | 31,817 | `95117e576210eb7f5e28ab553f88607b7120ae108adceae88e9c91ebabb84ee0` |
 | `code/posthoc_alarm_policies.py` | 12,319 | `8d3ddb5739dd73d4ebd16899747d6e7a726cbd8ed595c250f076793f9ede4d04` |
+| `code/reconstructed_inputs.py` | 7,462 | `d3562d4e7476ab226758846831d8163ef16191cf493ed232c973d4b70bd12d27` |
+| `code/reconstructed_report.py` | 30,601 | `6eda320d982521f926ca5b87acff1226bdebe04c53f3f51564f449f8adebf65c` |
+| `code/reconstructed_study.py` | 53,162 | `13b1c00c32c795fb9d663d38f8a8330e58098cf600ddc79224b8adbdf95a7231` |
 | `code/reproduce_analysis.py` | 32,434 | `31e769dbd44282cf0dddd51d14c59299c75a0393872bb57bd2284b6ece333037` |
 | `code/rerun_runner.py` | 25,689 | `e77eb35724f9f04c9ba0100df5ae9ed853296bae36faacc8af468e0fa59f3ded` |
 | `code/rerun_study.py` | 28,305 | `782a6fefb5c11a81caa5b568d0d0d23e52dfd5f6cbfe4fb970cca5148c374c0c` |
 | `code/test_analysis.py` | 34,178 | `2c3063f12b570664e7a3b9695c5b14a520e50f4a3768bcad4b005e7b2f7ec7d0` |
 | `code/test_followup_analysis.py` | 24,733 | `e8ecb059ea6003d3b529c9996fcd9b880743bc12b4b83d896bb305f74192dbd6` |
 | `code/test_posthoc_policies.py` | 4,719 | `39684868567cce5d6973d6ab269a465d4c142fcf272263a313e9705c554eea8c` |
+| `code/test_reconstructed_study.py` | 17,108 | `a64af828d60e354aff4a293ca3c68a0764d19cec13812108c8e6bc625ff77272` |
 | `code/test_rerun_plan.py` | 14,262 | `d924e63a8ea59021079e6431909671b14bf88008e6dddf9dac8c022bb258cd9a` |
 | `code/test_rerun_runner.py` | 11,067 | `eb61a9d3bb107a3ff289c9b0335d68b5559d32c792f6d4f94d8ef22da5eefb18` |
 | `code/verify_features.py` | 25,786 | `adfe97fc1c32337b6ac752145c8700c246e551fbf1bfb1bf604d937e75c8cb74` |
@@ -100,33 +105,37 @@ Expand a directory to inspect its complete inventory. Hashes describe the curren
 </details>
 
 <details>
-<summary>docs — 23 files</summary>
+<summary>docs — 27 files</summary>
 
 | Path | Bytes | SHA-256 |
 |---|---:|---|
 | `docs/.nojekyll` | 1 | `01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b` |
-| `docs/AI_USAGE_AUDIT.md` | 5,533 | `73b86f3a85b8ff6323f1417d91e6d81de532980e846bb4e09bcda6af6ca0cf27` |
+| `docs/AI_USAGE_AUDIT.md` | 6,339 | `3371c1d44fee0d20c2511cfb0855bc56c6121380c809564567fee5d014ac6bc6` |
 | `docs/DATA_PROVENANCE.md` | 5,030 | `475bee7dfe2787f60c671b14eee06268801ed6ae4a3c5ea5586f8363fbfc9e85` |
-| `docs/KNOWN_LIMITATIONS.md` | 8,748 | `bb091229c6a6beec7134fe0f7c6b2214d628b806e81fa372c705b26b9f5635fd` |
-| `docs/README.md` | 4,639 | `7bdbd2259dc6913f48204bb2cc7b8373b60e49aa138025e51c93e18f7f80386b` |
+| `docs/KNOWN_LIMITATIONS.md` | 9,803 | `b1f0774461477c4e3edc927262026c6cfead70280c1c19ff1c644e5f1d10bb7d` |
+| `docs/README.md` | 5,180 | `03e1ab979fc3d25de1c062d617cb45f012f0847b2cb1d2fbc2171d9e8ef497ec` |
 | `docs/REPRODUCTION_GUIDE.md` | 11,148 | `6cd830fbdcd5e7beb913b6b748de77324c36191b2a93cf262de10aaa782b2486` |
-| `docs/SOURCE_PROVENANCE.md` | 5,753 | `54e17206e70a63d2005b4db421dca09fceed48da10fd10dddccc84b263bddd70` |
+| `docs/SOURCE_PROVENANCE.md` | 6,463 | `292c378a4b399edeb9c188880671a48dd8f5eb7fbcc3597d5c8514b8ece2e904` |
 | `docs/assets/boiler-system.svg` | 6,141 | `bc3a69ae884bfde6346b1a65eb40b9ed47a063307e6fe77fe2cf3239de21b815` |
 | `docs/assets/boilerlens-banner.svg` | 4,333 | `87f6d4bf1b7ba44afbca84a385dc0153dc298e3ac3ebebab581b2cca9b23dba4` |
 | `docs/assets/boilerlens-mark.svg` | 502 | `8a0047059a52973adf83e115334133605e52c0107076ee33a45c3144805a1bda` |
-| `docs/assets/site.js` | 4,347 | `b55bc69a4b07cdb1f1635945f7272d2662cdc1cf7940770dbcca2502002ce94d` |
-| `docs/assets/style.css` | 43,177 | `dafa8022b23d122eda9740f6c985bf2debc3fa1e22ba015480fef537943cff1b` |
-| `docs/execution_logs/fresh_clone_reproduction_log.json` | 41,357 | `9107a9cfe900ac6d2017e44b6105224fd0e21d162c1bc3d19733939aa0363523` |
+| `docs/assets/recon24-delay-by-block.svg` | 49,776 | `1d370a8a8c8e90a140469dc1955024872b7094f4abc3c3bcea2e8a3f317f488b` |
+| `docs/assets/site.js` | 4,560 | `474930fd5a5fb7fb62f731541e0284aea25b8cd9a0ff035c52697570afcb5c5e` |
+| `docs/assets/style.css` | 43,819 | `f3c0978abd2b08dbac84ccee9a9e29d6994c00eac88558359191590425abc9a5` |
+| `docs/execution_logs/fresh_clone_reproduction_log.json` | 41,366 | `e3f91fc78ca092eef62a41c7f1d66e3a2e32d04f9eb5b112e33c31809eb1c109` |
 | `docs/execution_logs/pytest_ab4_core_log.txt` | 7,903 | `d3fe3044b6992a24139749a9e95b1394c39a95ed341e3f16db03d5b19330d940` |
 | `docs/execution_logs/pytest_ab4_integration_log.txt` | 19,492 | `405dbe089fe67fff0bee041ccd11745c6bbaa291db114eccd10a2f5bfa0bc788` |
 | `docs/execution_logs/verify_citations_and_manuscript_log.json` | 980 | `028c089ba9dd233e871a4be628758ce0b4419f4cb6e9f5b51b6e0b2deced3f71` |
-| `docs/execution_logs/verify_tables_from_archived_results_log.json` | 2,363 | `d5c8e43566fb037995d6c26d1825ec21518f398747841be2a5fd144ef63a0f52` |
-| `docs/fix_candidate/CHANGE_IMPACT_REPORT_KO.md` | 46,780 | `4a73394816386b9c7da821c7dfd629942863972020c24e5edda7f6dbd1df3e65` |
+| `docs/execution_logs/verify_tables_from_archived_results_log.json` | 2,364 | `16ef6eb7f6acec7ae0028e6c50a40d3ac5acb7dd1158d418d1a9febdbc6c9a1e` |
+| `docs/fix_candidate/CHANGE_IMPACT_REPORT_KO.md` | 47,178 | `3eec871bf9c0ef2307bc51ffb15d0f19078143a4673abcee999c87f339ea6916` |
 | `docs/fix_candidate/repro_baseline_dfa7332.json` | 471 | `16079ee78a61a1f6e9c44102954bfdb13ca708d8f2ea6b9f5a2a9d9d114fd60b` |
 | `docs/fix_candidate/repro_fix_candidate.json` | 493 | `da2e2f18514e8c79fa9a98ad298e16d06b6b92b33dce938911303a6b34d2ad4a` |
 | `docs/fix_candidate/repro_review_60c7b15.json` | 3,253 | `79da70094a145092362f2ba27094eb4af90b8f9b057aab0cadb9b7d075c7cec4` |
 | `docs/fix_candidate/repro_review_head.json` | 3,462 | `e67d19e27ec6739bce283482d8b122fd607652480cb2b9894df5afc8815a48f1` |
-| `docs/index.html` | 27,529 | `a960030f3985f0a0ba4937e981f1653bba6cc05c1fd3c204dcea6fd625d2e623` |
+| `docs/index.html` | 31,749 | `3e3cf17685b768aa4658d1ef17e7d1882b45e291cea37516e717b46cf8ee165a` |
+| `docs/privacy/HISTORY_REWRITE_PLAN_KO.md` | 5,858 | `5c957812593cd32b3d1174afa7b3921c0d61a386ec7304d7fcb95c16b89f0a6c` |
+| `docs/privacy/PRIVACY_AUDIT_KO.md` | 5,485 | `90b524a2984529f15e7bba5d2dcb57c1cd3173f56682afe5bbaae5a46dd43199` |
+| `docs/privacy/redaction_record_2026-12-13.json` | 4,496 | `368e70e4b6bb5c22eedd1b7867a2b43a3939ea6ea765580a0f548b868a7b20ea` |
 
 </details>
 
@@ -160,23 +169,23 @@ Expand a directory to inspect its complete inventory. Hashes describe the curren
 | Path | Bytes | SHA-256 |
 |---|---:|---|
 | `manuscript_verification/CITATION_EDITING_TEST_REPORT.md` | 3,691 | `080eb5206704a17d0dba1ac00d17f0ef2df81b5c2297e18501ff423f873866c7` |
-| `manuscript_verification/LATEST_MANUSCRIPT_VERIFICATION_REPORT.md` | 3,884 | `323e53ee1b2ebe5e25d25a96b4ec6756852ef7b4f8243cce23affb426ab99fea` |
+| `manuscript_verification/LATEST_MANUSCRIPT_VERIFICATION_REPORT.md` | 3,891 | `49e72aa8b14a5f727689d46df565f221552267272e39946f2f8c2bf8da836cd3` |
 | `manuscript_verification/MANUSCRIPT_ARTIFACT_MAP.md` | 5,793 | `c9771bd88e8b719d3150e90270972c6d1403850aa0851309cde899c318712677` |
-| `manuscript_verification/build_bibliography_and_mapping.py` | 36,496 | `89b6f9452b9120de1f38cc1b305afec2b35a8e4ab13d1b8965cdf5131a809939` |
+| `manuscript_verification/build_bibliography_and_mapping.py` | 36,510 | `c1374517703fe629761e9b1ab8c29ea02e7d3e30d25fafbe6601fd062f2c779b` |
 | `manuscript_verification/build_full_paper.py` | 123,682 | `2785ee5dcd323aef187a557be8a3a116740c9642bfdbe62bcbdbb346fe9d9b13` |
 | `manuscript_verification/check_cutoff_leads.py` | 3,026 | `6b07d53ec3e1a050b1edd2ef56c2d73c45f74af515e46356719ed840e9e328cc` |
 | `manuscript_verification/check_delay_window.py` | 1,492 | `09d75de38c12f7c5ce636e9aea964c7bc4821cd057bbc50eb7597c5b5a9876b4` |
 | `manuscript_verification/check_tables_and_scope.py` | 4,786 | `8d32f989583b0b3981b0b24b2e8b276696e446d630816829e68fd8724dd639de` |
-| `manuscript_verification/citation_dynamic_update_test_log.json` | 28,029 | `5b6fa446777210ab81b0abe468a633e616a1538d8d3eb2afa98c412fb79ee0b3` |
-| `manuscript_verification/citation_editing_and_reordering_test_log.json` | 28,029 | `5b6fa446777210ab81b0abe468a633e616a1538d8d3eb2afa98c412fb79ee0b3` |
+| `manuscript_verification/citation_dynamic_update_test_log.json` | 28,043 | `8d7fd87d239ccd3c1f7c1301decd8baeb867c92582cb76cf8ae70f8b02a98f19` |
+| `manuscript_verification/citation_editing_and_reordering_test_log.json` | 28,043 | `8d7fd87d239ccd3c1f7c1301decd8baeb867c92582cb76cf8ae70f8b02a98f19` |
 | `manuscript_verification/combine_normal_figs.py` | 475 | `d13a495d7a449e54f84c22b8c3f812c87f9e77100a07e6537091500f0449e9f1` |
-| `manuscript_verification/create_automated_citation_docx.py` | 27,099 | `14c8a15b137d5cba857ae5f47f936ad8832a7e3f8e3ffd0a5c094beb322ae159` |
+| `manuscript_verification/create_automated_citation_docx.py` | 27,113 | `40a66a0daca28b05464cd203e24573d86119b340c65e3f0a7c77c582f89cf79d` |
 | `manuscript_verification/independent_numeric_review.py` | 6,993 | `649e40f8e4e51604737a13c0bcea302d21de8bddfe1fd3b3e61f5db7b72836e3` |
 | `manuscript_verification/r2_text_archive/PUB053_Manuscript_R2.txt` | 23,908 | `2dff531921560c615bc37be6b7ee3914727452434238778d00b60f6c4a12c60a` |
 | `manuscript_verification/r2_text_archive/PUB053_Supplement_R2.txt` | 32,998 | `53dddac42a2cc268e670f7d5e67b8039851a34c50e37708a1cc185354d260532` |
 | `manuscript_verification/sync_citations_and_references.py` | 14,892 | `f85e3c949d7fad8ffb006bb24db32c4f26294e460bacde8664b895abdab8a111` |
-| `manuscript_verification/verify_citations_and_manuscript.py` | 11,231 | `57e3a1fb55badb1da95b5e423728b4f0f4d46c421adcc1e5b5a136379462cd14` |
-| `manuscript_verification/verify_revised_manuscript.py` | 15,264 | `0b6d3f1a72377d6fe9d667a2103aab377c5ec3d5cf67cbd6aba0f2b358292710` |
+| `manuscript_verification/verify_citations_and_manuscript.py` | 11,252 | `0e4fc2f07ddbb6e1b865cd334de43b2c6bc45fe3270d775ce19489a1bd49cdc4` |
+| `manuscript_verification/verify_revised_manuscript.py` | 15,278 | `ce075a521a04e13d219b3e60f8e55a637092389311d50ba7295ad3a57fc80910` |
 | `manuscript_verification/verify_tables_from_archived_results.py` | 12,054 | `6015b94d637207217aee6da3ec40cac628593596562b5149fb8fa932404cacc4` |
 | `manuscript_verification/word_update_export_and_test.py` | 29,627 | `9adc834cf4bcb8adf0bcb9adf45dba6246bd525d20f60521b35011e82db9cb6f` |
 
@@ -187,7 +196,7 @@ Expand a directory to inspect its complete inventory. Hashes describe the curren
 
 | Path | Bytes | SHA-256 |
 |---|---:|---|
-| `references/CITATION_MAPPING_TABLE.md` | 15,009 | `4d8433cc799e4cd2fbb9c851ca162a8a2c69f30e43efa0d22d7f3524353f7926` |
+| `references/CITATION_MAPPING_TABLE.md` | 15,016 | `d9ce9c23be72d570e0925af6bdf70c1becf021ad7b5f44d7b9455084dc017a3e` |
 | `references/KO_MANUSCRIPT_LITERATURE_TABLE.md` | 11,114 | `e7a25d49e4b5336e5fb4320cadc5d868f76da45321bb9a0cd119032acf7dfacf` |
 | `references/citation_mapping_table.csv` | 3,624 | `3c6dbacefa25eb1784335c9baf8679d1ff22d581f95d989a15b9504057a907e6` |
 | `references/ko_manuscript_candidates.bib` | 1,901 | `116c86e088aa02e07f9c6a7da27cf9135596207a0886e5695dd17e6d8c89df76` |
@@ -199,11 +208,30 @@ Expand a directory to inspect its complete inventory. Hashes describe the curren
 </details>
 
 <details>
-<summary>rerun — 2 files</summary>
+<summary>rerun — 21 files</summary>
 
 | Path | Bytes | SHA-256 |
 |---|---:|---|
-| `rerun/RERUN_GUIDE_KO.md` | 15,943 | `0afe3961a64fbc990c53ee9fc48e8a2c4e3fed14319ea89c77af68a18d85976b` |
+| `rerun/RERUN_GUIDE_KO.md` | 16,392 | `3a44b4d8ba55cb6175a714f104a5a907e1a72e2755c81431de5dead471cdc7f1` |
+| `rerun/reconstructed/SETTINGS_PROVENANCE.csv` | 8,132 | `7cf1aba00687f2179bbe6748f5de4e6a89793319f96f3f43f8428ea662308473` |
+| `rerun/reconstructed/SETTINGS_PROVENANCE.md` | 8,938 | `6139952067d3882503ef4c145759621e7c5eb7a0c709df7937fd028951d2ddb1` |
+| `rerun/reconstructed/feasibility/feasibility_report.json` | 5,732 | `e2fdde2a145bef15afcd3ddd04ddfb75355a78eeec3b6d3c71c9af257e692935` |
+| `rerun/reconstructed/feasibility/run_manifest.json` | 19,032 | `84862c9b4681ac48f2c97147a99fb0b520fd8e2a54154d0ceeb1891cfa3d192f` |
+| `rerun/reconstructed/feasibility/run_records.csv` | 2,313 | `2898b3f1b16b31e1155133585e8110e1d80caccee7186703331191b433682c80` |
+| `rerun/reconstructed/inputs/load_tape_D1.csv` | 284,432 | `1f25f1b16ad892de4e5344b50d63fee3a61735b05e9863f5e10e120831c6acb5` |
+| `rerun/reconstructed/inputs/load_tape_D2.csv` | 285,991 | `42474cf3b69d3848fa5ad456f0a92fcfe57db8b3ac531848f946e716b76f5a79` |
+| `rerun/reconstructed/inputs/load_tape_D3.csv` | 289,462 | `90868b4d2d2b03214205b84091ee4a30345779e465cadeed77b06009013f9777` |
+| `rerun/reconstructed/inputs/load_tape_D4.csv` | 284,580 | `250e0ebdeb56a13de8a0e29425863590492c76af34a319b4d2cb78e2dbe72c3d` |
+| `rerun/reconstructed/inputs/load_tape_E1.csv` | 285,822 | `5fda73468a32376f467fcdfeea9078bd9f70b3e5f92eb43d143abbdafe44c56c` |
+| `rerun/reconstructed/inputs/load_tape_E2.csv` | 284,181 | `1b85e37d8e260d4abf6ce1663e0deafbed8725779b166802621d4079631a4975` |
+| `rerun/reconstructed/inputs/load_tape_E3.csv` | 284,641 | `8016f7bc20229fe3267d5478e0745883c7f5d73ed7edd7b7715d6efd7f8c50c7` |
+| `rerun/reconstructed/inputs/load_tape_E4.csv` | 284,671 | `e58fc3f2c26a2804606a8078c92fb40f0becb8246b6172f33b8602b0f93babe9` |
+| `rerun/reconstructed/inputs/load_tape_E5.csv` | 286,227 | `c04a2ef7f975990dabcfebc66d5af15110fe29e102968c20a14a9fcd3ed1c061` |
+| `rerun/reconstructed/inputs/load_tape_E6.csv` | 288,731 | `6258d372316b49f4bd1e73974a6364c4980495c8dd8e81589019d6a3da59bdc3` |
+| `rerun/reconstructed/inputs/load_tape_E7.csv` | 285,100 | `b0bf49bdc53c14706c5780687d05868fbfa9f7f5b2502009505b5bc87c6301c4` |
+| `rerun/reconstructed/inputs/load_tape_E8.csv` | 284,838 | `03685c20792d9ef0222e9c793349f2cae387d3a14e193b45af9a406422752078` |
+| `rerun/reconstructed/inputs/seeds_and_tapes.csv` | 2,215 | `ed900180c361d1b9987fbb082203bd98399da4a56fab8691cbb86465ee875682` |
+| `rerun/reconstructed/plan.json` | 21,224 | `0837294b86ff6b11c3796e7713c771329644cfdf78bd1d6b120f8c9c4b5d4efd` |
 | `rerun/rerun_plan.json` | 9,152 | `86e71d69cc681a3b29d6b4ddd2af526b53e19d1bfdfd7b68e9fcd3750fc57c7d` |
 
 </details>
@@ -237,9 +265,9 @@ Expand a directory to inspect its complete inventory. Hashes describe the curren
 | `results_archived/README.md` | 1,755 | `7ff793d972e778e832dd0cfa5a3c907ddec54af973bb3d0102bf3a7e6f1b3c78` |
 | `results_archived/component_crossing_timing.csv` | 790 | `61782d6a368964b695c230f78911f00578de3d4151f2ad76b0ef8a99a506f384` |
 | `results_archived/current_manuscript_verification/README.md` | 1,848 | `c8a0ef0e997d893f0464ec9abc238f4107d463aa1251dc45a8e544b8ffa56c2d` |
-| `results_archived/current_manuscript_verification/citation_editing_and_reordering_test_log.json` | 28,029 | `5b6fa446777210ab81b0abe468a633e616a1538d8d3eb2afa98c412fb79ee0b3` |
+| `results_archived/current_manuscript_verification/citation_editing_and_reordering_test_log.json` | 28,043 | `8d7fd87d239ccd3c1f7c1301decd8baeb867c92582cb76cf8ae70f8b02a98f19` |
 | `results_archived/current_manuscript_verification/current_citations_and_manuscript_report.json` | 980 | `028c089ba9dd233e871a4be628758ce0b4419f4cb6e9f5b51b6e0b2deced3f71` |
-| `results_archived/current_manuscript_verification/current_docx_verification_report.json` | 1,683 | `2ef7c4a6a4fac5875344f26861484953a3cbc9769a919c63c152e6a1c3ed1c1b` |
+| `results_archived/current_manuscript_verification/current_docx_verification_report.json` | 1,697 | `2ae0ed92b91a9dc58d4d9202b5cee28d4a52b461b284ebd65c94b494221b45a9` |
 | `results_archived/current_manuscript_verification/current_manuscript_table_checks.csv` | 5,209 | `4f66a973501c5287f2d2a50cca87a0691a5bd22f1e6d30320b220058d74a0844` |
 | `results_archived/cutoff_leads_by_block.csv` | 4,192 | `6a172523e8ab49e8e1eaa0f2f7dbefb850439f87f41205bde523f8f34aa461d0` |
 | `results_archived/cutoff_leads_summary.csv` | 513 | `e50bd5299dc6030af66196c366d73297661741640917f9318cceac7839561561` |
@@ -279,6 +307,83 @@ Expand a directory to inspect its complete inventory. Hashes describe the curren
 | `results_posthoc_r2/normal_alarm_counts_by_split.csv` | 1,590 | `d5c4d6c571ef1853f0f78a97e8e3d1254170b382ee88fb7edc56dc9f0e139101` |
 | `results_posthoc_r2/policy_first_alarms_by_block.csv` | 3,690 | `a73692c58f45b5a4e39e781e6782d8c6b0ff9603c5a209dc43f0bbacea472023` |
 | `results_posthoc_r2/policy_summary.csv` | 655 | `4a93fd2215ac08ccc6342697f4ce5b7e29a1991eed9c9c47d933868d3a8a287b` |
+
+</details>
+
+<details>
+<summary>results_reconstructed — 69 files</summary>
+
+| Path | Bytes | SHA-256 |
+|---|---:|---|
+| `results_reconstructed/README.md` | 3,008 | `67f8425c1b7740411747d0d6d3f64d1c47655c4f7a1cad54c17f9d33f12543d3` |
+| `results_reconstructed/recon24_20261213/D1_normal.engine_config.json` | 5,773 | `7e1f8e9c562014e35a7869387b7247221e540a3adbaa0591c72b3443643ce768` |
+| `results_reconstructed/recon24_20261213/D1_normal.record.json` | 1,064 | `75c798b6ccfb2f3bb8664e20a3261ef66a5837d5c58b3def1792242a355f418d` |
+| `results_reconstructed/recon24_20261213/D1_tube_leak.engine_config.json` | 6,029 | `5d58250f21d0112145fe442a40441a77ec211254589086dc34b99840675d3bb2` |
+| `results_reconstructed/recon24_20261213/D1_tube_leak.record.json` | 1,123 | `70599bef639c1fefe7775e5af3536cf5ce718319d544be6689c4f2622dc400b1` |
+| `results_reconstructed/recon24_20261213/D2_normal.engine_config.json` | 5,772 | `b763696d017609f26bd744efe1b346087c26f3b04c3aef6d9247f00184ec6332` |
+| `results_reconstructed/recon24_20261213/D2_normal.record.json` | 1,064 | `ccac36c1113231eb5135250c8adadb455d08420a20dc14762013ddbd3b65738c` |
+| `results_reconstructed/recon24_20261213/D2_tube_leak.engine_config.json` | 6,029 | `2d2c7fce2c467554c8b0b0cea54e9bb3825395216d3f0aaa5a68114ebaed38cb` |
+| `results_reconstructed/recon24_20261213/D2_tube_leak.record.json` | 1,073 | `da750f726fce0cb20e3a5f690d4c659c7890b81e788c2b524080fa72c5a47ec3` |
+| `results_reconstructed/recon24_20261213/D3_normal.engine_config.json` | 5,769 | `62c43caf2c83e6b39d9f6445db77a0d8b2ca95f0d9cc2a89b99c48001e914840` |
+| `results_reconstructed/recon24_20261213/D3_normal.record.json` | 1,064 | `133993732fa972d7df8b92a611b5176e3ceb116b1f0ed63bda1942544b408406` |
+| `results_reconstructed/recon24_20261213/D3_tube_leak.engine_config.json` | 6,024 | `ec6c93dd9d4910abe0decc12e348a212604e6649f8effe867caabdc8dc6940c9` |
+| `results_reconstructed/recon24_20261213/D3_tube_leak.record.json` | 1,073 | `d8bc2b065859ca7bce3741f4500afdfdf261ce3b0730e2df1aa66a725f5853eb` |
+| `results_reconstructed/recon24_20261213/D4_normal.engine_config.json` | 5,771 | `4b6b62975a9648cc793cd8f67af75e9b23ae6e4108596a923010a2ab79bdb662` |
+| `results_reconstructed/recon24_20261213/D4_normal.record.json` | 1,064 | `c418e477d0f0ad28c54103834f3cacaffaf1ab81128501d5c30e6d2d4e09bac0` |
+| `results_reconstructed/recon24_20261213/D4_tube_leak.engine_config.json` | 6,026 | `f11176d5203fcce83a81e934363787048da30245a3182bcd5bf67cb281db46f1` |
+| `results_reconstructed/recon24_20261213/D4_tube_leak.record.json` | 1,124 | `250b8724c9dcf6425afad7a8b81c20abee90f7eaca3a16ff696bdec956bdc819` |
+| `results_reconstructed/recon24_20261213/E1_normal.engine_config.json` | 5,773 | `4551fced2346962e095bd5b80d9101a570e5606a37b75948a41749d74068ca7e` |
+| `results_reconstructed/recon24_20261213/E1_normal.record.json` | 1,064 | `d97b48091f938dce5631a5eb56d197d76b502992bfba2b6fddbba26ac6fe8dde` |
+| `results_reconstructed/recon24_20261213/E1_tube_leak.engine_config.json` | 6,029 | `944c64f9437d6e02be072e544e3967b33f4d63eb43be6761cdfe3982c0efcb95` |
+| `results_reconstructed/recon24_20261213/E1_tube_leak.record.json` | 1,073 | `9d3393b35641fc0385615119b30356bfe48542ceb2bb7bd744efbcdb588a68d9` |
+| `results_reconstructed/recon24_20261213/E2_normal.engine_config.json` | 5,773 | `21c2110ca5575b34e580da1c8ae729191085c75cee9fc151f3eaf605f7b165f8` |
+| `results_reconstructed/recon24_20261213/E2_normal.record.json` | 1,064 | `2f431352250ab0dfe7bc64c9628997fb0fda0d61ee1c00ecb6a5b1d7512a06ee` |
+| `results_reconstructed/recon24_20261213/E2_tube_leak.engine_config.json` | 6,029 | `b5f637a548848057b7e7989806470f5efc38a029d96612d21844bb0e819c55ed` |
+| `results_reconstructed/recon24_20261213/E2_tube_leak.record.json` | 1,124 | `4e24530171cb8f849d6c11db80000f5b72194b8b2402e861dac07572c071a15a` |
+| `results_reconstructed/recon24_20261213/E3_normal.engine_config.json` | 5,773 | `114031a93df62bb6be0ce37ef99b8576b4702906a1f4ca173b2eacd9a3dbb2ff` |
+| `results_reconstructed/recon24_20261213/E3_normal.record.json` | 1,064 | `2e0d43067bc7292b0e6e1ee8949faf392537d53046e16188c1f7732af2661462` |
+| `results_reconstructed/recon24_20261213/E3_tube_leak.engine_config.json` | 6,029 | `41c848a2c19f2928568e31854f205bf6104859e2d431c58d4388f139ace9cc42` |
+| `results_reconstructed/recon24_20261213/E3_tube_leak.record.json` | 1,073 | `102d538d1084bf26791792aa3d9653d5d0154b6ff18984dc318ec4a50f1cb9e8` |
+| `results_reconstructed/recon24_20261213/E4_normal.engine_config.json` | 5,773 | `342d6de4a2584838d6bb0ab265d17969117df57d6e6ce452309a969c53a5ead5` |
+| `results_reconstructed/recon24_20261213/E4_normal.record.json` | 1,064 | `216e1d7c0bb7f40727386d67218c41ae60f736491b3cf40481af741bdd41d865` |
+| `results_reconstructed/recon24_20261213/E4_tube_leak.engine_config.json` | 6,029 | `f8bdba9c9f17597407417dd8052ab8512604f59bd63712ef79f68bf7a8ec2dee` |
+| `results_reconstructed/recon24_20261213/E4_tube_leak.record.json` | 1,123 | `938b6e65e99d4f4d9aa8fda3f35d23ae304ac6397d846ca030717043af78e286` |
+| `results_reconstructed/recon24_20261213/E5_normal.engine_config.json` | 5,771 | `4715dd3fdfa86f06cbdd99264ef414d439a50a408ea1a5bbb156ed050a6391f4` |
+| `results_reconstructed/recon24_20261213/E5_normal.record.json` | 1,064 | `88ad955f76c1b3bd4ba8371e59b799752ec87805ba8be11d694a7ff1b6a204cf` |
+| `results_reconstructed/recon24_20261213/E5_tube_leak.engine_config.json` | 6,027 | `b875c96fa949a4f07aeca6d7c8bf444ec9955bde37ca00ca4d3aa8c9a7b4ce33` |
+| `results_reconstructed/recon24_20261213/E5_tube_leak.record.json` | 1,073 | `74738894b11c1e8602c8f855a127080d7e1768b4f7dd0ae0ffeeeb5f607ac7cf` |
+| `results_reconstructed/recon24_20261213/E6_normal.engine_config.json` | 5,772 | `f513b9e5831493a6f6413af7e1ce48e48ebb049cfe3efe29c77b417403f494a2` |
+| `results_reconstructed/recon24_20261213/E6_normal.record.json` | 1,064 | `b5c05a717efaafada69692abf97e5b51c225f38e9351c620d5e68fda3611c4cd` |
+| `results_reconstructed/recon24_20261213/E6_tube_leak.engine_config.json` | 6,028 | `657762ee78eb0ecb9610433f1e790cde0e073206344d8b50ad89f55deb4db213` |
+| `results_reconstructed/recon24_20261213/E6_tube_leak.record.json` | 1,073 | `749025bb7eedf6e02063d2782c478ca459d3bef666258018c44472629fbc248f` |
+| `results_reconstructed/recon24_20261213/E7_normal.engine_config.json` | 5,772 | `b9614314f4f693b5c5c41bbc290028c43608f20cadb7e9fb331583a8bf758033` |
+| `results_reconstructed/recon24_20261213/E7_normal.record.json` | 1,064 | `7cbbf6ac3de45709112f7163ffc038fe7c7db839fbf0f128e89a898d2cff0346` |
+| `results_reconstructed/recon24_20261213/E7_tube_leak.engine_config.json` | 6,028 | `5560d659e6eb5629dc3834b0ca542b33ee0265f8b65e96d333e7bd57f59ad8b5` |
+| `results_reconstructed/recon24_20261213/E7_tube_leak.record.json` | 1,124 | `1dfbd4b22a19c02345fea909a759c5a1d3c2b5f380a843b7a8ad48ea58432213` |
+| `results_reconstructed/recon24_20261213/E8_normal.engine_config.json` | 5,772 | `5004530e8a1cb854c42fda86bd44f86dd9975a8af3b698ab91af474476354c4c` |
+| `results_reconstructed/recon24_20261213/E8_normal.record.json` | 1,064 | `61937d5e5c98ad8864f86be497e814841f712a28706e1fed76356fad8f4c3499` |
+| `results_reconstructed/recon24_20261213/E8_tube_leak.engine_config.json` | 6,029 | `5108a0de4082b7724375db5188cd0bfeae0b4074c7c7a77c1b6cff5687382b0c` |
+| `results_reconstructed/recon24_20261213/E8_tube_leak.record.json` | 1,123 | `566d42bae25458b317d4da18f8283073d2464d4c3ae22bc2eff40d23c8a4b59e` |
+| `results_reconstructed/recon24_20261213/LOG_CHECKSUMS.csv` | 7,038 | `9c59c0cf3ecaaafa0ac25ccc07153e2bc4f19c71fa46a8aab82d84b7c408c392` |
+| `results_reconstructed/recon24_20261213/analysis/SUMMARY_KO.md` | 9,090 | `63b72b93fe2802c22943b3b4b8d7b070c910e28bc14e0f7a05602d5ef6c64936` |
+| `results_reconstructed/recon24_20261213/analysis/fig_delay_by_block.png` | 75,863 | `71aaaf1cbe9631f80f21b478f6338d6ab1ecb2bbc95f9eb266d7cb1b71ce8d9a` |
+| `results_reconstructed/recon24_20261213/analysis/fig_delay_by_block.svg` | 49,776 | `1d370a8a8c8e90a140469dc1955024872b7094f4abc3c3bcea2e8a3f317f488b` |
+| `results_reconstructed/recon24_20261213/analysis/fig_paired_vs_C.png` | 60,754 | `72121848220f92a7d9716b0d9822b634cd3438766a28cf334e5018f72e758260` |
+| `results_reconstructed/recon24_20261213/analysis/fig_paired_vs_C.svg` | 48,432 | `ebc70a00f25b7df142a4d5dd29b8b8cb93b5e121f92c6316df53ffcfdcc7d13f` |
+| `results_reconstructed/recon24_20261213/analysis/followup_blocks.csv` | 27,649 | `43f46f510b0d32c3a882aca98f37ba9a5c78565e1008153751f886237196c0ad` |
+| `results_reconstructed/recon24_20261213/analysis/followup_definitions.json` | 6,753 | `6fefcb6fec7b5a039ef99609e4bd89bf6cd362f0eb18768cb9914c521a061142` |
+| `results_reconstructed/recon24_20261213/analysis/followup_normal_alarms.csv` | 6,585 | `c893b083ce9415b3e79007b49552ae8521180c20f7aa109cdb6bfbc6d71fba86` |
+| `results_reconstructed/recon24_20261213/analysis/followup_normal_summary.csv` | 487 | `ce37918df40029ce629a54279890cb9c466355ded245c2afb1c62bda6b76e275` |
+| `results_reconstructed/recon24_20261213/analysis/followup_summary.csv` | 1,800 | `f11baa708e866405768e2d16c336a76f554769519223bda13cb66b747ded5c5c` |
+| `results_reconstructed/recon24_20261213/analysis/report_command_diagnostics.csv` | 3,845 | `3392302d2f35aa4755adaa4c335390a1c92f18118df72219bc29eb58b603d9cc` |
+| `results_reconstructed/recon24_20261213/analysis/report_detection_summary.csv` | 3,143 | `3f7a1c9a555535553d329a89510ce1a1266719c56cf9dc706d2888900f62850f` |
+| `results_reconstructed/recon24_20261213/analysis/report_normal_alarms.csv` | 689 | `9c6e6474ac6b3763762ec4b4168c04029138d34c3def2f0db8ff40e5d827a843` |
+| `results_reconstructed/recon24_20261213/analysis/report_paired_vs_C.csv` | 2,615 | `0ce972c1b18956d29cf07dc1b0e8989d0ff8d4cfe5ca312230b93a5672852f3b` |
+| `results_reconstructed/recon24_20261213/analysis/report_per_block.csv` | 11,010 | `1122d8fc5679e3210c3a1d3d29459131bcbdb0c8f4f5f65e18fbf76524a9012d` |
+| `results_reconstructed/recon24_20261213/analysis/report_run_outcomes.csv` | 6,699 | `33890000ba40161009dc679a10ad67f4fb6e09900460732715255b6e07817284` |
+| `results_reconstructed/recon24_20261213/registry.json` | 6,326 | `245153cb0a1d83f5474df1928d647a3f4922b62c944a71ee94599699b915ea65` |
+| `results_reconstructed/recon24_20261213/run_manifest.json` | 54,631 | `cbeb448bc125e2805a01491e6759a228a2064a32d8232f48e4ef3e52600f11d6` |
+| `results_reconstructed/recon24_20261213/run_records.csv` | 6,571 | `09e6710b166f45549769a145d67f759bdeae386dd6ddd01f177d8239ceed1919` |
 
 </details>
 
