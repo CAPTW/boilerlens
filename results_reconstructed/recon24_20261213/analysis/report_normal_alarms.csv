@@ -1,0 +1,15 @@
+split,detector_or_policy,n_runs,runs_with_alarm,alarm_count,monitoring_exposure_h,alarms_per_24h,note
+development,S,4,0,0,22.67,0.0,
+development,F,4,0,0,22.67,0.0,
+development,D,4,0,0,22.67,0.0,
+development,C,4,0,0,22.67,0.0,
+development,P1,4,0,0,22.67,0.0,
+development,P2,4,0,NA,22.67,NA,OR policy: existence of an alarm only
+development,P3,4,0,NA,22.67,NA,OR policy: existence of an alarm only
+evaluation,S,8,0,0,45.33,0.0,
+evaluation,F,8,0,0,45.33,0.0,
+evaluation,D,8,2,2,45.33,1.059,
+evaluation,C,8,2,2,45.33,1.059,
+evaluation,P1,8,2,2,45.33,1.059,
+evaluation,P2,8,2,NA,45.33,NA,OR policy: existence of an alarm only
+evaluation,P3,8,2,NA,45.33,NA,OR policy: existence of an alarm only

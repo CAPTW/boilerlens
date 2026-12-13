@@ -1,0 +1,15 @@
+﻿split,detector_or_policy,n_runs,alarm_count,runs_with_alarm,monitoring_exposure_s
+development,S,4,0,0,81600.0
+development,F,4,0,0,81600.0
+development,D,4,0,0,81600.0
+development,C,4,0,0,81600.0
+development,P1,4,0,0,81600.0
+development,P2,4,NA,0,81600.0
+development,P3,4,NA,0,81600.0
+evaluation,S,8,0,0,163200.0
+evaluation,F,8,0,0,163200.0
+evaluation,D,8,2,2,163200.0
+evaluation,C,8,2,2,163200.0
+evaluation,P1,8,2,2,163200.0
+evaluation,P2,8,NA,2,163200.0
+evaluation,P3,8,NA,2,163200.0

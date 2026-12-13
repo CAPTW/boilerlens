@@ -213,6 +213,53 @@ def per_block_table(blocks: Sequence[Mapping[str, Any]], base: Mapping[str, floa
     return out
 
 
+def log_checksums(runs: Path) -> list[dict[str, Any]]:
+    """SHA-256 and size of the large per-run files that are not committed (logs, provenance, draw traces)."""
+    import hashlib
+
+    rows = []
+    for f in sorted(runs.iterdir()):
+        if f.suffix == ".parquet" or f.name.endswith(".provenance.json") or f.name.endswith(".sensor_draws.npz"):
+            h = hashlib.sha256(f.read_bytes()).hexdigest()
+            rows.append({"file": f.name, "bytes": f.stat().st_size, "sha256": h})
+    return rows
+
+
+def command_diagnostics(runs: Path, manifest: Mapping[str, Any], params: Mapping[str, float],
+                        thresholds: Mapping[str, float]) -> list[dict[str, Any]]:
+    """Descriptive check of the feedwater command per run (no setting or rule is changed by it).
+
+    Fraction of monitored rows (inside the effective interval) with meta/fw_cmd >= 0.95, and the largest
+    flow and command scores there, next to the development-normal thresholds.
+    """
+    import numpy as np
+    from _common import reconstruct_features_from_observations
+
+    eps = {e["episode"]: e for e in manifest["episodes"]}
+    start = params["start_s"]
+    full = {ep: fa.load_run_log(runs / e["log_file"]) for ep, e in eps.items()}
+    bounds = {ep: fa.exposure_bounds(full[ep], start) for ep in eps}
+    logs = {ep: fa.truncate_log(full[ep], bounds[ep]["n_rows_kept"]) for ep in eps}
+    dev_blocks = sorted({e["block"] for e in eps.values() if e["split"] == "development"})
+    rec = reconstruct_features_from_observations(logs, list(eps), dev_blocks=dev_blocks, window_s=params["window_s"],
+                                                 start_s=start, require_conditioned=True)
+    rows = []
+    for ep in sorted(eps):
+        tr, log = rec["traces"][ep], logs[ep]
+        t = np.asarray(tr["time"], dtype=float)
+        mon = t >= start
+        fw = np.asarray(log["meta/fw_cmd"], dtype=float)[mon]
+        rows.append({"episode": ep, "split": eps[ep]["split"], "condition": eps[ep]["condition"],
+                     "monitored_rows": int(mon.sum()),
+                     "fw_cmd_ge_0p95_fraction": round(float(np.mean(fw >= 0.95)), 4) if fw.size else None,
+                     "fw_cmd_max": round(float(np.max(fw)), 4) if fw.size else None,
+                     "flow_z_max": round(float(np.nanmax(tr["flow_z"][mon])), 3),
+                     "command_z_max": round(float(np.nanmax(tr["command_z"][mon])), 3),
+                     "theta_F": round(float(thresholds["F"]), 3), "theta_D": round(float(thresholds["D"]), 3),
+                     "note": "descriptive; scores are compared with thresholds without the 600 s persistence rule"})
+    return rows
+
+
 # ---------------------------------------------------------------- figures
 
 def _style(ax) -> None:
@@ -235,8 +282,13 @@ def figure_delay_by_block(blocks: Sequence[Mapping[str, Any]], base: Mapping[str
     fig, ax = plt.subplots(figsize=(8.0, 4.6), dpi=150)
     _style(ax)
     offs = {n: (i - 1.5) * 0.17 for i, n in enumerate(DETECTORS)}
+    det_delays = [float(r["delay_s"]) / 60.0 for r in blocks
+                  if r["split"] == "evaluation" and r["detector_or_policy"] in DETECTORS and r["status"] == "detected"]
+    xmax = 25.0 * (int(max(det_delays + [25.0]) // 25.0) + 1)
+    x_none = xmax + 25.0
+    ax.axvline(xmax + 12.5, color=GRID, linewidth=1.0)
     for n in DETECTORS:
-        xs, ys, cx, cy = [], [], [], []
+        xs, ys, cy = [], [], []
         for i, k in enumerate(ev):
             r = by.get((k, n))
             if r is None:
@@ -245,18 +297,20 @@ def figure_delay_by_block(blocks: Sequence[Mapping[str, Any]], base: Mapping[str
                 xs.append(float(r["delay_s"]) / 60.0)
                 ys.append(i + offs[n])
             else:
-                cx.append(0.0)
                 cy.append(i + offs[n])
         ax.scatter(xs, ys, s=34, color=COLORS[n], edgecolor="white", linewidth=1.2, zorder=3, label=NAME_EN[n])
-        if cx:
-            ax.scatter(cx, cy, s=34, facecolor="white", edgecolor=COLORS[n], linewidth=1.4, zorder=3)
+        if cy:
+            ax.scatter([x_none] * len(cy), cy, s=34, facecolor="white", edgecolor=COLORS[n], linewidth=1.4, zorder=3)
+    ticks = [x for x in range(0, int(xmax) + 1, 25)]
+    ax.set_xticks(ticks + [x_none])
+    ax.set_xticklabels([str(x) for x in ticks] + ["none"])
+    ax.set_xlim(-5, x_none + 10)
     ax.set_yticks(range(len(ev)))
     ax.set_yticklabels([f"{k}  ({base[k]:.2f})" for k in ev], color=TEXT, fontsize=9)
     ax.invert_yaxis()
     ax.set_xlabel("Detection delay after leak onset (min)", color=TEXT2, fontsize=9)
-    ax.set_xlim(left=-5)
     ax.legend(loc="lower center", bbox_to_anchor=(0.5, 1.0), ncol=4, frameon=False, fontsize=9, labelcolor=TEXT)
-    fig.text(0.01, 0.01, "Hollow mark: not detected or censored (drawn at 0, not a delay). Brackets: block base valve command.",
+    fig.text(0.01, 0.01, "none (hollow): no confirmed alarm before run end or protection trip. Brackets: block base valve command.",
              color=TEXT2, fontsize=8)
     fig.tight_layout(rect=(0, 0.04, 1, 1))
     fig.savefig(path.with_suffix(".svg"))
@@ -284,7 +338,7 @@ def figure_paired(blocks: Sequence[Mapping[str, Any]], path: Path) -> None:
         ax.scatter(vals, [j] * len(vals), s=34, color=COLORS[n], edgecolor="white", linewidth=1.2, zorder=3)
         if vals:
             m = statistics.median(vals)
-            ax.plot([m, m], [j - 0.28, j + 0.28], color=TEXT, linewidth=2, zorder=4)
+            ax.plot([m, m], [j - 0.28, j + 0.28], color=TEXT, linewidth=2, zorder=2)
         ax.text(1.01, j, f"n={len(vals)}", transform=ax.get_yaxis_transform(), color=TEXT2, fontsize=8, va="center")
     ax.set_yticks(range(len(names)))
     ax.set_yticklabels([NAME_EN[n] for n in names], color=TEXT, fontsize=9)
@@ -303,7 +357,7 @@ def _fmt(x: Any) -> str:
     return "NA" if x is None else (f"{x:g}" if isinstance(x, float) else str(x))
 
 
-def summary_ko(run_id: str, manifest: Mapping[str, Any], outcomes, det, normal, paired, defs) -> str:
+def summary_ko(run_id: str, manifest: Mapping[str, Any], outcomes, det, normal, paired, defs, diag) -> str:
     counts = manifest["end_class_counts"]
     pair = manifest.get("pair_exogenous_check", {})
     n_pair_ok = sum(1 for v in pair.values() if v.get("identical"))
@@ -368,6 +422,44 @@ def summary_ko(run_id: str, manifest: Mapping[str, Any], outcomes, det, normal, 
         L.append(f"| {r['detector_or_policy']} | {r['n_both_detected']} | {r['n_earlier_than_C']} | {r['n_same_as_C']} | "
                  f"{r['n_later_than_C']} | {r['n_only_this_detected']} | {r['n_only_C_detected']} | "
                  f"{_fmt(r['paired_delay_diff_median_min'])} |")
+    def g(name: str, group: str = "평가 E1-E8 전체") -> Mapping[str, Any]:
+        return next(r for r in det if r["detector_or_policy"] == name and r["group"] == group)
+
+    def pv(name: str) -> Mapping[str, Any]:
+        return next(r for r in paired if r["detector_or_policy"] == name and r["group"] == "평가 E1-E8 전체")
+
+    def frac(split: str, cond: str) -> tuple[float, float]:
+        v = [r["fw_cmd_ge_0p95_fraction"] for r in diag if r["split"] == split and r["condition"] == cond]
+        return min(v), max(v)
+
+    def zmax(cond: str) -> float:
+        return max(r["command_z_max"] for r in diag if r["split"] == "evaluation" and r["condition"] == cond)
+
+    c, f, d, s_ = g("C"), g("F"), g("D"), g("S")
+    nmin, nmax = frac("evaluation", "normal")
+    dmin, dmax = frac("development", "normal")
+    ev_norm = {r["detector_or_policy"]: r for r in normal if r["split"] == "evaluation"}
+    L += ["", "## 주요 결과", "",
+          f"- 결합 점수 C와 유량 잔차 F는 평가 누설 블록 {c['n_blocks']}개를 모두 탐지했습니다. 지연 중앙값은 C "
+          f"{_fmt(c['delay_median_min_detected_only'])}분, F {_fmt(f['delay_median_min_detected_only'])}분입니다. "
+          f"같은 블록 비교에서 F는 C보다 {pv('F')['n_earlier_than_C']}개 블록에서 이르고 {pv('F')['n_same_as_C']}개 블록에서 같았습니다.",
+          f"- 명령 잔차 D는 {d['n_blocks']}개 중 {d['n_detected']}개만 탐지했습니다. 미탐지 {d['n_not_detected']}개, "
+          f"보호 정지로 인한 중도절단 {d['n_censored_protection_trip']}개입니다. 이번 실험에서 C의 탐지는 대부분 F 성분에서 나왔습니다.",
+          f"- 상태 편차 S는 {s_['n_detected']}개를 탐지했고 지연 중앙값은 {_fmt(s_['delay_median_min_detected_only'])}분입니다. "
+          f"선행 시간이 정의된 {s_['n_lead_defined']}개 모두 음수여서, 기능 저하 구간이 시작된 뒤에 알람이 났습니다.",
+          f"- 평가 정상 운전 {ev_norm['C']['n_runs']}개(감시 노출 {ev_norm['C']['monitoring_exposure_h']}시간)에서 D와 C는 각각 "
+          f"{ev_norm['D']['runs_with_alarm']}개 운전에서 알람을 냈고, S와 F는 알람이 없었습니다. 표본이 작아 오경보율로 해석하지 않습니다.",
+          f"- 기준 명령 0.50 블록은 0.55 블록보다 C 지연 중앙값이 길었습니다({_fmt(g('C', '평가 기준명령 0.50')['delay_median_min_detected_only'])}분 대 "
+          f"{_fmt(g('C', '평가 기준명령 0.55')['delay_median_min_detected_only'])}분). 0.50 블록은 누설 진행도 느리게 기록되어 있어 한 원인으로 나눌 수 없습니다.",
+          "",
+          "## 급수 명령 진단 (설명용)", "",
+          f"정상 운전에서도 급수 명령이 0.95 이상인 감시 구간 비율이 개발 {dmin:.1%}-{dmax:.1%}, 평가 {nmin:.1%}-{nmax:.1%}였습니다. "
+          f"평가 누설 운전의 명령 점수 최댓값({zmax('tube_leak'):.2f})은 평가 정상 운전의 최댓값({zmax('normal'):.2f})과 비슷했습니다. "
+          "급수 명령이 정상 운전에서 이미 자주 포화되어 누설로 인한 명령 증가가 점수에 잘 나타나지 않은 것으로 보입니다. "
+          "이 해석은 기록을 설명할 뿐이며, 이 진단을 이유로 설정이나 규칙을 바꾸거나 다시 실행하지 않았습니다. "
+          "재구성 설정(급수 계통 매개변수, 부하 테이프)이 원실험과 달라 생긴 차이일 가능성이 있어 저자 검토가 필요합니다. "
+          "운전별 값은 analysis/report_command_diagnostics.csv에 있습니다.",
+          ]
     L += ["", "## 한계", "",
           "- 원실험의 부하 실현값, 일부 센서 매개변수, 원실험 당시 패치(파일럿·이코노마이저 누설)는 공개 자료에 없어 "
           "새 선택이나 공개 기본 설정으로 채웠습니다. 따라서 R2의 59.0분, 75.9분 같은 수치와 직접 비교할 수 없습니다. "
@@ -401,6 +493,7 @@ def main() -> int:
     fa.write_csv(out / "followup_normal_alarms.csv", fa._uniform(res["normals"]), lineterminator="\n")
     fa.write_csv(out / "followup_normal_summary.csv", fa._uniform(res["normal_summary"]), lineterminator="\n")
     fa.write_json(out / "followup_definitions.json", res["definitions"])
+    write_csv(runs / "LOG_CHECKSUMS.csv", log_checksums(runs))
     outcomes = outcome_table(manifest["records"], base)
     det = detection_summary(res["blocks"], base)
     normal = normal_alarm_table(res["normals"])
@@ -410,9 +503,11 @@ def main() -> int:
     write_csv(out / "report_normal_alarms.csv", normal)
     write_csv(out / "report_paired_vs_C.csv", paired)
     write_csv(out / "report_per_block.csv", per_block_table(res["blocks"], base))
+    diag = command_diagnostics(runs, manifest, plan_parameters(plan), res["definitions"]["thresholds"])
+    write_csv(out / "report_command_diagnostics.csv", diag)
     figure_delay_by_block(res["blocks"], base, out / "fig_delay_by_block")
     figure_paired(res["blocks"], out / "fig_paired_vs_C")
-    (out / "SUMMARY_KO.md").write_text(summary_ko(a.run_id, manifest, outcomes, det, normal, paired, res["definitions"]),
+    (out / "SUMMARY_KO.md").write_text(summary_ko(a.run_id, manifest, outcomes, det, normal, paired, res["definitions"], diag),
                                        encoding="utf-8")
     print(json.dumps({"out": str(out), "end_class_counts": manifest["end_class_counts"]}, ensure_ascii=False))
     return 0
