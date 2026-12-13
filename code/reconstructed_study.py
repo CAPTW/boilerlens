@@ -753,6 +753,16 @@ def _write_records_csv(path: Path, records: dict[str, dict[str, Any]], ovs: dict
             w.writerow({k: ("NA" if v is None else v) for k, v in row.items()})
 
 
+def in_preserved_dir(path: Path, root: Path = ROOT) -> bool:
+    """True when path is a preserved directory or lies inside one (whole path components, not a name prefix)."""
+    p = path.resolve()
+    for pres in rerun_runner.PRESERVED:
+        d = (root / pres).resolve()
+        if p == d or d in p.parents:
+            return True
+    return False
+
+
 def freeze(plan_path: Path) -> dict[str, Any]:
     plan = json.loads(plan_path.read_text(encoding="utf-8"))
     if plan.get("pins"):
@@ -953,9 +963,8 @@ def main(argv: list[str] | None = None) -> int:
         blocks = select_blocks(plan, a.blocks, mode="feasibility")
         out = ROOT / FEAS_OUT / a.run_id
         label = "feasibility check on development blocks only (reconstructed configuration; not part of the study)"
-    for pres in rerun_runner.PRESERVED:
-        if str(out.resolve()).startswith(str((ROOT / pres).resolve())):
-            raise SystemExit("refusing to write into preserved directories")
+    if in_preserved_dir(out):
+        raise SystemExit("refusing to write into preserved directories")
     man = run_all(plan_path, out, blocks, label=label, jobs=a.jobs, rep=rep)
     print(json.dumps({"run_id": man["run_id"], "end_class_counts": man["end_class_counts"],
                       "pairs_identical": {b: v.get("identical") for b, v in man["pair_exogenous_check"].items()}}, indent=1))

@@ -277,6 +277,15 @@ class DrawTraceComparison(unittest.TestCase):
         self.assertEqual(r["first_divergence_t_s"], 2.0)
 
 
+class OutputLocation(unittest.TestCase):
+    def test_preserved_dirs_are_refused_by_path_component(self) -> None:
+        self.assertTrue(rs.in_preserved_dir(rs.ROOT / "results"))
+        self.assertTrue(rs.in_preserved_dir(rs.ROOT / "results" / "x"))
+        self.assertTrue(rs.in_preserved_dir(rs.ROOT / "data" / "a" / "b"))
+        self.assertFalse(rs.in_preserved_dir(rs.ROOT / rs.STUDY_OUT / "run"))
+        self.assertFalse(rs.in_preserved_dir(rs.ROOT / "results_archive_like"))
+
+
 class RunRecords(unittest.TestCase):
     def setUp(self) -> None:
         self._td = tempfile.TemporaryDirectory()
