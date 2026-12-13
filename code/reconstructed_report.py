@@ -313,7 +313,7 @@ def figure_delay_by_block(blocks: Sequence[Mapping[str, Any]], base: Mapping[str
     fig.text(0.01, 0.01, "none (hollow): no confirmed alarm before run end or protection trip. Brackets: block base valve command.",
              color=TEXT2, fontsize=8)
     fig.tight_layout(rect=(0, 0.04, 1, 1))
-    fig.savefig(path.with_suffix(".svg"))
+    fig.savefig(path.with_suffix(".svg"), metadata={"Date": None})
     fig.savefig(path.with_suffix(".png"))
     plt.close(fig)
 
@@ -346,7 +346,7 @@ def figure_paired(blocks: Sequence[Mapping[str, Any]], path: Path) -> None:
     ax.set_xlabel("Same-block delay difference, method - C (min; negative = earlier than C)", color=TEXT2, fontsize=9)
     fig.text(0.01, 0.01, "Evaluation blocks where both methods detected. Black bar: median.", color=TEXT2, fontsize=8)
     fig.tight_layout(rect=(0, 0.04, 0.95, 1))
-    fig.savefig(path.with_suffix(".svg"))
+    fig.savefig(path.with_suffix(".svg"), metadata={"Date": None})
     fig.savefig(path.with_suffix(".png"))
     plt.close(fig)
 
