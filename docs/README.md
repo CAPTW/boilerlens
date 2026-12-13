@@ -19,11 +19,11 @@ Start with the [project page](https://captw.github.io/boilerlens/) for the resea
 
 | Guide | What you will find |
 |---|---|
-| [Quick start](../REPRODUCIBILITY.md) | Python 3.12 setup and a workflow matched to your available inputs |
+| [Quick start](../REPRODUCIBILITY.md) | Python 3.12.3 setup and a workflow matched to your available inputs |
 | [Detailed reproduction guide](REPRODUCTION_GUIDE.md) | Commands, output reports, numerical comparisons, dependencies, and exit codes |
 | [Analysis code](../code/README.md) | Each script's purpose, required inputs, and outputs |
 | [Data guide](../data/README.md) | Episode metadata, reconstructed inputs, and the expected locations of the 48 external NPZ files |
-| [Simulator source provenance](SOURCE_PROVENANCE.md) | The public base snapshot and the external source and settings needed to regenerate the original simulation |
+| [Simulator source provenance](SOURCE_PROVENANCE.md) | The fixed runtime, the base snapshot it began from, the engine used by the new study, and the external source and settings needed to regenerate the original simulation |
 
 Public-only runs check preserved tables and assets. Reconstruction from stored trajectories needs all 48 NPZ files; simulation regeneration also needs the original study source, settings, and run inputs. The quick start explains how to choose between these levels.
 
@@ -36,7 +36,7 @@ These materials came from the fix-candidate work (branch `claude/boilerlens-fix-
 | [Change and impact report (Korean)](fix_candidate/CHANGE_IMPACT_REPORT_KO.md) | Defects A–F: problem, reproduction, fix, tests, and the unconfirmed effect on the original study |
 | [Post-hoc policy analysis](../results_posthoc_r2/README.md) | Three alarm-combination policies recomputed from the preserved tables |
 | [Rerun guide (Korean)](../rerun/RERUN_GUIDE_KO.md) · [Rerun plan](../rerun/rerun_plan.json) | Fixed settings with their provenance, readiness check, analysis definitions and missing inputs |
-| [Reconstructed-configuration study](../results_reconstructed/README.md) · [Settings and sources](../rerun/reconstructed/SETTINGS_PROVENANCE.md) | New 24-run experiment with the fixed engine: plan, source class of every setting, run records, tables, figures and Korean summary |
+| [Reconstructed-configuration study](../results_reconstructed/README.md) · [Settings and sources](../rerun/reconstructed/SETTINGS_PROVENANCE.md) | New 24-run experiment with the fixed engine: plan, source class of every setting, run records, tables, figures and Korean summary; its 72 raw logs are on the branch [`data/recon24_20261213`](https://github.com/CAPTW/boilerlens/tree/data/recon24_20261213) |
 | [Privacy audit (Korean)](privacy/PRIVACY_AUDIT_KO.md) · [History clean-up plan (Korean)](privacy/HISTORY_REWRITE_PLAN_KO.md) | What was checked in public files and history, what was removed, and what is still pending |
 | [Literature and claim table (Korean)](../references/KO_MANUSCRIPT_LITERATURE_TABLE.md) | Candidate references for the Korean manuscript, checked locations and the claims they support |
 

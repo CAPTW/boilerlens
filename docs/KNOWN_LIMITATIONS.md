@@ -14,13 +14,15 @@ external inputs. Public-only checks can verify preserved tables and synthetic
 fixtures; they cannot refit or independently regenerate the original trajectories.
 See [data provenance](DATA_PROVENANCE.md).
 
-The included simulator is a base snapshot, with different time-step and feedback
-settings from the study. It is not a drop-in copy of the complete execution
-archive. See [source provenance](SOURCE_PROVENANCE.md).
+The included simulator began as the public base snapshot distributed with v1.0.6 and now carries
+the fixes described in the [change and impact report](fix_candidate/CHANGE_IMPACT_REPORT_KO.md). It is
+not the study-time source tree that generated the R2 trajectories, and its public base configuration
+uses different time-step and feedback settings from the study. See
+[source provenance](SOURCE_PROVENANCE.md).
 
 ## Numerical and figure checks
 
-- Use the pinned Python 3.12 environment, including `iapws==1.5.5`, for the
+- Use the pinned Python 3.12.3 environment, including `iapws==1.5.5`, for the
   documented IF97 calculations. The runtime reports backend availability and
   version; it does not enforce version equality by itself.
 - An explicit `--allow-approx-density` run is diagnostic. It can produce different
@@ -104,10 +106,10 @@ items. Paths that were checked but left unchanged:
 - **Uncompensated DP installation, fouling and incomplete combustion:** not on the leak-experiment path;
   unverified.
 
-No post-fix study results are published. The rerun runner and follow-up analysis were run only on
-short development runs with overridden horizon and leak timing, which are reconstructed-configuration
-runs, not reproductions. The full rerun is not executable until the original materials are obtained;
-see the [rerun guide](../rerun/RERUN_GUIDE_KO.md).
+An exact rerun of the original R2 study with the fixed engine is still not possible, because the
+study-time source, applied configurations and NPZ files are not available; see the
+[rerun guide](../rerun/RERUN_GUIDE_KO.md). Results with the fixed engine are published instead as a new
+experiment with reconstructed settings, the full 24-run study described below.
 
 ## Manuscript and citation evidence
 
@@ -124,7 +126,7 @@ static or LibreOffice checks do not substitute for a fresh Word COM run.
 ## Installation and inherited source examples
 
 The supported companion setup is `python -m pip install -r requirements-lock.txt`
-in an isolated Python 3.12 environment. Editable installation of the repository
+in an isolated Python 3.12.3 environment. Editable installation of the repository
 root is not a supported workflow: the current flat layout contains multiple
 top-level packages. Optional manuscript tools can be installed directly as
 described in [third-party notices](../THIRD_PARTY_NOTICES.md).
@@ -143,8 +145,15 @@ draws are new. Its results therefore cannot be compared one to one with the pres
 and differences cannot be assigned to a single cause. With four development and eight evaluation
 blocks, medians and counts are uncertain and no statistical test was made. In this run the feedwater
 command was at 0.95 or above for 9 to 20% of the monitored time even in normal runs, which limits the
-command-residual signal; whether the reconstructed feedwater settings match the original study is
-not established. The per-run time-series logs are not committed; their hashes are.
+command-residual signal; this is a possible explanation that was not tested separately, and whether
+the reconstructed feedwater settings match the original study is not established. All 72 per-run raw
+log files are published on the branch
+[`data/recon24_20261213`](https://github.com/CAPTW/boilerlens/tree/data/recon24_20261213) with their
+SHA-256 values; a fresh download reanalysed with the run's frozen plan gave the published tables
+(see the [results README](../results_reconstructed/README.md#raw-logs)). The leaks were well developed
+when alarms were confirmed (leak flow 24 to 49% of steam flow), so the study makes no claim about
+small or early-stage leaks. No alarm in the eight evaluation normal runs is not a false-alarm rate of
+zero.
 
 ## Evidence and publication status
 

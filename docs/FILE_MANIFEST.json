@@ -1,15 +1,15 @@
 {
   "repository": "CAPTW/boilerlens",
-  "total_files_excluding_self_manifest": 419,
-  "total_bytes_excluding_self_manifest": 9306673,
+  "total_files_excluding_self_manifest": 423,
+  "total_bytes_excluding_self_manifest": 9372628,
   "summary_by_top_level": {
     "(root)": {
       "files": 10,
-      "bytes": 25511
+      "bytes": 27978
     },
     "code": {
-      "files": 26,
-      "bytes": 467486
+      "files": 27,
+      "bytes": 493470
     },
     "data": {
       "files": 11,
@@ -17,7 +17,7 @@
     },
     "docs": {
       "files": 27,
-      "bytes": 327998
+      "bytes": 336666
     },
     "figures": {
       "files": 16,
@@ -32,8 +32,8 @@
       "bytes": 96033
     },
     "rerun": {
-      "files": 21,
-      "bytes": 3521806
+      "files": 22,
+      "bytes": 3544290
     },
     "results": {
       "files": 13,
@@ -48,8 +48,8 @@
       "bytes": 11669
     },
     "results_reconstructed": {
-      "files": 69,
-      "bytes": 560311
+      "files": 71,
+      "bytes": 566663
     },
     "simulator_source": {
       "files": 161,
@@ -71,8 +71,8 @@
     },
     {
       "path": "CITATION.cff",
-      "bytes": 1842,
-      "sha256": "2af1b7fc77a056247777c1f9ebb2cfaa804c98fcc54f597ab1930198435bb24f",
+      "bytes": 2009,
+      "sha256": "7a28ab43274ac62eebba59a9b6470f79d6de79971f016f9da97a636faa57a7a3",
       "top_dir": "(root)"
     },
     {
@@ -83,14 +83,14 @@
     },
     {
       "path": "README.md",
-      "bytes": 11235,
-      "sha256": "c705454b7406946e551a896593a6fee5dfca49e436854164488263a1f778ad1e",
+      "bytes": 13158,
+      "sha256": "e169dd7761e19afa671ada70eee6f21616a27996f31606de93c1e2e709ab277e",
       "top_dir": "(root)"
     },
     {
       "path": "REPRODUCIBILITY.md",
-      "bytes": 4604,
-      "sha256": "7f6bd0c1f6641aaa9644398e99152590c3d0cd37c89bf7eb47e5c4e2e130250a",
+      "bytes": 4981,
+      "sha256": "ad48f3f80368eaa6b5ca1477cdead6b607914859ad18a6c317a0abefffc7fe05",
       "top_dir": "(root)"
     },
     {
@@ -101,8 +101,8 @@
     },
     {
       "path": "code/README.md",
-      "bytes": 8206,
-      "sha256": "31aa5b2e3f23e0b2052a1b2d41c19b211578eec1d01759eba0eba5f08bf110bf",
+      "bytes": 8705,
+      "sha256": "2573081bf6a2c29053162eb0374be6ba0cf99d4126829891abf24027ccefc4e1",
       "top_dir": "code"
     },
     {
@@ -115,6 +115,12 @@
       "path": "code/dev_checks/build_file_manifest.py",
       "bytes": 5637,
       "sha256": "e753ceea89f5ad5653e9218e5bf84201771281d74d0194b209214f8247d49172",
+      "top_dir": "code"
+    },
+    {
+      "path": "code/dev_checks/compare_reanalysis.py",
+      "bytes": 2101,
+      "sha256": "4f45b5e164210eca53a5f347551d366aaccfbc73b810355da61649897dc0b611",
       "top_dir": "code"
     },
     {
@@ -185,14 +191,14 @@
     },
     {
       "path": "code/reconstructed_report.py",
-      "bytes": 30601,
-      "sha256": "6eda320d982521f926ca5b87acff1226bdebe04c53f3f51564f449f8adebf65c",
+      "bytes": 38972,
+      "sha256": "fcde919a21ede34cdf1b0ecdb4fe55f7aadaf0d92d7e962703b9f5d78cf95ae8",
       "top_dir": "code"
     },
     {
       "path": "code/reconstructed_study.py",
-      "bytes": 53162,
-      "sha256": "13b1c00c32c795fb9d663d38f8a8330e58098cf600ddc79224b8adbdf95a7231",
+      "bytes": 56442,
+      "sha256": "bbf7998724bda5ce28fcde5e3489ad4367ed2374ddedb1f8dc29fbba3b31b067",
       "top_dir": "code"
     },
     {
@@ -233,8 +239,8 @@
     },
     {
       "path": "code/test_reconstructed_study.py",
-      "bytes": 17108,
-      "sha256": "a64af828d60e354aff4a293ca3c68a0764d19cec13812108c8e6bc625ff77272",
+      "bytes": 28841,
+      "sha256": "c14c9e9715a38854d3ac02f7d9a4175b6d5375fbbdaa3b6493366fa202a33a9c",
       "top_dir": "code"
     },
     {
@@ -329,38 +335,38 @@
     },
     {
       "path": "docs/AI_USAGE_AUDIT.md",
-      "bytes": 6339,
-      "sha256": "3371c1d44fee0d20c2511cfb0855bc56c6121380c809564567fee5d014ac6bc6",
+      "bytes": 7183,
+      "sha256": "bdda0dafc4ec4967692527b4177c15de7535a2f01575a02d6b5f57a1f999c55b",
       "top_dir": "docs"
     },
     {
       "path": "docs/DATA_PROVENANCE.md",
-      "bytes": 5030,
-      "sha256": "475bee7dfe2787f60c671b14eee06268801ed6ae4a3c5ea5586f8363fbfc9e85",
+      "bytes": 5057,
+      "sha256": "31492a0b5af544ea84ce9a6472c67cf5b9ddca619ba3f349a3ac649b523dc735",
       "top_dir": "docs"
     },
     {
       "path": "docs/KNOWN_LIMITATIONS.md",
-      "bytes": 9803,
-      "sha256": "b1f0774461477c4e3edc927262026c6cfead70280c1c19ff1c644e5f1d10bb7d",
+      "bytes": 10581,
+      "sha256": "0197924e5064485800d774c3e223e490ad316424ae4f5650f5090cc4bbb58871",
       "top_dir": "docs"
     },
     {
       "path": "docs/README.md",
-      "bytes": 5180,
-      "sha256": "03e1ab979fc3d25de1c062d617cb45f012f0847b2cb1d2fbc2171d9e8ef497ec",
+      "bytes": 5368,
+      "sha256": "5b4c1425cf2fbc4c2ed242a58f61f4599a0448677e36829968a844a2f2ae3223",
       "top_dir": "docs"
     },
     {
       "path": "docs/REPRODUCTION_GUIDE.md",
-      "bytes": 11148,
-      "sha256": "6cd830fbdcd5e7beb913b6b748de77324c36191b2a93cf262de10aaa782b2486",
+      "bytes": 11188,
+      "sha256": "c4b4bf7f8993679de64945274dd731ed9c8b0e5d74e90cad9461d50540de4ac7",
       "top_dir": "docs"
     },
     {
       "path": "docs/SOURCE_PROVENANCE.md",
-      "bytes": 6463,
-      "sha256": "292c378a4b399edeb9c188880671a48dd8f5eb7fbcc3597d5c8514b8ece2e904",
+      "bytes": 7338,
+      "sha256": "8079dd144722df90afc6bb7bba79becaaa928adee658b0daa1dbe0a3c9f5f6d8",
       "top_dir": "docs"
     },
     {
@@ -371,8 +377,8 @@
     },
     {
       "path": "docs/assets/boilerlens-banner.svg",
-      "bytes": 4333,
-      "sha256": "87f6d4bf1b7ba44afbca84a385dc0153dc298e3ac3ebebab581b2cca9b23dba4",
+      "bytes": 4331,
+      "sha256": "09c0cadc20dee85f03669ac6a920243706616f6ce4c1bbf84f4b3fe84cba0035",
       "top_dir": "docs"
     },
     {
@@ -395,8 +401,8 @@
     },
     {
       "path": "docs/assets/style.css",
-      "bytes": 44148,
-      "sha256": "d61807b5c6f5ea8b81318c6d4e035301056b0ad70f0d043212373530730e2a77",
+      "bytes": 44169,
+      "sha256": "ad8c627326b3ce2afb804903ff2dd589439dcf7e4db7831ee34d11f36ca20cc3",
       "top_dir": "docs"
     },
     {
@@ -431,8 +437,8 @@
     },
     {
       "path": "docs/fix_candidate/CHANGE_IMPACT_REPORT_KO.md",
-      "bytes": 47178,
-      "sha256": "3eec871bf9c0ef2307bc51ffb15d0f19078143a4673abcee999c87f339ea6916",
+      "bytes": 47761,
+      "sha256": "63307880817e320b053dab25669e9d1857b8d919327794f6f413477d2f6c7aec",
       "top_dir": "docs"
     },
     {
@@ -461,8 +467,8 @@
     },
     {
       "path": "docs/index.html",
-      "bytes": 31773,
-      "sha256": "0879b694b7f4e1592f97b76bade2aab97f270a5a6b57375c1071ddb2681837d9",
+      "bytes": 35167,
+      "sha256": "84de7f377c4edd804e47f4a5eb3397c99d9461ffb51cfd3612e1a981d66000e4",
       "top_dir": "docs"
     },
     {
@@ -473,8 +479,8 @@
     },
     {
       "path": "docs/privacy/PRIVACY_AUDIT_KO.md",
-      "bytes": 5485,
-      "sha256": "90b524a2984529f15e7bba5d2dcb57c1cd3173f56682afe5bbaae5a46dd43199",
+      "bytes": 7405,
+      "sha256": "b59f4a4f77f05b5cb30400e1f31ad834e93f650cbe6776908b3f2378ccc4f351",
       "top_dir": "docs"
     },
     {
@@ -767,8 +773,8 @@
     },
     {
       "path": "rerun/RERUN_GUIDE_KO.md",
-      "bytes": 16392,
-      "sha256": "3a44b4d8ba55cb6175a714f104a5a907e1a72e2755c81431de5dead471cdc7f1",
+      "bytes": 16654,
+      "sha256": "94dc9811b9da6a698b88ec31ce49b75bfb62c90c4e918024872622a91d79d73e",
       "top_dir": "rerun"
     },
     {
@@ -883,6 +889,12 @@
       "path": "rerun/reconstructed/plan.json",
       "bytes": 21224,
       "sha256": "0837294b86ff6b11c3796e7713c771329644cfdf78bd1d6b120f8c9c4b5d4efd",
+      "top_dir": "rerun"
+    },
+    {
+      "path": "rerun/reconstructed/plan_v2.json",
+      "bytes": 22222,
+      "sha256": "12ac9806731e9e334c1b81379de94e6aaa42b1f6358847cae0f3d91a9713698b",
       "top_dir": "rerun"
     },
     {
@@ -1193,8 +1205,8 @@
     },
     {
       "path": "results_reconstructed/README.md",
-      "bytes": 3008,
-      "sha256": "67f8425c1b7740411747d0d6d3f64d1c47655c4f7a1cad54c17f9d33f12543d3",
+      "bytes": 5712,
+      "sha256": "f61410ea313d207ca8b68d4a86dd688cabb83453970f789ac4c1b62f2142cfc6",
       "top_dir": "results_reconstructed"
     },
     {
@@ -1493,8 +1505,8 @@
     },
     {
       "path": "results_reconstructed/recon24_20261213/analysis/SUMMARY_KO.md",
-      "bytes": 9090,
-      "sha256": "63b72b93fe2802c22943b3b4b8d7b070c910e28bc14e0f7a05602d5ef6c64936",
+      "bytes": 9431,
+      "sha256": "3a22ef11f15bdec987aff9bfc6f91018d49efa0737ecdd854d70e1c2391b9177",
       "top_dir": "results_reconstructed"
     },
     {
@@ -1585,6 +1597,18 @@
       "path": "results_reconstructed/recon24_20261213/analysis/report_run_outcomes.csv",
       "bytes": 6699,
       "sha256": "33890000ba40161009dc679a10ad67f4fb6e09900460732715255b6e07817284",
+      "top_dir": "results_reconstructed"
+    },
+    {
+      "path": "results_reconstructed/recon24_20261213/reanalysis_check/README.md",
+      "bytes": 2670,
+      "sha256": "52b7799380ebab37b32c63fbbd6d013df0d98f7e98a265b2d9ebe0ae77350875",
+      "top_dir": "results_reconstructed"
+    },
+    {
+      "path": "results_reconstructed/recon24_20261213/reanalysis_check/compare_output.txt",
+      "bytes": 637,
+      "sha256": "debbe93b4341045ff1aa1654bdef9ab8df4564389ed8f86d54d3f7fa1b9bbf96",
       "top_dir": "results_reconstructed"
     },
     {
