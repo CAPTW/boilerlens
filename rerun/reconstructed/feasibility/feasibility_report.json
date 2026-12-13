@@ -1,0 +1,190 @@
+{
+  "run_id": "feas_20261213b",
+  "label": "feasibility check on development blocks only (reconstructed configuration; not part of the study)",
+  "plan_sha256": "4e8c4ceed91fd28747528b803de0b54e58a4851607755d506a28cb874af89e90",
+  "passed": true,
+  "checks": [
+    {
+      "check": "all_runs_finished_with_a_log",
+      "passed": true,
+      "errors": [],
+      "end_class_counts": {
+        "normal_end": 6,
+        "protection_trip": 2,
+        "domain_exit": 0,
+        "execution_failure": 0,
+        "numeric_failure": 0,
+        "not_run": 0
+      }
+    },
+    {
+      "check": "logs_linked_to_manifest",
+      "passed": true,
+      "errors": []
+    },
+    {
+      "check": "time_axis_units_channels_and_conditioned_observations",
+      "passed": true,
+      "errors": [],
+      "per_episode": {
+        "D1_normal": {
+          "end_class": "normal_end",
+          "exposure_end_s": 21600.0,
+          "monitoring_rows_inside_interval": 10201,
+          "availability_fraction_after_start": {
+            "drum_level": 1.0,
+            "drum_pressure": 1.0,
+            "steam_flow": 1.0,
+            "feedwater_flow": 1.0
+          }
+        },
+        "D1_tube_leak": {
+          "end_class": "protection_trip",
+          "exposure_end_s": 19790.0,
+          "monitoring_rows_inside_interval": 9295,
+          "availability_fraction_after_start": {
+            "drum_level": 1.0,
+            "drum_pressure": 1.0,
+            "steam_flow": 1.0,
+            "feedwater_flow": 1.0
+          }
+        },
+        "D2_normal": {
+          "end_class": "normal_end",
+          "exposure_end_s": 21600.0,
+          "monitoring_rows_inside_interval": 10201,
+          "availability_fraction_after_start": {
+            "drum_level": 1.0,
+            "drum_pressure": 1.0,
+            "steam_flow": 1.0,
+            "feedwater_flow": 1.0
+          }
+        },
+        "D2_tube_leak": {
+          "end_class": "normal_end",
+          "exposure_end_s": 21600.0,
+          "monitoring_rows_inside_interval": 10201,
+          "availability_fraction_after_start": {
+            "drum_level": 1.0,
+            "drum_pressure": 1.0,
+            "steam_flow": 1.0,
+            "feedwater_flow": 1.0
+          }
+        },
+        "D3_normal": {
+          "end_class": "normal_end",
+          "exposure_end_s": 21600.0,
+          "monitoring_rows_inside_interval": 10201,
+          "availability_fraction_after_start": {
+            "drum_level": 1.0,
+            "drum_pressure": 1.0,
+            "steam_flow": 1.0,
+            "feedwater_flow": 1.0
+          }
+        },
+        "D3_tube_leak": {
+          "end_class": "normal_end",
+          "exposure_end_s": 21600.0,
+          "monitoring_rows_inside_interval": 10201,
+          "availability_fraction_after_start": {
+            "drum_level": 1.0,
+            "drum_pressure": 1.0,
+            "steam_flow": 1.0,
+            "feedwater_flow": 1.0
+          }
+        },
+        "D4_normal": {
+          "end_class": "normal_end",
+          "exposure_end_s": 21600.0,
+          "monitoring_rows_inside_interval": 10201,
+          "availability_fraction_after_start": {
+            "drum_level": 1.0,
+            "drum_pressure": 1.0,
+            "steam_flow": 1.0,
+            "feedwater_flow": 1.0
+          }
+        },
+        "D4_tube_leak": {
+          "end_class": "protection_trip",
+          "exposure_end_s": 21144.0,
+          "monitoring_rows_inside_interval": 9972,
+          "availability_fraction_after_start": {
+            "drum_level": 1.0,
+            "drum_pressure": 1.0,
+            "steam_flow": 1.0,
+            "feedwater_flow": 1.0
+          }
+        }
+      }
+    },
+    {
+      "check": "development_normal_data_sufficient",
+      "passed": true,
+      "errors": [],
+      "monitoring_rows": {
+        "D1_normal": 10201,
+        "D2_normal": 10201,
+        "D3_normal": 10201,
+        "D4_normal": 10201
+      },
+      "fit": {
+        "fit_sample_n": 40804,
+        "state_fit_sample_n": 40804
+      },
+      "note": "only the fit sizes and threshold validity are checked here; development detection results are not used to change any setting"
+    },
+    {
+      "check": "pair_exogenous_inputs",
+      "passed": true,
+      "errors": [],
+      "pairs": {
+        "D1": {
+          "identical": true,
+          "identical_whole_run": false,
+          "sensor_draws_common_interval": {
+            "limit_s": 19790.0,
+            "calls_compared": 9895,
+            "call_times_identical": true,
+            "identical_before_limit": true,
+            "identical_whole_run": false,
+            "first_divergence_t_s": 20230.0
+          }
+        },
+        "D2": {
+          "identical": true,
+          "identical_whole_run": true,
+          "sensor_draws_common_interval": {
+            "limit_s": 21601.0,
+            "calls_compared": 10801,
+            "call_times_identical": true,
+            "identical_before_limit": true,
+            "identical_whole_run": true
+          }
+        },
+        "D3": {
+          "identical": true,
+          "identical_whole_run": true,
+          "sensor_draws_common_interval": {
+            "limit_s": 21601.0,
+            "calls_compared": 10801,
+            "call_times_identical": true,
+            "identical_before_limit": true,
+            "identical_whole_run": true
+          }
+        },
+        "D4": {
+          "identical": true,
+          "identical_whole_run": false,
+          "sensor_draws_common_interval": {
+            "limit_s": 21144.0,
+            "calls_compared": 10572,
+            "call_times_identical": true,
+            "identical_before_limit": true,
+            "identical_whole_run": false,
+            "first_divergence_t_s": 21234.0
+          }
+        }
+      }
+    }
+  ]
+}

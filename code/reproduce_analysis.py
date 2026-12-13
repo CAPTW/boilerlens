@@ -24,6 +24,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from _common import (
+    validate_physical_ranges,
     DEV_BLOCKS,
     EVAL_BLOCKS,
     METHODS_ORDER,
@@ -135,8 +136,22 @@ def _build_tables_3_4_5_7_from_raw(
     return rows
 
 
-def reproduce_from_raw_npz(repo_root: Path, out_dir: Path) -> tuple[list[dict], dict[str, float], dict]:
-    """Full sequential trace replay from data/observations/*.npz (verified against data/traces/*.npz)."""
+EVENT_LEVEL_SOURCES = ("truth", "obs")
+
+
+def reproduce_from_raw_npz(
+    repo_root: Path, out_dir: Path, event_level_source: str = "truth"
+) -> tuple[list[dict], dict[str, float], dict]:
+    """Full sequential trace replay from data/observations/*.npz (verified against data/traces/*.npz).
+
+    The functional-degradation event is defined on the model internal drum
+    level ``truth/drum_level`` (R2 definition).  A missing channel is an error;
+    the previous silent fallback to the observed level changed the event
+    definition without notice (fix candidate, defect F).  ``event_level_source
+    = "obs"`` is an explicit, separately labelled analysis-definition change.
+    """
+    if event_level_source not in EVENT_LEVEL_SOURCES:
+        raise ValueError(f"event_level_source must be one of {EVENT_LEVEL_SOURCES}")
     meta = load_csv(repo_root / "data" / "episode_metadata.csv")
     episodes = [m["episode"] for m in meta]
     obs = {ep: dict(np.load(repo_root / "data" / "observations" / f"{ep}.npz", allow_pickle=False)) for ep in episodes}
@@ -151,6 +166,7 @@ def reproduce_from_raw_npz(repo_root: Path, out_dir: Path) -> tuple[list[dict], 
     cutoff_rows: list[dict] = []
     extra_events: dict[str, tuple[float | None, float | None, dict[str, str]]] = {}
     event_prov_by_ep: dict[str, dict[str, str]] = {}
+    q_bd_sources: dict[str, str | None] = {}
     for m in meta:
         ep = m["episode"]
         d = tr[ep]
@@ -158,7 +174,17 @@ def reproduce_from_raw_npz(repo_root: Path, out_dir: Path) -> tuple[list[dict], 
         ch = extract_observation_channels(o)
         t = d["time"]
         onset = float(m["onset_s"]) if m["onset_s"] else None
-        drum_lvl = np.asarray(o["truth/drum_level"], dtype=float) if "truth/drum_level" in o else ch["l_obs"]
+        validate_physical_ranges(ep, {**{k: ch[k] for k in ("l_obs", "p_obs", "q_f", "q_s", "u_fw", "q_bd")}, **({"truth/drum_level": o["truth/drum_level"]} if "truth/drum_level" in o else {})})
+        q_bd_sources[ep] = ch.get("q_bd_source")
+        if event_level_source == "truth":
+            if "truth/drum_level" not in o:
+                raise KeyError(
+                    f"{ep}: truth/drum_level is missing; the R2 event definition needs the model internal level. "
+                    "Use --event-level-source obs only as an explicitly labelled definition change."
+                )
+            drum_lvl = np.asarray(o["truth/drum_level"], dtype=float)
+        else:
+            drum_lvl = np.asarray(ch["l_obs"], dtype=float)
         fw_cmd = ch["u_fw"]
         ev_res = _extract_raw_trip_and_domain_exit(o, t, m)
         extra_events[ep] = ev_res
@@ -236,6 +262,9 @@ def reproduce_from_raw_npz(repo_root: Path, out_dir: Path) -> tuple[list[dict], 
         "event_timing_provenance": event_prov_by_ep,
         "raw_event_fallback_used": bool(fallback_eps),
         "raw_event_fallback_episodes": fallback_eps,
+        "event_level_source": event_level_source,
+        "event_definition_changed": event_level_source != "truth",
+        "blowdown_input_source_by_episode": q_bd_sources,
     }
 
 
@@ -419,6 +448,13 @@ def main() -> int:
         help="Explicit opt-in to recompute derived metrics from archived results/ tables and data/ when primary .npz files are absent.",
     )
     ap.add_argument(
+        "--event-level-source",
+        choices=EVENT_LEVEL_SOURCES,
+        default="truth",
+        help="Level used for the functional-degradation event. 'truth' (default) is the R2 definition; "
+        "'obs' is an explicitly labelled analysis-definition change and never counts as reproduction.",
+    )
+    ap.add_argument(
         "--allow-approx-density",
         action="store_true",
         help="Allow approximate IAPWS-95 density fallback during raw .npz replay when iapws is absent (not exact).",
@@ -485,7 +521,21 @@ def main() -> int:
         return 1
 
     if npz_status["all_raw_npz_present"]:
-        ep_rows, thresholds, run_meta = reproduce_from_raw_npz(repo_root, out_dir)
+        try:
+            ep_rows, thresholds, run_meta = reproduce_from_raw_npz(repo_root, out_dir, args.event_level_source)
+        except (KeyError, ValueError) as exc:
+            report = {
+                "script": "code/reproduce_analysis.py",
+                "out_dir": out_rel,
+                "provenance_mode": "raw_input_error",
+                "raw_npz_status": npz_status,
+                "density_backend": density_info,
+                "error": str(exc),
+                "all_passed": False,
+            }
+            write_json(out_dir / "reproduction_comparison_report.json", report)
+            print(json.dumps(report, indent=2, ensure_ascii=False))
+            return 1
     else:
         ep_rows, thresholds, run_meta = reproduce_from_archived_inputs(repo_root, out_dir)
 
@@ -555,7 +605,9 @@ def main() -> int:
             "recomputed_table6_summary": summary_rows,
             "rounding_summary": rounding_sum,
             "comparisons_against_results": comparisons,
-            "all_passed": all(c["exact_match"] for c in comparisons.values()) and not run_meta.get("raw_event_fallback_used", False),
+            "all_passed": all(c["exact_match"] for c in comparisons.values())
+            and not run_meta.get("raw_event_fallback_used", False)
+            and not run_meta.get("event_definition_changed", False),
         }
     else:
         archived_checks = _archived_internal_crosschecks(repo_root, ep_rows)

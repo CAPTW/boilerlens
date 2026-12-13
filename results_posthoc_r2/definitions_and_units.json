@@ -1,0 +1,25 @@
+{
+  "label": "기존 기록의 사후 정책 분석 (post-hoc analysis of preserved R2 records)",
+  "thresholds": {
+    "B0_state": 3.9273375740590137,
+    "Flow_only": 2.328680621249243,
+    "Command_only": 4.3883254020275455,
+    "B1_combined": 4.3883254020275455
+  },
+  "command_residual_threshold_in_command_units": 0.25128126251587185,
+  "command_residual_definition": "600 s trailing mean of the applied feedwater command minus the development-normal linear reference b0 + b1 * (600 s trailing mean of observed steam flow); a threshold of theta_D * sigma_D on this residual, not an instantaneous valve opening",
+  "command_reference": {
+    "b0": -0.403728207266868,
+    "b1": 0.6176879377417606,
+    "sigma_D": 0.05726131029384739
+  },
+  "flow_residual_threshold_in_residual_units": 0.14952474624274073,
+  "sigma_F": 0.06421007023390213,
+  "leak_progress_definition": "s(t) = clamp((t - onset_s) / progression_duration_s, 0, 1); configured value, not a measured leak flow",
+  "not_reported": [
+    "actual leak flow at alarm",
+    "steam flow at alarm",
+    "leak/steam ratio at alarm"
+  ],
+  "not_reported_reason": "the 24 observation/trace NPZ files are not available; nominal 7 bar / 1 kg/s approximations are not substituted"
+}

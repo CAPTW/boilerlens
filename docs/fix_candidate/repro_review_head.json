@@ -1,0 +1,165 @@
+{
+  "label": "head",
+  "stale_hold": {
+    "available_at_32s": false,
+    "first_unavailable_t": 12.0,
+    "trace": [
+      {
+        "t": 0.0,
+        "obs": 0.85,
+        "quality": "good",
+        "status": "valid"
+      },
+      {
+        "t": 2.0,
+        "obs": 0.85,
+        "quality": "stale",
+        "status": "valid"
+      },
+      {
+        "t": 4.0,
+        "obs": null,
+        "quality": "bad",
+        "status": "held"
+      },
+      {
+        "t": 6.0,
+        "obs": 0.85,
+        "quality": "stale",
+        "status": "held"
+      },
+      {
+        "t": 8.0,
+        "obs": null,
+        "quality": "bad",
+        "status": "held"
+      },
+      {
+        "t": 10.0,
+        "obs": 0.85,
+        "quality": "stale",
+        "status": "held"
+      },
+      {
+        "t": 12.0,
+        "obs": null,
+        "quality": "bad",
+        "status": "unavailable"
+      },
+      {
+        "t": 14.0,
+        "obs": 0.85,
+        "quality": "stale",
+        "status": "unavailable"
+      },
+      {
+        "t": 16.0,
+        "obs": null,
+        "quality": "bad",
+        "status": "unavailable"
+      },
+      {
+        "t": 18.0,
+        "obs": 0.85,
+        "quality": "stale",
+        "status": "unavailable"
+      },
+      {
+        "t": 20.0,
+        "obs": null,
+        "quality": "bad",
+        "status": "unavailable"
+      },
+      {
+        "t": 22.0,
+        "obs": 0.85,
+        "quality": "stale",
+        "status": "unavailable"
+      },
+      {
+        "t": 24.0,
+        "obs": null,
+        "quality": "bad",
+        "status": "unavailable"
+      },
+      {
+        "t": 26.0,
+        "obs": 0.85,
+        "quality": "stale",
+        "status": "unavailable"
+      },
+      {
+        "t": 28.0,
+        "obs": null,
+        "quality": "bad",
+        "status": "unavailable"
+      },
+      {
+        "t": 30.0,
+        "obs": 0.85,
+        "quality": "stale",
+        "status": "unavailable"
+      },
+      {
+        "t": 32.0,
+        "obs": null,
+        "quality": "bad",
+        "status": "unavailable"
+      }
+    ]
+  },
+  "transfer_fw_1p1": {
+    "fw_flow": 1.1,
+    "valve_before": 0.5,
+    "fw_cmd_after": 0.5058389945716089,
+    "flow_pid_out_after": 0.512,
+    "level_pid_out_after": 0.0,
+    "events": [
+      "level_transfer_output_clamped_t=60.0",
+      "control_mode_manual_to_cascade_t=60.0"
+    ]
+  },
+  "transfer_fw_2p0": {
+    "fw_flow": 2.0,
+    "valve_before": 0.5,
+    "fw_cmd_after": 0.4877381113996213,
+    "flow_pid_out_after": 0.4748,
+    "level_pid_out_after": 1.0,
+    "events": [
+      "level_transfer_output_clamped_t=60.0",
+      "control_mode_manual_to_cascade_t=60.0"
+    ]
+  },
+  "transfer_nan_level": {
+    "level_integral_before": 0.02400000000000003,
+    "level_integral_after_nan_transfer": 0.02400000000000003,
+    "fw_cmd": [
+      0.5,
+      0.5,
+      0.5
+    ],
+    "events_60": [
+      "level_transfer_deferred_invalid_input_t=60.0",
+      "control_mode_manual_to_cascade_t=60.0"
+    ],
+    "events_64": [
+      "level_transfer_completed_t=64.0"
+    ]
+  },
+  "strict_schema_20s": {
+    "ok": true,
+    "rows": 11
+  },
+  "obs_logging": {
+    "conditioned_columns_logged": [
+      "meta/obs_available_drum_level",
+      "meta/obs_available_drum_pressure",
+      "meta/obs_available_feedwater_flow",
+      "meta/obs_available_steam_flow",
+      "meta/obs_held_drum_level",
+      "meta/obs_held_drum_pressure",
+      "meta/obs_held_feedwater_flow",
+      "meta/obs_held_steam_flow"
+    ]
+  }
+}

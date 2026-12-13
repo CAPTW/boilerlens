@@ -1,0 +1,182 @@
+{
+  "label": "reconstructed-configuration study run (new 24-run experiment with the fixed engine; not a restoration or reproduction of the R2 original runs)",
+  "plan_file": "rerun/reconstructed/plan.json",
+  "plan_sha256": "0837294b86ff6b11c3796e7713c771329644cfdf78bd1d6b120f8c9c4b5d4efd",
+  "registered_utc": "2026-12-13T06:37:44.424832+00:00",
+  "code": {
+    "git_commit": "496a250f3a7d75298b135a9e752ddf7ec6fc357c",
+    "git_worktree_dirty": false,
+    "engine_source_sha256": "9807c8e75892e06df9458d00d81f78d583a33025750f196bdc60da1a42df272b",
+    "analysis_code_sha256": "c6eb8d530c0e708e8e396758d0bf52d88973a6acf4ae2fdde0b546175e2984f3"
+  },
+  "episodes": {
+    "D1_normal": {
+      "block": "D1",
+      "split": "development",
+      "condition": "normal",
+      "engine_config_sha256": "84f2bd8fe68c794b637a72bee0bd53499ff4f31f77d567add2789f6329f99e8f",
+      "state": "normal_end"
+    },
+    "D1_tube_leak": {
+      "block": "D1",
+      "split": "development",
+      "condition": "tube_leak",
+      "engine_config_sha256": "dc59a8ef37c636440d142ccd57d8f7346af485ea07498a2df3de2907659d51ec",
+      "state": "protection_trip"
+    },
+    "D2_normal": {
+      "block": "D2",
+      "split": "development",
+      "condition": "normal",
+      "engine_config_sha256": "8739a7f84d7975d5e26b69d3901a744ed76d1fc1fe1746174dd56af7c58e46d7",
+      "state": "normal_end"
+    },
+    "D2_tube_leak": {
+      "block": "D2",
+      "split": "development",
+      "condition": "tube_leak",
+      "engine_config_sha256": "a7417b2ee0c6fcbefcccea144e66b73bb499c80c8132cc8ce95ca9d6795bc033",
+      "state": "normal_end"
+    },
+    "D3_normal": {
+      "block": "D3",
+      "split": "development",
+      "condition": "normal",
+      "engine_config_sha256": "dfbaf156cac76724fa5fc8875d93d6752b9cd436a9f0656fea3eb5e0af40d145",
+      "state": "normal_end"
+    },
+    "D3_tube_leak": {
+      "block": "D3",
+      "split": "development",
+      "condition": "tube_leak",
+      "engine_config_sha256": "d7f55ff5d0b3906c29aa99dedc64cbf586716dcb6554149f86a0cb0999d0a78d",
+      "state": "normal_end"
+    },
+    "D4_normal": {
+      "block": "D4",
+      "split": "development",
+      "condition": "normal",
+      "engine_config_sha256": "6d7b10b2cc275f7f271f522d771e5abcba89c37ab52582ed5591b105a2830cae",
+      "state": "normal_end"
+    },
+    "D4_tube_leak": {
+      "block": "D4",
+      "split": "development",
+      "condition": "tube_leak",
+      "engine_config_sha256": "abda1840fb512d5856d25a522efb01d6ca97b0dbb5f2c6011c90758fe3ff9fe3",
+      "state": "protection_trip"
+    },
+    "E1_normal": {
+      "block": "E1",
+      "split": "evaluation",
+      "condition": "normal",
+      "engine_config_sha256": "64b5f813072dfdcf86a3f76ad7b6e1e8c63ae666db3e6b41ee9f4bf0e664baec",
+      "state": "normal_end"
+    },
+    "E1_tube_leak": {
+      "block": "E1",
+      "split": "evaluation",
+      "condition": "tube_leak",
+      "engine_config_sha256": "2c9339d2e86919141c51aab16637ba404e2939aab24b30e161e74f9a995898b6",
+      "state": "normal_end"
+    },
+    "E2_normal": {
+      "block": "E2",
+      "split": "evaluation",
+      "condition": "normal",
+      "engine_config_sha256": "16c3a56e55fed2205095bde700b849ce209256ab58e1864234be4a6bb1d0d236",
+      "state": "normal_end"
+    },
+    "E2_tube_leak": {
+      "block": "E2",
+      "split": "evaluation",
+      "condition": "tube_leak",
+      "engine_config_sha256": "3d04db931876118dba5520adcd95d7fd2f5c7a904e9481d7b7c217aaae4ee1f0",
+      "state": "protection_trip"
+    },
+    "E3_normal": {
+      "block": "E3",
+      "split": "evaluation",
+      "condition": "normal",
+      "engine_config_sha256": "9b69f4cc39ad27680e28f5bf2475fd23ffd2fbcd855c2d56a656fa2150e4e4b2",
+      "state": "normal_end"
+    },
+    "E3_tube_leak": {
+      "block": "E3",
+      "split": "evaluation",
+      "condition": "tube_leak",
+      "engine_config_sha256": "9ad8a738c5ab1a88367ee1454b91aa6f84f59e1aa7a1f872bcd105f54aa7c696",
+      "state": "normal_end"
+    },
+    "E4_normal": {
+      "block": "E4",
+      "split": "evaluation",
+      "condition": "normal",
+      "engine_config_sha256": "b7ec90476f71c13479ca303164385f4b746a781d2e5bc77826161d27c3b273bb",
+      "state": "normal_end"
+    },
+    "E4_tube_leak": {
+      "block": "E4",
+      "split": "evaluation",
+      "condition": "tube_leak",
+      "engine_config_sha256": "5319dd8966b1c9181e8d9713e1d44e831fcdbe3a2a7872801a613b40dec6d8fe",
+      "state": "protection_trip"
+    },
+    "E5_normal": {
+      "block": "E5",
+      "split": "evaluation",
+      "condition": "normal",
+      "engine_config_sha256": "0dbc3f4f6604b226545dc58f3887835cb8be351f5048c60ab379e2c3f3f3bcab",
+      "state": "normal_end"
+    },
+    "E5_tube_leak": {
+      "block": "E5",
+      "split": "evaluation",
+      "condition": "tube_leak",
+      "engine_config_sha256": "f630524b9d80887db03c8c7ee686bdc88046873e800d5c652571c4071e8d9655",
+      "state": "normal_end"
+    },
+    "E6_normal": {
+      "block": "E6",
+      "split": "evaluation",
+      "condition": "normal",
+      "engine_config_sha256": "2d8022e750bac8f0f71253b771f7be7a2ed175963007dd50149eb427829dda46",
+      "state": "normal_end"
+    },
+    "E6_tube_leak": {
+      "block": "E6",
+      "split": "evaluation",
+      "condition": "tube_leak",
+      "engine_config_sha256": "52f57ba9756da66587f013a69f8616bb94d10da3bd64d739912af89087f91b7f",
+      "state": "normal_end"
+    },
+    "E7_normal": {
+      "block": "E7",
+      "split": "evaluation",
+      "condition": "normal",
+      "engine_config_sha256": "48759e99dbd39f1ea1d6fd946f79df8b8775f0e52cd5787d4f979d09c5bb3ffb",
+      "state": "normal_end"
+    },
+    "E7_tube_leak": {
+      "block": "E7",
+      "split": "evaluation",
+      "condition": "tube_leak",
+      "engine_config_sha256": "7709eed41c779a82d61ecc7fb94ff869c0b5799e4d40cce3e9e88b28c5b093ed",
+      "state": "protection_trip"
+    },
+    "E8_normal": {
+      "block": "E8",
+      "split": "evaluation",
+      "condition": "normal",
+      "engine_config_sha256": "6582a7fd9fdf47dca5b1131d4dad46aee588290ecdb3dcc2c2c4aa29bb407b5e",
+      "state": "normal_end"
+    },
+    "E8_tube_leak": {
+      "block": "E8",
+      "split": "evaluation",
+      "condition": "tube_leak",
+      "engine_config_sha256": "1f5e8ba2f93fe1ee43e166ada0ade3b38b70ec02bdb532a2fdf8ca2db0bc6934",
+      "state": "protection_trip"
+    }
+  }
+}

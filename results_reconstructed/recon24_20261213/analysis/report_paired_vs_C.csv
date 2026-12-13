@@ -1,0 +1,19 @@
+group,detector_or_policy,reference,n_blocks,n_both_detected,n_earlier_than_C,n_same_as_C,n_later_than_C,n_only_this_detected,n_only_C_detected,n_neither_detected,paired_delay_diff_median_min,paired_delay_diff_min_min,paired_delay_diff_max_min,note
+평가 E1-E8 전체,S,C,8,7,0,0,7,0,1,0,44.4,21.4,52.9,difference = this - C over blocks where both detected; negative = earlier
+평가 기준명령 0.55,S,C,4,4,0,0,4,0,0,0,36.1,21.4,52.9,difference = this - C over blocks where both detected; negative = earlier
+평가 기준명령 0.50,S,C,4,3,0,0,3,0,1,0,44.4,40.4,49.5,difference = this - C over blocks where both detected; negative = earlier
+평가 E1-E8 전체,F,C,8,8,5,3,0,0,0,0,-4.5,-39.6,0.0,difference = this - C over blocks where both detected; negative = earlier
+평가 기준명령 0.55,F,C,4,4,2,2,0,0,0,0,-1.3,-6.6,0.0,difference = this - C over blocks where both detected; negative = earlier
+평가 기준명령 0.50,F,C,4,4,3,1,0,0,0,0,-21.1,-39.6,0.0,difference = this - C over blocks where both detected; negative = earlier
+평가 E1-E8 전체,D,C,8,1,0,0,1,0,7,0,23.0,23.0,23.0,difference = this - C over blocks where both detected; negative = earlier
+평가 기준명령 0.55,D,C,4,0,0,0,0,0,4,0,NA,NA,NA,difference = this - C over blocks where both detected; negative = earlier
+평가 기준명령 0.50,D,C,4,1,0,0,1,0,3,0,23.0,23.0,23.0,difference = this - C over blocks where both detected; negative = earlier
+평가 E1-E8 전체,P1,C,8,8,0,8,0,0,0,0,0.0,0.0,0.0,difference = this - C over blocks where both detected; negative = earlier
+평가 기준명령 0.55,P1,C,4,4,0,4,0,0,0,0,0.0,0.0,0.0,difference = this - C over blocks where both detected; negative = earlier
+평가 기준명령 0.50,P1,C,4,4,0,4,0,0,0,0,0.0,0.0,0.0,difference = this - C over blocks where both detected; negative = earlier
+평가 E1-E8 전체,P2,C,8,8,0,8,0,0,0,0,0.0,0.0,0.0,difference = this - C over blocks where both detected; negative = earlier
+평가 기준명령 0.55,P2,C,4,4,0,4,0,0,0,0,0.0,0.0,0.0,difference = this - C over blocks where both detected; negative = earlier
+평가 기준명령 0.50,P2,C,4,4,0,4,0,0,0,0,0.0,0.0,0.0,difference = this - C over blocks where both detected; negative = earlier
+평가 E1-E8 전체,P3,C,8,8,5,3,0,0,0,0,-4.5,-39.6,0.0,difference = this - C over blocks where both detected; negative = earlier
+평가 기준명령 0.55,P3,C,4,4,2,2,0,0,0,0,-1.3,-6.6,0.0,difference = this - C over blocks where both detected; negative = earlier
+평가 기준명령 0.50,P3,C,4,4,3,1,0,0,0,0,-21.1,-39.6,0.0,difference = this - C over blocks where both detected; negative = earlier

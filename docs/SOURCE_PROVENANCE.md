@@ -2,10 +2,30 @@
 
 # Simulator source provenance
 
-The [simulator_source](../simulator_source/) directory is a preserved source
-snapshot containing **156 files**. It provides the boiler model and its tests
-for inspection. It is not the exact study-time working tree that generated the
+Since the fix-candidate work (branch `claude/boilerlens-fix-candidate`, PR #1), the [simulator_source](../simulator_source/)
+directory is a **fixed runtime (수정 실행본)**, not the unchanged preserved snapshot. It
+contains **161 tracked files** (`git ls-files simulator_source`): the 156 files of the snapshot, of
+which eleven runtime modules were modified, plus one new module and four new regression-test files.
+The unchanged 156-file snapshot is the one
+distributed with [v1.0.6-pub053-r2](https://github.com/CAPTW/boilerlens/releases/tag/v1.0.6-pub053-r2)
+and at base commit `dfa7332`. Neither version is the exact study-time working tree that generated the
 manuscript trajectories.
+
+| Changed in the fix candidate | Purpose |
+|---|---|
+| `control/pid.py` | Invalid input or time step no longer corrupts PID state; exact discrete back-calculation |
+| `control/three_element.py` | Manual-to-cascade transfer initialises the outer loop in flow-trim units; invalid commands are held |
+| `sensors/sensor_model.py`, `sensors/drum_level_dp.py` | Missing level stays missing with bad quality; filters use elapsed time |
+| `sensors/conditioner.py` (new), `pipeline/step_loop.py` | Observation feedback limited to four channels with a 10 s hold, then unavailable |
+| `schema.py` | Registers the new observation-conditioning, transfer and actuator-hold event names, so strict event validation accepts them (additive) |
+| `degradation/scheduler.py`, `simulator.py` | Optional switch `fault_progress_actuation`: when false, fault-progression thresholds are recorded only and process protection alone sets the safety state; default keeps the original behaviour |
+| `pipeline/config_types.py` | Optional separate sensor random stream `sim.sensor_seed`; unset keeps the original behaviour |
+| `scenarios/profile.py`, `scenarios/scenario.py` | Optional recorded load tape (`scenario.type: tape`) with no random draws |
+| `tests/test_fix_candidate_*.py` (4 new) | Regression tests for the above |
+
+Problems, reproductions, tests and the open question of impact on the original study are in the
+[change and impact report](fix_candidate/CHANGE_IMPACT_REPORT_KO.md). Engine code exists only in
+`simulator_source/`; it is not duplicated elsewhere.
 
 ## Public identity
 

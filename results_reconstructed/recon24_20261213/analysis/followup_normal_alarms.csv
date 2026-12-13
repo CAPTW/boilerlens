@@ -1,0 +1,85 @@
+﻿episode,block,split,detector_or_policy,alarm_count,first_alarm_exists,monitoring_exposure_s,exposure_end_s,exposure_end_reason,note
+D1_normal,D1,development,S,0,False,20400.0,21600.0,run_end,
+D1_normal,D1,development,F,0,False,20400.0,21600.0,run_end,
+D1_normal,D1,development,D,0,False,20400.0,21600.0,run_end,
+D1_normal,D1,development,C,0,False,20400.0,21600.0,run_end,
+D1_normal,D1,development,P1,0,False,20400.0,21600.0,run_end,
+D1_normal,D1,development,P2,NA,False,20400.0,21600.0,run_end,OR-policy repeat count/cooldown not defined; existence only
+D1_normal,D1,development,P3,NA,False,20400.0,21600.0,run_end,OR-policy repeat count/cooldown not defined; existence only
+D2_normal,D2,development,S,0,False,20400.0,21600.0,run_end,
+D2_normal,D2,development,F,0,False,20400.0,21600.0,run_end,
+D2_normal,D2,development,D,0,False,20400.0,21600.0,run_end,
+D2_normal,D2,development,C,0,False,20400.0,21600.0,run_end,
+D2_normal,D2,development,P1,0,False,20400.0,21600.0,run_end,
+D2_normal,D2,development,P2,NA,False,20400.0,21600.0,run_end,OR-policy repeat count/cooldown not defined; existence only
+D2_normal,D2,development,P3,NA,False,20400.0,21600.0,run_end,OR-policy repeat count/cooldown not defined; existence only
+D3_normal,D3,development,S,0,False,20400.0,21600.0,run_end,
+D3_normal,D3,development,F,0,False,20400.0,21600.0,run_end,
+D3_normal,D3,development,D,0,False,20400.0,21600.0,run_end,
+D3_normal,D3,development,C,0,False,20400.0,21600.0,run_end,
+D3_normal,D3,development,P1,0,False,20400.0,21600.0,run_end,
+D3_normal,D3,development,P2,NA,False,20400.0,21600.0,run_end,OR-policy repeat count/cooldown not defined; existence only
+D3_normal,D3,development,P3,NA,False,20400.0,21600.0,run_end,OR-policy repeat count/cooldown not defined; existence only
+D4_normal,D4,development,S,0,False,20400.0,21600.0,run_end,
+D4_normal,D4,development,F,0,False,20400.0,21600.0,run_end,
+D4_normal,D4,development,D,0,False,20400.0,21600.0,run_end,
+D4_normal,D4,development,C,0,False,20400.0,21600.0,run_end,
+D4_normal,D4,development,P1,0,False,20400.0,21600.0,run_end,
+D4_normal,D4,development,P2,NA,False,20400.0,21600.0,run_end,OR-policy repeat count/cooldown not defined; existence only
+D4_normal,D4,development,P3,NA,False,20400.0,21600.0,run_end,OR-policy repeat count/cooldown not defined; existence only
+E1_normal,E1,evaluation,S,0,False,20400.0,21600.0,run_end,
+E1_normal,E1,evaluation,F,0,False,20400.0,21600.0,run_end,
+E1_normal,E1,evaluation,D,0,False,20400.0,21600.0,run_end,
+E1_normal,E1,evaluation,C,0,False,20400.0,21600.0,run_end,
+E1_normal,E1,evaluation,P1,0,False,20400.0,21600.0,run_end,
+E1_normal,E1,evaluation,P2,NA,False,20400.0,21600.0,run_end,OR-policy repeat count/cooldown not defined; existence only
+E1_normal,E1,evaluation,P3,NA,False,20400.0,21600.0,run_end,OR-policy repeat count/cooldown not defined; existence only
+E2_normal,E2,evaluation,S,0,False,20400.0,21600.0,run_end,
+E2_normal,E2,evaluation,F,0,False,20400.0,21600.0,run_end,
+E2_normal,E2,evaluation,D,0,False,20400.0,21600.0,run_end,
+E2_normal,E2,evaluation,C,0,False,20400.0,21600.0,run_end,
+E2_normal,E2,evaluation,P1,0,False,20400.0,21600.0,run_end,
+E2_normal,E2,evaluation,P2,NA,False,20400.0,21600.0,run_end,OR-policy repeat count/cooldown not defined; existence only
+E2_normal,E2,evaluation,P3,NA,False,20400.0,21600.0,run_end,OR-policy repeat count/cooldown not defined; existence only
+E3_normal,E3,evaluation,S,0,False,20400.0,21600.0,run_end,
+E3_normal,E3,evaluation,F,0,False,20400.0,21600.0,run_end,
+E3_normal,E3,evaluation,D,0,False,20400.0,21600.0,run_end,
+E3_normal,E3,evaluation,C,0,False,20400.0,21600.0,run_end,
+E3_normal,E3,evaluation,P1,0,False,20400.0,21600.0,run_end,
+E3_normal,E3,evaluation,P2,NA,False,20400.0,21600.0,run_end,OR-policy repeat count/cooldown not defined; existence only
+E3_normal,E3,evaluation,P3,NA,False,20400.0,21600.0,run_end,OR-policy repeat count/cooldown not defined; existence only
+E4_normal,E4,evaluation,S,0,False,20400.0,21600.0,run_end,
+E4_normal,E4,evaluation,F,0,False,20400.0,21600.0,run_end,
+E4_normal,E4,evaluation,D,0,False,20400.0,21600.0,run_end,
+E4_normal,E4,evaluation,C,0,False,20400.0,21600.0,run_end,
+E4_normal,E4,evaluation,P1,0,False,20400.0,21600.0,run_end,
+E4_normal,E4,evaluation,P2,NA,False,20400.0,21600.0,run_end,OR-policy repeat count/cooldown not defined; existence only
+E4_normal,E4,evaluation,P3,NA,False,20400.0,21600.0,run_end,OR-policy repeat count/cooldown not defined; existence only
+E5_normal,E5,evaluation,S,0,False,20400.0,21600.0,run_end,
+E5_normal,E5,evaluation,F,0,False,20400.0,21600.0,run_end,
+E5_normal,E5,evaluation,D,1,True,20400.0,21600.0,run_end,
+E5_normal,E5,evaluation,C,1,True,20400.0,21600.0,run_end,
+E5_normal,E5,evaluation,P1,1,True,20400.0,21600.0,run_end,
+E5_normal,E5,evaluation,P2,NA,True,20400.0,21600.0,run_end,OR-policy repeat count/cooldown not defined; existence only
+E5_normal,E5,evaluation,P3,NA,True,20400.0,21600.0,run_end,OR-policy repeat count/cooldown not defined; existence only
+E6_normal,E6,evaluation,S,0,False,20400.0,21600.0,run_end,
+E6_normal,E6,evaluation,F,0,False,20400.0,21600.0,run_end,
+E6_normal,E6,evaluation,D,1,True,20400.0,21600.0,run_end,
+E6_normal,E6,evaluation,C,1,True,20400.0,21600.0,run_end,
+E6_normal,E6,evaluation,P1,1,True,20400.0,21600.0,run_end,
+E6_normal,E6,evaluation,P2,NA,True,20400.0,21600.0,run_end,OR-policy repeat count/cooldown not defined; existence only
+E6_normal,E6,evaluation,P3,NA,True,20400.0,21600.0,run_end,OR-policy repeat count/cooldown not defined; existence only
+E7_normal,E7,evaluation,S,0,False,20400.0,21600.0,run_end,
+E7_normal,E7,evaluation,F,0,False,20400.0,21600.0,run_end,
+E7_normal,E7,evaluation,D,0,False,20400.0,21600.0,run_end,
+E7_normal,E7,evaluation,C,0,False,20400.0,21600.0,run_end,
+E7_normal,E7,evaluation,P1,0,False,20400.0,21600.0,run_end,
+E7_normal,E7,evaluation,P2,NA,False,20400.0,21600.0,run_end,OR-policy repeat count/cooldown not defined; existence only
+E7_normal,E7,evaluation,P3,NA,False,20400.0,21600.0,run_end,OR-policy repeat count/cooldown not defined; existence only
+E8_normal,E8,evaluation,S,0,False,20400.0,21600.0,run_end,
+E8_normal,E8,evaluation,F,0,False,20400.0,21600.0,run_end,
+E8_normal,E8,evaluation,D,0,False,20400.0,21600.0,run_end,
+E8_normal,E8,evaluation,C,0,False,20400.0,21600.0,run_end,
+E8_normal,E8,evaluation,P1,0,False,20400.0,21600.0,run_end,
+E8_normal,E8,evaluation,P2,NA,False,20400.0,21600.0,run_end,OR-policy repeat count/cooldown not defined; existence only
+E8_normal,E8,evaluation,P3,NA,False,20400.0,21600.0,run_end,OR-policy repeat count/cooldown not defined; existence only

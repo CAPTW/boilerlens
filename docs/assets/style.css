@@ -2571,3 +2571,42 @@ td {
     font-size:11px
   }
 }
+.result-figure {
+  margin:24px 0 18px;
+  background:var(--white);
+  border-radius:6px;
+  padding:14px
+}
+.result-figure img {
+  display:block;
+  width:100%;
+  height:auto
+}
+.findings-section .result-figure figcaption {
+  color:var(--muted);
+  font-size:11px;
+  line-height:1.7;
+  margin-top:10px
+}
+.r2-summary {
+  margin-top:40px;
+  padding-top:28px;
+  border-top:1px solid #42565e
+}
+.r2-summary h3 {
+  font-size:18px;
+  font-weight:600;
+  margin-bottom:10px
+}
+.r2-summary>p {
+  font-size:12px;
+  line-height:1.8;
+  max-width:760px;
+  margin-bottom:14px
+}
+.r2-summary>p a {
+  color:inherit
+}
+.r2-summary .table-scroll {
+  margin-bottom:14px
+}

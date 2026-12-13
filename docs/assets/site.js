@@ -1,23 +1,28 @@
 "use strict";
 
-// Values are preserved R2 medians from results/summary.csv. Display values are
-// rounded to one decimal place; bar widths retain the full source precision.
+// Values are from the reconstructed-configuration study run recon24_20261213
+// (results_reconstructed/recon24_20261213/analysis/report_detection_summary.csv, evaluation E1-E8).
+// Delay medians cover detected blocks only; the detected counts are shown with them.
 const resultMetrics = {
-  lead: {
-    title: "Median strict lead",
-    direction: "Longer is earlier warning",
-    scope: "Seven observed functional events; primary level criterion: 0.75 m.",
-    maximum: 70,
-    values: [34.733333333333334, 48.9, 59.03333333333333, 59.03333333333333],
-    description: "Median strict lead in minutes: state-only 34.7, flow-only 48.9, demand-only 59.0, combined 59.0. Seven observed functional events."
-  },
   delay: {
     title: "Median post-onset delay",
     direction: "Shorter is earlier detection",
-    scope: "All eight evaluation leak episodes; measured from leak onset to confirmed alarm.",
-    maximum: 140,
-    values: [127.26666666666668, 86.41666666666667, 75.93333333333334, 75.93333333333334],
-    description: "Median post-onset delay in minutes: state-only 127.3, flow-only 86.4, demand-only 75.9, combined 75.9. All eight evaluation leak episodes."
+    scope: "Median over detected blocks only: state 7 of 8, flow 8 of 8, command 1 of 8, combined 8 of 8.",
+    maximum: 200,
+    unit: "min",
+    decimals: 1,
+    values: [152.6, 100.9, 166.5, 111.7],
+    description: "Median post-onset delay in minutes over detected evaluation blocks: state 152.6 (7 of 8 detected), flow 100.9 (8 of 8), command 166.5 (1 of 8), combined 111.7 (8 of 8)."
+  },
+  detected: {
+    title: "Evaluation leak blocks detected",
+    direction: "More is better; out of 8",
+    scope: "Blocks with a confirmed alarm before the run end or a protection trip. Command: 3 not detected, 4 ended by a trip first.",
+    maximum: 8,
+    unit: "",
+    decimals: 0,
+    values: [7, 8, 1, 8],
+    description: "Evaluation leak blocks with a confirmed alarm, out of 8: state 7, flow 8, command 1, combined 8."
   }
 };
 
@@ -34,11 +39,11 @@ document.querySelectorAll("[data-metric]").forEach((button) => {
     document.getElementById("chart-direction").textContent = metric.direction;
     document.getElementById("chart-scope").textContent = metric.scope;
     document.getElementById("chart-midpoint").textContent = String(metric.maximum / 2);
-    document.getElementById("chart-maximum").textContent = `${metric.maximum} min`;
+    document.getElementById("chart-maximum").textContent = metric.unit ? `${metric.maximum} ${metric.unit}` : String(metric.maximum);
     document.getElementById("result-chart").setAttribute("aria-label", metric.description);
     document.querySelectorAll(".bar-row").forEach((row, index) => {
       row.querySelector(".bar-fill").style.setProperty("--bar-width", `${metric.values[index] / metric.maximum * 100}%`);
-      row.querySelector(".bar-value").textContent = metric.values[index].toFixed(1);
+      row.querySelector(".bar-value").textContent = metric.values[index].toFixed(metric.decimals);
     });
   });
 });

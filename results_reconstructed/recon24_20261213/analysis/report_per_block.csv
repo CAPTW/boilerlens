@@ -1,0 +1,85 @@
+block,split,base_valve_command,detector_or_policy,status,onset_s,first_alarm_s,delay_min,lead_min,event_status,event_start_s,pre_onset_alarms,censor_s,censor_reason,leak_to_steam_ratio_at_alarm,exposure_end_s,exposure_end_reason
+D1,development,0.55,S,detected,3196.0,15966.0,212.8,-7.4,event_observed,15520.0,0,NA,NA,0.3097207829410618,19790.0,protection_trip
+D1,development,0.55,F,detected,3196.0,9254.0,101.0,104.4,event_observed,15520.0,0,NA,NA,0.2873401749970338,19790.0,protection_trip
+D1,development,0.55,D,censored_protection_trip,3196.0,NA,NA,NA,event_observed,15520.0,0,19790.0,protection trip before any post-onset alarm,NA,19790.0,protection_trip
+D1,development,0.55,C,detected,3196.0,10216.0,117.0,88.4,event_observed,15520.0,0,NA,NA,0.3331654635184342,19790.0,protection_trip
+D1,development,0.55,P1,detected,3196.0,10216.0,117.0,88.4,event_observed,15520.0,0,NA,NA,0.3331654635184342,19790.0,protection_trip
+D1,development,0.55,P2,detected,3196.0,10216.0,117.0,88.4,event_observed,15520.0,0,NA,NA,0.3331654635184342,19790.0,protection_trip
+D1,development,0.55,P3,detected,3196.0,9254.0,101.0,104.4,event_observed,15520.0,0,NA,NA,0.2873401749970338,19790.0,protection_trip
+D2,development,0.55,S,detected,4238.0,15446.0,186.8,-7.4,event_observed,15004.0,0,NA,NA,0.5030908138283573,21600.0,run_end
+D2,development,0.55,F,detected,4238.0,10516.0,104.6,74.8,event_observed,15004.0,0,NA,NA,0.30488114589463067,21600.0,run_end
+D2,development,0.55,D,detected,4238.0,20030.0,263.2,-83.8,event_observed,15004.0,0,NA,NA,0.5577537497285937,21600.0,run_end
+D2,development,0.55,C,detected,4238.0,10516.0,104.6,74.8,event_observed,15004.0,0,NA,NA,0.30488114589463067,21600.0,run_end
+D2,development,0.55,P1,detected,4238.0,10516.0,104.6,74.8,event_observed,15004.0,0,NA,NA,0.30488114589463067,21600.0,run_end
+D2,development,0.55,P2,detected,4238.0,10516.0,104.6,74.8,event_observed,15004.0,0,NA,NA,0.30488114589463067,21600.0,run_end
+D2,development,0.55,P3,detected,4238.0,10516.0,104.6,74.8,event_observed,15004.0,0,NA,NA,0.30488114589463067,21600.0,run_end
+D3,development,0.5,S,not_detected,3738.0,NA,NA,NA,event_not_observed,NA,0,21600.0,no alarm before run end,NA,21600.0,run_end
+D3,development,0.5,F,detected,3738.0,10740.0,116.7,NA,event_not_observed,NA,0,NA,NA,0.4034555390139941,21600.0,run_end
+D3,development,0.5,D,detected,3738.0,15464.0,195.4,NA,event_not_observed,NA,0,NA,NA,0.5829432350912874,21600.0,run_end
+D3,development,0.5,C,detected,3738.0,11430.0,128.2,NA,event_not_observed,NA,0,NA,NA,0.44789371656288635,21600.0,run_end
+D3,development,0.5,P1,detected,3738.0,11430.0,128.2,NA,event_not_observed,NA,0,NA,NA,0.44789371656288635,21600.0,run_end
+D3,development,0.5,P2,detected,3738.0,11430.0,128.2,NA,event_not_observed,NA,0,NA,NA,0.44789371656288635,21600.0,run_end
+D3,development,0.5,P3,detected,3738.0,10740.0,116.7,NA,event_not_observed,NA,0,NA,NA,0.4034555390139941,21600.0,run_end
+D4,development,0.5,S,detected,3350.0,10848.0,125.0,-9.4,event_observed,10286.0,0,NA,NA,0.47842255649639226,21144.0,protection_trip
+D4,development,0.5,F,detected,3350.0,8626.0,87.9,27.7,event_observed,10286.0,0,NA,NA,0.3748716917797996,21144.0,protection_trip
+D4,development,0.5,D,censored_protection_trip,3350.0,NA,NA,NA,event_observed,10286.0,0,21144.0,protection trip before any post-onset alarm,NA,21144.0,protection_trip
+D4,development,0.5,C,detected,3350.0,8848.0,91.6,24.0,event_observed,10286.0,0,NA,NA,0.38988300657183517,21144.0,protection_trip
+D4,development,0.5,P1,detected,3350.0,8848.0,91.6,24.0,event_observed,10286.0,0,NA,NA,0.38988300657183517,21144.0,protection_trip
+D4,development,0.5,P2,detected,3350.0,8848.0,91.6,24.0,event_observed,10286.0,0,NA,NA,0.38988300657183517,21144.0,protection_trip
+D4,development,0.5,P3,detected,3350.0,8626.0,87.9,27.7,event_observed,10286.0,0,NA,NA,0.3748716917797996,21144.0,protection_trip
+E1,evaluation,0.55,S,detected,3374.0,12530.0,152.6,-6.5,event_observed,12140.0,0,NA,NA,0.47698218479191384,21600.0,run_end
+E1,evaluation,0.55,F,detected,3374.0,9358.0,99.7,46.4,event_observed,12140.0,0,NA,NA,0.3770489158450499,21600.0,run_end
+E1,evaluation,0.55,D,not_detected,3374.0,NA,NA,NA,event_observed,12140.0,0,21600.0,no alarm before run end,NA,21600.0,run_end
+E1,evaluation,0.55,C,detected,3374.0,9358.0,99.7,46.4,event_observed,12140.0,0,NA,NA,0.3770489158450499,21600.0,run_end
+E1,evaluation,0.55,P1,detected,3374.0,9358.0,99.7,46.4,event_observed,12140.0,0,NA,NA,0.3770489158450499,21600.0,run_end
+E1,evaluation,0.55,P2,detected,3374.0,9358.0,99.7,46.4,event_observed,12140.0,0,NA,NA,0.3770489158450499,21600.0,run_end
+E1,evaluation,0.55,P3,detected,3374.0,9358.0,99.7,46.4,event_observed,12140.0,0,NA,NA,0.3770489158450499,21600.0,run_end
+E2,evaluation,0.55,S,detected,4568.0,12232.0,127.7,-8.2,event_observed,11740.0,0,NA,NA,0.48593490021540664,21558.0,protection_trip
+E2,evaluation,0.55,F,detected,4568.0,8932.0,72.7,46.8,event_observed,11740.0,0,NA,NA,0.32265712443275907,21558.0,protection_trip
+E2,evaluation,0.55,D,censored_protection_trip,4568.0,NA,NA,NA,event_observed,11740.0,0,21558.0,protection trip before any post-onset alarm,NA,21558.0,protection_trip
+E2,evaluation,0.55,C,detected,4568.0,9326.0,79.3,40.2,event_observed,11740.0,0,NA,NA,0.3506573166267547,21558.0,protection_trip
+E2,evaluation,0.55,P1,detected,4568.0,9326.0,79.3,40.2,event_observed,11740.0,0,NA,NA,0.3506573166267547,21558.0,protection_trip
+E2,evaluation,0.55,P2,detected,4568.0,9326.0,79.3,40.2,event_observed,11740.0,0,NA,NA,0.3506573166267547,21558.0,protection_trip
+E2,evaluation,0.55,P3,detected,4568.0,8932.0,72.7,46.8,event_observed,11740.0,0,NA,NA,0.32265712443275907,21558.0,protection_trip
+E3,evaluation,0.55,S,detected,3946.0,10800.0,114.2,-9.2,event_observed,10250.0,0,NA,NA,0.39295485346283654,21600.0,run_end
+E3,evaluation,0.55,F,detected,3946.0,9222.0,87.9,17.1,event_observed,10250.0,0,NA,NA,0.3610946817126613,21600.0,run_end
+E3,evaluation,0.55,D,not_detected,3946.0,NA,NA,NA,event_observed,10250.0,0,21600.0,no alarm before run end,NA,21600.0,run_end
+E3,evaluation,0.55,C,detected,3946.0,9374.0,90.5,14.6,event_observed,10250.0,0,NA,NA,0.37458249661229137,21600.0,run_end
+E3,evaluation,0.55,P1,detected,3946.0,9374.0,90.5,14.6,event_observed,10250.0,0,NA,NA,0.37458249661229137,21600.0,run_end
+E3,evaluation,0.55,P2,detected,3946.0,9374.0,90.5,14.6,event_observed,10250.0,0,NA,NA,0.37458249661229137,21600.0,run_end
+E3,evaluation,0.55,P3,detected,3946.0,9222.0,87.9,17.1,event_observed,10250.0,0,NA,NA,0.3610946817126613,21600.0,run_end
+E4,evaluation,0.55,S,detected,4078.0,10712.0,110.6,-8.0,event_observed,10234.0,0,NA,NA,0.3125770095443689,18634.0,protection_trip
+E4,evaluation,0.55,F,detected,4078.0,9428.0,89.2,13.4,event_observed,10234.0,0,NA,NA,0.30912292425785354,18634.0,protection_trip
+E4,evaluation,0.55,D,censored_protection_trip,4078.0,NA,NA,NA,event_observed,10234.0,0,18634.0,protection trip before any post-onset alarm,NA,18634.0,protection_trip
+E4,evaluation,0.55,C,detected,4078.0,9428.0,89.2,13.4,event_observed,10234.0,0,NA,NA,0.30912292425785354,18634.0,protection_trip
+E4,evaluation,0.55,P1,detected,4078.0,9428.0,89.2,13.4,event_observed,10234.0,0,NA,NA,0.30912292425785354,18634.0,protection_trip
+E4,evaluation,0.55,P2,detected,4078.0,9428.0,89.2,13.4,event_observed,10234.0,0,NA,NA,0.30912292425785354,18634.0,protection_trip
+E4,evaluation,0.55,P3,detected,4078.0,9428.0,89.2,13.4,event_observed,10234.0,0,NA,NA,0.30912292425785354,18634.0,protection_trip
+E5,evaluation,0.5,S,detected,4830.0,16482.0,194.2,-6.3,event_observed,16106.0,0,NA,NA,0.37403328662829866,21600.0,run_end
+E5,evaluation,0.5,F,detected,4830.0,13818.0,149.8,38.1,event_observed,16106.0,0,NA,NA,0.3543157059358957,21600.0,run_end
+E5,evaluation,0.5,D,not_detected,4830.0,NA,NA,NA,event_observed,16106.0,1,21600.0,no alarm before run end,NA,21600.0,run_end
+E5,evaluation,0.5,C,detected,4830.0,13818.0,149.8,38.1,event_observed,16106.0,1,NA,NA,0.3543157059358957,21600.0,run_end
+E5,evaluation,0.5,P1,detected,4830.0,13818.0,149.8,38.1,event_observed,16106.0,1,NA,NA,0.3543157059358957,21600.0,run_end
+E5,evaluation,0.5,P2,detected,4830.0,13818.0,149.8,38.1,event_observed,16106.0,1,NA,NA,0.3543157059358957,21600.0,run_end
+E5,evaluation,0.5,P3,detected,4830.0,13818.0,149.8,38.1,event_observed,16106.0,1,NA,NA,0.3543157059358957,21600.0,run_end
+E6,evaluation,0.5,S,not_detected,5254.0,NA,NA,NA,event_not_observed,NA,0,21600.0,no alarm before run end,NA,21600.0,run_end
+E6,evaluation,0.5,F,detected,5254.0,11486.0,103.9,NA,event_not_observed,NA,0,NA,NA,0.334436469397145,21600.0,run_end
+E6,evaluation,0.5,D,detected,5254.0,15242.0,166.5,NA,event_not_observed,NA,1,NA,NA,0.39637721387570557,21600.0,run_end
+E6,evaluation,0.5,C,detected,5254.0,13864.0,143.5,NA,event_not_observed,NA,1,NA,NA,0.4110399974057739,21600.0,run_end
+E6,evaluation,0.5,P1,detected,5254.0,13864.0,143.5,NA,event_not_observed,NA,1,NA,NA,0.4110399974057739,21600.0,run_end
+E6,evaluation,0.5,P2,detected,5254.0,13864.0,143.5,NA,event_not_observed,NA,1,NA,NA,0.4110399974057739,21600.0,run_end
+E6,evaluation,0.5,P3,detected,5254.0,11486.0,103.9,NA,event_not_observed,NA,1,NA,NA,0.334436469397145,21600.0,run_end
+E7,evaluation,0.5,S,detected,4324.0,14902.0,176.3,-9.3,event_observed,14346.0,0,NA,NA,0.4357740911613589,21300.0,protection_trip
+E7,evaluation,0.5,F,detected,4324.0,11244.0,115.3,51.7,event_observed,14346.0,0,NA,NA,0.2973855578409749,21300.0,protection_trip
+E7,evaluation,0.5,D,censored_protection_trip,4324.0,NA,NA,NA,event_observed,14346.0,0,21300.0,protection trip before any post-onset alarm,NA,21300.0,protection_trip
+E7,evaluation,0.5,C,detected,4324.0,12480.0,135.9,31.1,event_observed,14346.0,0,NA,NA,0.3496541038158257,21300.0,protection_trip
+E7,evaluation,0.5,P1,detected,4324.0,12480.0,135.9,31.1,event_observed,14346.0,0,NA,NA,0.3496541038158257,21300.0,protection_trip
+E7,evaluation,0.5,P2,detected,4324.0,12480.0,135.9,31.1,event_observed,14346.0,0,NA,NA,0.3496541038158257,21300.0,protection_trip
+E7,evaluation,0.5,P3,detected,4324.0,11244.0,115.3,51.7,event_observed,14346.0,0,NA,NA,0.2973855578409749,21300.0,protection_trip
+E8,evaluation,0.5,S,detected,3838.0,14226.0,173.1,-9.2,event_observed,13672.0,0,NA,NA,0.40865637706075725,19114.0,protection_trip
+E8,evaluation,0.5,F,detected,3838.0,9964.0,102.1,61.8,event_observed,13672.0,0,NA,NA,0.24180527673570085,19114.0,protection_trip
+E8,evaluation,0.5,D,censored_protection_trip,3838.0,NA,NA,NA,event_observed,13672.0,0,19114.0,protection trip before any post-onset alarm,NA,19114.0,protection_trip
+E8,evaluation,0.5,C,detected,3838.0,11258.0,123.7,40.2,event_observed,13672.0,0,NA,NA,0.2897255470121308,19114.0,protection_trip
+E8,evaluation,0.5,P1,detected,3838.0,11258.0,123.7,40.2,event_observed,13672.0,0,NA,NA,0.2897255470121308,19114.0,protection_trip
+E8,evaluation,0.5,P2,detected,3838.0,11258.0,123.7,40.2,event_observed,13672.0,0,NA,NA,0.2897255470121308,19114.0,protection_trip
+E8,evaluation,0.5,P3,detected,3838.0,9964.0,102.1,61.8,event_observed,13672.0,0,NA,NA,0.24180527673570085,19114.0,protection_trip
