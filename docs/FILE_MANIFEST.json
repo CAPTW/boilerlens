@@ -1,7 +1,7 @@
 {
   "repository": "CAPTW/boilerlens",
   "total_files_excluding_self_manifest": 423,
-  "total_bytes_excluding_self_manifest": 9372691,
+  "total_bytes_excluding_self_manifest": 9373796,
   "summary_by_top_level": {
     "(root)": {
       "files": 10,
@@ -17,7 +17,7 @@
     },
     "docs": {
       "files": 27,
-      "bytes": 336729
+      "bytes": 337808
     },
     "figures": {
       "files": 16,
@@ -25,7 +25,7 @@
     },
     "manuscript_verification": {
       "files": 20,
-      "bytes": 413547
+      "bytes": 413573
     },
     "references": {
       "files": 8,
@@ -479,8 +479,8 @@
     },
     {
       "path": "docs/privacy/PRIVACY_AUDIT_KO.md",
-      "bytes": 7405,
-      "sha256": "b59f4a4f77f05b5cb30400e1f31ad834e93f650cbe6776908b3f2378ccc4f351",
+      "bytes": 8484,
+      "sha256": "e4b74ab22a6eb46ca21a1fb9576cea77e744af2a8b307253a9cb732f5da257fb",
       "top_dir": "docs"
     },
     {
@@ -707,8 +707,8 @@
     },
     {
       "path": "manuscript_verification/word_update_export_and_test.py",
-      "bytes": 29627,
-      "sha256": "9adc834cf4bcb8adf0bcb9adf45dba6246bd525d20f60521b35011e82db9cb6f",
+      "bytes": 29653,
+      "sha256": "fb6e791c912fc36e08893fb97d0e4e70552ccd7d7d6f5f60be49d7617abf9b92",
       "top_dir": "manuscript_verification"
     },
     {
