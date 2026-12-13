@@ -1,0 +1,449 @@
+{
+  "label": "feasibility check on development blocks only (reconstructed configuration; not part of the study)",
+  "run_id": "feas_20261213b",
+  "plan_file": "rerun/reconstructed/plan.json",
+  "plan_sha256": "4e8c4ceed91fd28747528b803de0b54e58a4851607755d506a28cb874af89e90",
+  "readiness": {
+    "ready": true,
+    "frozen": false
+  },
+  "alarms": "not computed during the run; apply code/followup_analysis.py afterwards (record-only)",
+  "code": {
+    "git_commit": "a86ecfb1369c467c4ce62a94a5ef9e846d719a78",
+    "git_worktree_dirty": true,
+    "engine_source_sha256": "9807c8e75892e06df9458d00d81f78d583a33025750f196bdc60da1a42df272b",
+    "analysis_code_sha256": "1beffec328bcd86352839f7aab76eb6af247e871b4a492c3e7541d406ff7a536"
+  },
+  "environment": {
+    "python": "3.12.3",
+    "packages": {
+      "numpy": "1.26.4",
+      "scipy": "1.13.1",
+      "pandas": "2.2.2",
+      "pyarrow": "16.1.0",
+      "iapws": "1.5.5",
+      "PyYAML": "6.0.1"
+    }
+  },
+  "end_class_counts": {
+    "normal_end": 6,
+    "protection_trip": 2,
+    "domain_exit": 0,
+    "execution_failure": 0,
+    "numeric_failure": 0,
+    "not_run": 0
+  },
+  "pair_exogenous_check": {
+    "D1": {
+      "time_grid_identical": true,
+      "meta/load_cmd_identical": true,
+      "load_identical": true,
+      "sensor_random_draws_identical": false,
+      "columns_compared": [
+        "meta/load_cmd"
+      ],
+      "identical": true,
+      "sensor_draws_common_interval": {
+        "limit_s": 19790.0,
+        "calls_compared": 9895,
+        "call_times_identical": true,
+        "identical_before_limit": true,
+        "identical_whole_run": false,
+        "first_divergence_t_s": 20230.0
+      },
+      "identical_whole_run": false,
+      "rule": "load tape and time grid compared over the whole run; sensor random draws compared call by call inside the common exposure interval (before the earlier trip/domain exit of the pair)"
+    },
+    "D2": {
+      "time_grid_identical": true,
+      "meta/load_cmd_identical": true,
+      "load_identical": true,
+      "sensor_random_draws_identical": true,
+      "columns_compared": [
+        "meta/load_cmd"
+      ],
+      "identical": true,
+      "sensor_draws_common_interval": {
+        "limit_s": 21601.0,
+        "calls_compared": 10801,
+        "call_times_identical": true,
+        "identical_before_limit": true,
+        "identical_whole_run": true
+      },
+      "identical_whole_run": true,
+      "rule": "load tape and time grid compared over the whole run; sensor random draws compared call by call inside the common exposure interval (before the earlier trip/domain exit of the pair)"
+    },
+    "D3": {
+      "time_grid_identical": true,
+      "meta/load_cmd_identical": true,
+      "load_identical": true,
+      "sensor_random_draws_identical": true,
+      "columns_compared": [
+        "meta/load_cmd"
+      ],
+      "identical": true,
+      "sensor_draws_common_interval": {
+        "limit_s": 21601.0,
+        "calls_compared": 10801,
+        "call_times_identical": true,
+        "identical_before_limit": true,
+        "identical_whole_run": true
+      },
+      "identical_whole_run": true,
+      "rule": "load tape and time grid compared over the whole run; sensor random draws compared call by call inside the common exposure interval (before the earlier trip/domain exit of the pair)"
+    },
+    "D4": {
+      "time_grid_identical": true,
+      "meta/load_cmd_identical": true,
+      "load_identical": true,
+      "sensor_random_draws_identical": false,
+      "columns_compared": [
+        "meta/load_cmd"
+      ],
+      "identical": true,
+      "sensor_draws_common_interval": {
+        "limit_s": 21144.0,
+        "calls_compared": 10572,
+        "call_times_identical": true,
+        "identical_before_limit": true,
+        "identical_whole_run": false,
+        "first_divergence_t_s": 21234.0
+      },
+      "identical_whole_run": false,
+      "rule": "load tape and time grid compared over the whole run; sensor random draws compared call by call inside the common exposure interval (before the earlier trip/domain exit of the pair)"
+    }
+  },
+  "records": {
+    "D1_normal": {
+      "episode": "D1_normal",
+      "started_utc": "2026-12-13T06:23:42.578923+00:00",
+      "engine_config_sha256": "84f2bd8fe68c794b637a72bee0bd53499ff4f31f77d567add2789f6329f99e8f",
+      "wall_s": 338.8,
+      "sensor_draw_trace_file": "D1_normal.sensor_draws.npz",
+      "sensor_draw_trace_sha256": "71148ea00a9444a5f4672630e79723008047fbb0a9f1d2ff4a693a2e3397c768",
+      "log_file": "D1_normal.parquet",
+      "log_sha256": "898720f9385e2a851cb7869e7900215639f69c576dc207375ec92a6b3ac9de46",
+      "sensor_random_draws": 129586,
+      "sensor_random_draws_sha256": "f9e2c6455e626948d85b2b5d3398613bddb9e86b0003a652602d762b3a2c82e9",
+      "n_rows": 10801,
+      "last_time_s": 21600.0,
+      "missing_columns": [],
+      "exposure_end_s": 21600.0,
+      "exposure_end_reason": "run_end",
+      "n_rows_kept": 10801,
+      "trip_s": null,
+      "domain_exit_s": null,
+      "trip_source": "raw_npz:meta/safety_state",
+      "domain_exit_source": "raw_npz:truth/state_feasible",
+      "unit_range_flags": [],
+      "end_class": "normal_end",
+      "end_cause": "reached the horizon 21600.0 s",
+      "finished_utc": "2026-12-13T06:29:21.923283+00:00",
+      "output_sha256": {
+        "D1_normal.engine_config.json": "7e1f8e9c562014e35a7869387b7247221e540a3adbaa0591c72b3443643ce768",
+        "D1_normal.parquet": "898720f9385e2a851cb7869e7900215639f69c576dc207375ec92a6b3ac9de46",
+        "D1_normal.provenance.json": "9d06353c997f0a7aaf04a51bc8561ef7a5c1be9c8852d9a98c7ead20a4fdff58"
+      }
+    },
+    "D1_tube_leak": {
+      "episode": "D1_tube_leak",
+      "started_utc": "2026-12-13T06:23:42.530989+00:00",
+      "engine_config_sha256": "dc59a8ef37c636440d142ccd57d8f7346af485ea07498a2df3de2907659d51ec",
+      "wall_s": 309.3,
+      "sensor_draw_trace_file": "D1_tube_leak.sensor_draws.npz",
+      "sensor_draw_trace_sha256": "03d7de9f0067df8c2d0391d069d739655a10206b4b55862505d1a24991895fe9",
+      "log_file": "D1_tube_leak.parquet",
+      "log_sha256": "575173c5c93482464e1b5784c6b5b889a57c36188684e17cd008b56171bf4a4e",
+      "sensor_random_draws": 129335,
+      "sensor_random_draws_sha256": "408779b2f48a0ce835c7fe4955168072a8cf76ed8fba5ff3ca35707b4a71431a",
+      "n_rows": 10801,
+      "last_time_s": 21600.0,
+      "missing_columns": [],
+      "exposure_end_s": 19790.0,
+      "exposure_end_reason": "protection_trip",
+      "n_rows_kept": 9895,
+      "trip_s": 19790.0,
+      "domain_exit_s": null,
+      "trip_source": "raw_npz:meta/safety_state",
+      "domain_exit_source": "raw_npz:truth/state_feasible",
+      "unit_range_flags": [],
+      "end_class": "protection_trip",
+      "end_cause": "process protection trip at 19790.0 s (raw_npz:meta/safety_state)",
+      "finished_utc": "2026-12-13T06:28:52.401820+00:00",
+      "output_sha256": {
+        "D1_tube_leak.engine_config.json": "5d58250f21d0112145fe442a40441a77ec211254589086dc34b99840675d3bb2",
+        "D1_tube_leak.parquet": "575173c5c93482464e1b5784c6b5b889a57c36188684e17cd008b56171bf4a4e",
+        "D1_tube_leak.provenance.json": "7642a0276f1e48d9e8b91484fff3296a99575182e76b779710e7dda31546299b"
+      }
+    },
+    "D2_normal": {
+      "episode": "D2_normal",
+      "started_utc": "2026-12-13T06:23:42.598293+00:00",
+      "engine_config_sha256": "8739a7f84d7975d5e26b69d3901a744ed76d1fc1fe1746174dd56af7c58e46d7",
+      "wall_s": 340.3,
+      "sensor_draw_trace_file": "D2_normal.sensor_draws.npz",
+      "sensor_draw_trace_sha256": "512887a7cf2d325b33320a154a953b82e1943a4673e2dcce56d0d3b8862a86c8",
+      "log_file": "D2_normal.parquet",
+      "log_sha256": "f7505a8e43b5a2a580c0d0ebef46ea3fca1c5835fdb15c52a829ea85ad010f92",
+      "sensor_random_draws": 129586,
+      "sensor_random_draws_sha256": "39d6722bc64390457a56abacbf0c17aa8593cd76ad44187daea907532791dd9c",
+      "n_rows": 10801,
+      "last_time_s": 21600.0,
+      "missing_columns": [],
+      "exposure_end_s": 21600.0,
+      "exposure_end_reason": "run_end",
+      "n_rows_kept": 10801,
+      "trip_s": null,
+      "domain_exit_s": null,
+      "trip_source": "raw_npz:meta/safety_state",
+      "domain_exit_source": "raw_npz:truth/state_feasible",
+      "unit_range_flags": [],
+      "end_class": "normal_end",
+      "end_cause": "reached the horizon 21600.0 s",
+      "finished_utc": "2026-12-13T06:29:23.448550+00:00",
+      "output_sha256": {
+        "D2_normal.engine_config.json": "b763696d017609f26bd744efe1b346087c26f3b04c3aef6d9247f00184ec6332",
+        "D2_normal.parquet": "f7505a8e43b5a2a580c0d0ebef46ea3fca1c5835fdb15c52a829ea85ad010f92",
+        "D2_normal.provenance.json": "8afc1c3f44cc4a65bc722c534c862b4b49ae2c6b0f7ba4a8f4c9edb87b9ba0b8"
+      }
+    },
+    "D2_tube_leak": {
+      "episode": "D2_tube_leak",
+      "started_utc": "2026-12-13T06:23:42.564695+00:00",
+      "engine_config_sha256": "a7417b2ee0c6fcbefcccea144e66b73bb499c80c8132cc8ce95ca9d6795bc033",
+      "wall_s": 342.4,
+      "sensor_draw_trace_file": "D2_tube_leak.sensor_draws.npz",
+      "sensor_draw_trace_sha256": "512887a7cf2d325b33320a154a953b82e1943a4673e2dcce56d0d3b8862a86c8",
+      "log_file": "D2_tube_leak.parquet",
+      "log_sha256": "615e3adfd4bf68fafd7a6b60ef97110f0822a768d27bd98fe4c71668d8536986",
+      "sensor_random_draws": 129586,
+      "sensor_random_draws_sha256": "39d6722bc64390457a56abacbf0c17aa8593cd76ad44187daea907532791dd9c",
+      "n_rows": 10801,
+      "last_time_s": 21600.0,
+      "missing_columns": [],
+      "exposure_end_s": 21600.0,
+      "exposure_end_reason": "run_end",
+      "n_rows_kept": 10801,
+      "trip_s": null,
+      "domain_exit_s": null,
+      "trip_source": "raw_npz:meta/safety_state",
+      "domain_exit_source": "raw_npz:truth/state_feasible",
+      "unit_range_flags": [],
+      "end_class": "normal_end",
+      "end_cause": "reached the horizon 21600.0 s",
+      "finished_utc": "2026-12-13T06:29:25.528978+00:00",
+      "output_sha256": {
+        "D2_tube_leak.engine_config.json": "2d2c7fce2c467554c8b0b0cea54e9bb3825395216d3f0aaa5a68114ebaed38cb",
+        "D2_tube_leak.parquet": "615e3adfd4bf68fafd7a6b60ef97110f0822a768d27bd98fe4c71668d8536986",
+        "D2_tube_leak.provenance.json": "400ffdd03f7b4202e736cef8d9fd9ee9e508e325c80333212166f5887fb91ab7"
+      }
+    },
+    "D3_normal": {
+      "episode": "D3_normal",
+      "started_utc": "2026-12-13T06:28:52.848898+00:00",
+      "engine_config_sha256": "dfbaf156cac76724fa5fc8875d93d6752b9cd436a9f0656fea3eb5e0af40d145",
+      "wall_s": 364.2,
+      "sensor_draw_trace_file": "D3_normal.sensor_draws.npz",
+      "sensor_draw_trace_sha256": "28f7b65fda0b37a811d27a6abf78b27649137ca5437f794ac944019217b31cbd",
+      "log_file": "D3_normal.parquet",
+      "log_sha256": "fbf925a19580891f6cfe6083a8fcf8e2e973419064a05b1b7b214566ba553d39",
+      "sensor_random_draws": 129572,
+      "sensor_random_draws_sha256": "607a8a1da2eabc84288246486c62ecbcd6f3050a6d8cf332d53bf2dbd286d3d0",
+      "n_rows": 10801,
+      "last_time_s": 21600.0,
+      "missing_columns": [],
+      "exposure_end_s": 21600.0,
+      "exposure_end_reason": "run_end",
+      "n_rows_kept": 10801,
+      "trip_s": null,
+      "domain_exit_s": null,
+      "trip_source": "raw_npz:meta/safety_state",
+      "domain_exit_source": "raw_npz:truth/state_feasible",
+      "unit_range_flags": [],
+      "end_class": "normal_end",
+      "end_cause": "reached the horizon 21600.0 s",
+      "finished_utc": "2026-12-13T06:34:57.631117+00:00",
+      "output_sha256": {
+        "D3_normal.engine_config.json": "62c43caf2c83e6b39d9f6445db77a0d8b2ca95f0d9cc2a89b99c48001e914840",
+        "D3_normal.parquet": "fbf925a19580891f6cfe6083a8fcf8e2e973419064a05b1b7b214566ba553d39",
+        "D3_normal.provenance.json": "8b5b84b2ec629b2e7f939eea92120fddb59a16e507da8e2b376f8450cc347454"
+      }
+    },
+    "D3_tube_leak": {
+      "episode": "D3_tube_leak",
+      "started_utc": "2026-12-13T06:29:22.330692+00:00",
+      "engine_config_sha256": "d7f55ff5d0b3906c29aa99dedc64cbf586716dcb6554149f86a0cb0999d0a78d",
+      "wall_s": 359.4,
+      "sensor_draw_trace_file": "D3_tube_leak.sensor_draws.npz",
+      "sensor_draw_trace_sha256": "28f7b65fda0b37a811d27a6abf78b27649137ca5437f794ac944019217b31cbd",
+      "log_file": "D3_tube_leak.parquet",
+      "log_sha256": "db121666c5d40418bf9f22b11cd20c633cd47f6e68a16c65519de788bb35980a",
+      "sensor_random_draws": 129572,
+      "sensor_random_draws_sha256": "607a8a1da2eabc84288246486c62ecbcd6f3050a6d8cf332d53bf2dbd286d3d0",
+      "n_rows": 10801,
+      "last_time_s": 21600.0,
+      "missing_columns": [],
+      "exposure_end_s": 21600.0,
+      "exposure_end_reason": "run_end",
+      "n_rows_kept": 10801,
+      "trip_s": null,
+      "domain_exit_s": null,
+      "trip_source": "raw_npz:meta/safety_state",
+      "domain_exit_source": "raw_npz:truth/state_feasible",
+      "unit_range_flags": [],
+      "end_class": "normal_end",
+      "end_cause": "reached the horizon 21600.0 s",
+      "finished_utc": "2026-12-13T06:35:22.288688+00:00",
+      "output_sha256": {
+        "D3_tube_leak.engine_config.json": "ec6c93dd9d4910abe0decc12e348a212604e6649f8effe867caabdc8dc6940c9",
+        "D3_tube_leak.parquet": "db121666c5d40418bf9f22b11cd20c633cd47f6e68a16c65519de788bb35980a",
+        "D3_tube_leak.provenance.json": "d0f1d692b7ca9db2f3520d9cd984193909e1e62ce2b41f451b4b1762ae06fab4"
+      }
+    },
+    "D4_normal": {
+      "episode": "D4_normal",
+      "started_utc": "2026-12-13T06:29:23.933474+00:00",
+      "engine_config_sha256": "6d7b10b2cc275f7f271f522d771e5abcba89c37ab52582ed5591b105a2830cae",
+      "wall_s": 349.8,
+      "sensor_draw_trace_file": "D4_normal.sensor_draws.npz",
+      "sensor_draw_trace_sha256": "929130fe9fe86e6ec12432bb464bc9fe8bb3b4e01666957a897095185ed53e0e",
+      "log_file": "D4_normal.parquet",
+      "log_sha256": "d4951574e09eb93498eaac6a9fbe20bdac82bf12dd1aede040684bc9264e96ce",
+      "sensor_random_draws": 129585,
+      "sensor_random_draws_sha256": "2a142e7b2c7c3daa7472993ae269f48cec9c7b2393cf9daed5993792b5edcdca",
+      "n_rows": 10801,
+      "last_time_s": 21600.0,
+      "missing_columns": [],
+      "exposure_end_s": 21600.0,
+      "exposure_end_reason": "run_end",
+      "n_rows_kept": 10801,
+      "trip_s": null,
+      "domain_exit_s": null,
+      "trip_source": "raw_npz:meta/safety_state",
+      "domain_exit_source": "raw_npz:truth/state_feasible",
+      "unit_range_flags": [],
+      "end_class": "normal_end",
+      "end_cause": "reached the horizon 21600.0 s",
+      "finished_utc": "2026-12-13T06:35:14.256407+00:00",
+      "output_sha256": {
+        "D4_normal.engine_config.json": "4b6b62975a9648cc793cd8f67af75e9b23ae6e4108596a923010a2ab79bdb662",
+        "D4_normal.parquet": "d4951574e09eb93498eaac6a9fbe20bdac82bf12dd1aede040684bc9264e96ce",
+        "D4_normal.provenance.json": "b10703e03656a7a26ae8688744f715cba134b1e200f9167287e0f85ee7218525"
+      }
+    },
+    "D4_tube_leak": {
+      "episode": "D4_tube_leak",
+      "started_utc": "2026-12-13T06:29:25.958350+00:00",
+      "engine_config_sha256": "abda1840fb512d5856d25a522efb01d6ca97b0dbb5f2c6011c90758fe3ff9fe3",
+      "wall_s": 345.6,
+      "sensor_draw_trace_file": "D4_tube_leak.sensor_draws.npz",
+      "sensor_draw_trace_sha256": "bec7f6762493656e2d156bb128d530bf250ce08866e0507e4e5bbe20c3f0352c",
+      "log_file": "D4_tube_leak.parquet",
+      "log_sha256": "2b1012b1bc92928bd515d34285d5d51380e114e20d33cdad243388eb27316315",
+      "sensor_random_draws": 129517,
+      "sensor_random_draws_sha256": "128e31a00127dd4ce6f2336987ab2742d667dcfa69d8aebf24621d6514b5eb07",
+      "n_rows": 10801,
+      "last_time_s": 21600.0,
+      "missing_columns": [],
+      "exposure_end_s": 21144.0,
+      "exposure_end_reason": "protection_trip",
+      "n_rows_kept": 10572,
+      "trip_s": 21144.0,
+      "domain_exit_s": null,
+      "trip_source": "raw_npz:meta/safety_state",
+      "domain_exit_source": "raw_npz:truth/state_feasible",
+      "unit_range_flags": [],
+      "end_class": "protection_trip",
+      "end_cause": "process protection trip at 21144.0 s (raw_npz:meta/safety_state)",
+      "finished_utc": "2026-12-13T06:35:12.053583+00:00",
+      "output_sha256": {
+        "D4_tube_leak.engine_config.json": "f11176d5203fcce83a81e934363787048da30245a3182bcd5bf67cb281db46f1",
+        "D4_tube_leak.parquet": "2b1012b1bc92928bd515d34285d5d51380e114e20d33cdad243388eb27316315",
+        "D4_tube_leak.provenance.json": "338232a0484a2f7cef8dd8bf22270d8ed92d7cb24c07819bb875c63d279c1561"
+      }
+    }
+  },
+  "episodes": [
+    {
+      "episode": "D1_normal",
+      "log_file": "D1_normal.parquet",
+      "block": "D1",
+      "split": "development",
+      "condition": "normal",
+      "onset_s": null,
+      "end_class": "normal_end",
+      "log_sha256": "898720f9385e2a851cb7869e7900215639f69c576dc207375ec92a6b3ac9de46"
+    },
+    {
+      "episode": "D1_tube_leak",
+      "log_file": "D1_tube_leak.parquet",
+      "block": "D1",
+      "split": "development",
+      "condition": "tube_leak",
+      "onset_s": 3196.0,
+      "end_class": "protection_trip",
+      "log_sha256": "575173c5c93482464e1b5784c6b5b889a57c36188684e17cd008b56171bf4a4e"
+    },
+    {
+      "episode": "D2_normal",
+      "log_file": "D2_normal.parquet",
+      "block": "D2",
+      "split": "development",
+      "condition": "normal",
+      "onset_s": null,
+      "end_class": "normal_end",
+      "log_sha256": "f7505a8e43b5a2a580c0d0ebef46ea3fca1c5835fdb15c52a829ea85ad010f92"
+    },
+    {
+      "episode": "D2_tube_leak",
+      "log_file": "D2_tube_leak.parquet",
+      "block": "D2",
+      "split": "development",
+      "condition": "tube_leak",
+      "onset_s": 4238.0,
+      "end_class": "normal_end",
+      "log_sha256": "615e3adfd4bf68fafd7a6b60ef97110f0822a768d27bd98fe4c71668d8536986"
+    },
+    {
+      "episode": "D3_normal",
+      "log_file": "D3_normal.parquet",
+      "block": "D3",
+      "split": "development",
+      "condition": "normal",
+      "onset_s": null,
+      "end_class": "normal_end",
+      "log_sha256": "fbf925a19580891f6cfe6083a8fcf8e2e973419064a05b1b7b214566ba553d39"
+    },
+    {
+      "episode": "D3_tube_leak",
+      "log_file": "D3_tube_leak.parquet",
+      "block": "D3",
+      "split": "development",
+      "condition": "tube_leak",
+      "onset_s": 3738.0,
+      "end_class": "normal_end",
+      "log_sha256": "db121666c5d40418bf9f22b11cd20c633cd47f6e68a16c65519de788bb35980a"
+    },
+    {
+      "episode": "D4_normal",
+      "log_file": "D4_normal.parquet",
+      "block": "D4",
+      "split": "development",
+      "condition": "normal",
+      "onset_s": null,
+      "end_class": "normal_end",
+      "log_sha256": "d4951574e09eb93498eaac6a9fbe20bdac82bf12dd1aede040684bc9264e96ce"
+    },
+    {
+      "episode": "D4_tube_leak",
+      "log_file": "D4_tube_leak.parquet",
+      "block": "D4",
+      "split": "development",
+      "condition": "tube_leak",
+      "onset_s": 3350.0,
+      "end_class": "protection_trip",
+      "log_sha256": "2b1012b1bc92928bd515d34285d5d51380e114e20d33cdad243388eb27316315"
+    }
+  ],
+  "not_analysed": []
+}
